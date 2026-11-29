@@ -124,7 +124,17 @@ main{position:relative;max-width:none;margin:-46px auto 0;padding:0 clamp(12px,3
 /* audio: dính ở đầu màn hình khi lướt trong bài (--stick = dưới thanh "Try 1" nếu có) */
 .listen{background:linear-gradient(90deg,#e3f2ff,#efe9ff);border-radius:18px;padding:10px 14px;margin-bottom:12px;position:sticky;top:var(--stick,8px);z-index:30;border:3px solid #fff;box-shadow:0 4px 14px rgba(30,40,110,.18)}
 .listen .lt{font-weight:900;font-size:17px;color:var(--blue)}
-.player{display:block;width:100%;height:42px;margin:4px 0 2px}
+.player{display:none}
+/* nút nghe to: ▶/⏸, lùi 5 giây, thanh kéo, thời gian */
+.aplay{display:flex;align-items:center;gap:10px}
+.ab{font:inherit;font-weight:900;border:none;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.ab.ap{width:58px;height:58px;border-radius:50%;font-size:26px;background:linear-gradient(180deg,#5fb8ff,#2f6fe4);box-shadow:0 4px 0 #1f4fa8}
+.ab.ap.on{background:linear-gradient(180deg,#ffa057,#ff7a2e);box-shadow:0 4px 0 #c9561a}
+.ab.ab5{height:46px;border-radius:999px;padding:0 14px;font-size:17px;background:#fff;color:var(--blue);border:2.5px solid #bcd6ff;box-shadow:0 3px 0 #bcd6ff}
+.ab:active{transform:translateY(2px)}
+.aseek{flex:1;min-width:60px;height:40px;margin:0;accent-color:var(--blue);cursor:pointer}
+.atime{flex:none;font-weight:800;font-size:15px;color:var(--muted);min-width:44px;text-align:right;white-space:nowrap}
+@media (max-width:420px){.aplay{gap:7px}.ab.ap{width:54px;height:54px}.ab.ab5{padding:0 10px;font-size:16px}.atime{font-size:13.5px}}
 
 /* hình + nhãn trên hình: hình luôn vừa màn hình */
 .pic{position:relative;width:fit-content;max-width:100%;margin:4px auto 14px;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.1);user-select:none;-webkit-user-select:none}
@@ -140,13 +150,27 @@ button.mk.bad{background:var(--bad);color:#fff;border:2px solid #fff}
 button.mk:disabled{cursor:default}
 button.mk .fx{display:block;font-size:12px;font-weight:700;opacity:.95}
 @media (max-width:520px){.mk{font-size:13px;padding:2px 7px;min-width:26px}}
+/* ô ? trên tranh: tối thiểu 40px để ngón tay chạm trúng */
+.pic button.mk{min-width:40px;min-height:40px;font-size:18px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* tranh bài gắn số/tên trên điện thoại: phóng to + vuốt ngang (các ô ? không chồng lên nhau) */
+.zwrap{position:relative}
+.zbtn,.zhint{display:none}
+@media (max-width:700px){
+  .zwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;margin:0 0 6px}
+  .zwrap .pic{margin:0}
+  .zwrap.zoom .pic{width:250%;max-width:none}
+  .zwrap.zoom .pic img{width:100%;max-width:none;max-height:none}
+  .zbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:900;font-size:16px;min-height:42px;padding:6px 16px;margin:0 0 8px;border-radius:999px;border:2.5px solid #d9cdfb;background:#fff;color:var(--brand);cursor:pointer;box-shadow:0 3px 0 #d9cdfb}
+  .zhint{display:inline;font-size:14px;font-weight:800;color:var(--muted);margin-left:6px}
+  .zhint.off{display:none}
+}
 
 /* thẻ tên */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .chip{font:inherit;font-weight:900;font-size:18px;border-radius:999px;padding:6px 16px;border:2.5px solid #d9dcec;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #d9dcec}
 .chip.sel{border-color:var(--accent);background:#fff1e6;color:#c9661f;box-shadow:0 0 0 3px #ffd9bd;transform:scale(1.05)}
 .chip.used{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand);box-shadow:none}
-.chip.example{background:#e0f8fb;border-color:#e0f8fb;color:#0b8a99;cursor:default;box-shadow:none}
+.chip.example{background:#eceef3;border-color:#eceef3;color:#8f96aa;cursor:default;box-shadow:none}
 .chip:disabled{cursor:default}
 .tip{font-size:15px;color:var(--muted);margin:-4px 0 8px;min-height:1.2em}
 .tip b{color:#c9661f}
@@ -187,6 +211,22 @@ input.txt:disabled + .tb button{cursor:default;pointer-events:none}
 input.txt.ok + .tb button.on{background:var(--ok)!important;border-color:var(--ok)!important}
 input.txt.bad + .tb button.on{background:var(--bad)!important;border-color:var(--bad)!important}
 .cell.tk .fix{padding-left:0}
+/* câu ví dụ: xám + nhãn "Example" → không trông như câu đã làm */
+.ex0{position:relative}
+.cell.ex0,.mline.ex0{background:#eef0f4;border-radius:14px;padding:16px 8px 6px 12px}
+.row.ex0{background:#f3f4f7}
+.row.ex0::before{top:4px!important;left:auto!important;right:6px}
+.cell.ex0::before,.row.ex0::before,.mline.ex0::before{content:"Example";position:absolute;left:8px;top:-9px;z-index:1;background:#8f96aa;color:#fff;font-size:12px;font-weight:900;line-height:1;padding:4px 9px;border-radius:999px;letter-spacing:.3px}
+.cell.ex0 .cn,.row.ex0 .rn,.mline.ex0 .rn{color:#8f96aa!important}
+.row.ex0 .rn{background:#eceef3!important}
+.cell.ex0 .exv,.row .ra .exv{color:#6f768a;border-bottom-color:#d3d7e2}
+.cell.tk.ex0 .tb button{opacity:.8}
+.cell.tk.ex0 .tb button.on,.ch.ex0 .tb button.on{background:#8f96aa!important;border-color:#8f96aa!important;color:#fff}
+.ex0 .tw,.mline.ex0>span{color:#6f768a}
+.dlist li.ex0{color:#6f768a}
+.dlist li.ex0 b{background:#8f96aa}
+.mk.example{background:#8f96aa!important}
+.mlist .mk.example{color:#fff}
 /* ô từ gợi ý (word bank) */
 .bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:10px 12px;border:2.5px dashed #c9b8ff;border-radius:16px;background:#faf7ff}
 .bank span{font-weight:800;font-size:18px;background:#fff;border:2px solid #e3dcff;border-radius:999px;padding:3px 12px;color:var(--brand)}
@@ -206,8 +246,15 @@ input.txt.bad + .tb button.on{background:var(--bad)!important;border-color:var(-
 .ch .tb button img{display:block;width:100%;border-radius:8px;pointer-events:none}
 .ch .tb button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:none}
 .ch.gal .tb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-@media (max-width:820px){.ch.gal .tb{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ch.gal .tb button{max-width:none}
+/* điện thoại: 8 nút chữ 1 hàng, thẳng cột với dải hình A–H phía trên; ảnh nơi chốn nhỏ */
+@media (max-width:600px){.cell.tk.ch.gal{padding:8px 5px;gap:8px}.ch.gal .tb{gap:3px}.ch.gal .tb button{font-size:20px;min-height:50px;padding:2px}.ch.gal .chq img{width:60px}}
+/* bài chữ cái A–H: chỉ nút chữ (hình A–H hiện 1 lần ở khung dính phía trên) */
+.ch.gal .tb button{max-width:none;min-height:48px;justify-content:center;font-size:22px;padding:4px}
+.ch.gal .chq img{max-width:100px}
+.galbox{position:sticky;top:calc(var(--stick,8px) + var(--lh,84px) + 6px);z-index:20;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:760px;margin:0 auto 14px;background:#fff;border:3px solid #ffd2a8;border-radius:16px;padding:5px;box-shadow:0 6px 16px rgba(201,102,31,.16)}
+.galbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:0}
+.galbox img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1.5px solid #f1e3d0;display:block}
+.galbox b{font-size:15px;line-height:1.2;color:var(--brand-dark)}
 .ch .fix{grid-column:1/-1}
 @media (max-width:600px){.cell.tk.ch{grid-template-columns:1fr}.ch .chq{flex-direction:row;justify-content:flex-start;text-align:left}.ch .chq img{width:84px}}
 /* danh sách mô tả dưới tranh (bài gắn số) */
@@ -292,8 +339,23 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .words{display:non
 
 /* nhiệm vụ + từ mới */
 .words h2{margin:0 0 6px;font-size:23px;color:#5a3fd6}
-.mission{margin:0 0 16px;padding-left:24px;font-size:18px}
-.mission li{margin:3px 0}
+/* nhiệm vụ = 3 icon: Words → Levels → Submit */
+.mis{display:flex;align-items:stretch;justify-content:center;gap:6px;margin:0 0 14px}
+.mis>div{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#f6f2ff;border-radius:16px;padding:8px 4px;line-height:1.2}
+.mis i{font-style:normal;font-size:34px;line-height:1.1}
+.mis b{font-size:15.5px;color:var(--brand-dark)}
+.mis .ar{flex:none;align-self:center;background:none;padding:0;color:#c9b8ff;font-weight:900;font-size:22px}
+.gostart{display:flex;justify-content:center;margin:0 0 16px}
+.gostart .btn{font-size:22px;padding:14px 34px}
+/* ô New words gập lại, bấm mới mở */
+details.nw{border:2.5px solid #fff1b8;border-radius:16px;background:#fffdf3;padding:0 12px}
+details.nw>summary{cursor:pointer;list-style:none;font-weight:900;font-size:19px;color:#5a3fd6;padding:12px 2px;min-height:44px}
+details.nw>summary::-webkit-details-marker{display:none}
+details.nw>summary .car{display:inline-block;transition:transform .2s;margin-left:4px}
+details.nw[open]>summary .car{transform:rotate(90deg)}
+details.nw[open]{padding-bottom:12px}
+body.submitted .words .mis,body.submitted .words .gostart{display:none}
+body.fixing #wordsCard details.nw{display:none}
 .note{background:#fff7d6;border:2px dashed #f0c419;border-radius:14px;padding:8px 14px;font-size:17px}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:6px 16px;margin-top:10px}
 .vi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:#fffdf3;border:2px solid #fff1b8;border-radius:14px;padding:6px 10px}
@@ -336,8 +398,15 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .words{display:non
 .mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .mbtns .btn{min-width:140px}
 /* dòng nhắc nổi */
-.toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:260;width:max-content;max-width:min(92vw,520px);background:#2b2d42;color:#fff;font-weight:800;font-size:18px;line-height:1.4;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
-.toast.show{animation:bounce .45s}
+.toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:260;width:max-content;max-width:min(92vw,520px);background:#2b2d42;color:#fff;font-weight:800;font-size:18px;line-height:1.4;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center;pointer-events:none}
+/* toast: giữ translateX(-50%) trong mọi khung hình (không thì trượt sang phải, bị cắt) */
+.toast.show{animation:tbounce .45s}
+@keyframes tbounce{0%{transform:translateX(-50%) scale(.6)}60%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}
+.toast.low{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+/* dòng dịch tiếng Việt nhỏ */
+.vn{display:block;font-size:14px;font-weight:600;color:var(--muted);line-height:1.35;margin-top:2px}
+.toast .vn{color:#cfd2e6}
+.btn .bvn{display:block;font-size:12px;font-weight:700;opacity:.85;line-height:1.1}
 
 /* ===================== GAME ===================== */
 @keyframes popin{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -451,6 +520,25 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 .bdg.on b{color:#5a3fd6}
 @media (max-width:520px){.bgrid{grid-template-columns:1fr 1fr}}
 @media (min-width:700px){.bgrid{grid-template-columns:repeat(4,1fr)}}
+/* huy hiệu gọn: 1 hàng icon, chạm xem chi tiết */
+.badges.mini h2{font-size:21px;margin:0 0 8px}
+.brow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bico{position:relative;width:58px;height:58px;border-radius:16px;border:none;padding:4px;background:#f1f3f7;cursor:pointer}
+.bico img{width:100%;height:100%;object-fit:contain;filter:grayscale(1);opacity:.4}
+.bico.on{background:linear-gradient(160deg,#fff6d6,#ffe3f0);box-shadow:0 3px 0 #f3c98b}
+.bico.on img{filter:none;opacity:1}
+.bico.sel{outline:3px solid var(--brand);outline-offset:1px}
+.bico .block{font-size:15px;right:-2px;bottom:-2px}
+.bdet{margin-top:10px;text-align:center;font-weight:800;min-height:1.4em}
+.bdet:empty{display:none}
+.bdet small{display:block;color:var(--muted);font-weight:700}
+/* huy hiệu mới trong thẻ kết quả (không popup) */
+.nbline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;background:#fff7e0;border-radius:14px;padding:6px 10px;font-weight:900;color:#b4531a}
+.nbline img{width:40px;height:40px;object-fit:contain}
+.nbline span{display:inline-flex;align-items:center;gap:4px}
+/* tuần cũ chưa làm */
+.st .sst.miss{color:#8f96aa}
+.hwmiss{display:block;margin-top:8px}
 /* nút "bài tuần này" ở lời chào */
 .hwgo{display:inline-block;margin-top:14px;text-decoration:none;font-size:20px}
 /* thú cưng: trứng → nở → lớn (thức ăn = sao từ các trò ôn) */
@@ -495,6 +583,10 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 .wpic{display:inline-flex;align-items:center;justify-content:center;flex:none}
 .wpic img{width:100%;height:100%;object-fit:contain}
 .wpic .we{line-height:1}
+/* hình ghép 2 emoji chồng lên nhau (VD above = 🦜 bay trên 🏠) */
+.wpic .we.stk{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.wpic .we.stk span{font-size:.55em}
+.wpic .we.stk span+span{font-size:.62em;margin-top:.06em}
 .vi .wpic{width:62px;height:62px;font-size:44px;background:#fff;border-radius:12px}
 .vtx{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;flex:1;min-width:0}
 .gpic{width:150px;height:150px;font-size:110px;margin:0 auto 4px;display:flex}
@@ -565,7 +657,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 
   <!-- Bài của 1 tuần: mỗi lần 1 màn -->
   <div id="work" hidden>
-    <div class="okmsg" id="redoMsg" hidden>✅ Cô đã cho em làm lại bài. Làm lại từ đầu nhé! 💪</div>
+    <div class="okmsg" id="redoMsg" hidden>✅ Your teacher let you do it again. Start from Level 1! 💪<span class="vn">Cô đã cho em làm lại bài. Làm lại từ đầu nhé!</span></div>
     <div class="topbar" id="topbar" hidden></div>
     <div id="summaryBox"></div>
     <div class="card who" id="whoBar"></div>
@@ -659,7 +751,7 @@ const VOCAB = {
   sail:{w:'sail', e:'⛵', ipa:'/seɪl/', vi:'cánh buồm'},
   shoulder:{w:'shoulder', ipa:'/ˈʃəʊldə/', vi:'vai'},
   blond:{w:'blond', e:'👱', ipa:'/blɒnd/', vi:'(tóc) vàng hoe'},
-  above:{w:'above', e:'⬆️', ipa:'/əˈbʌv/', vi:'ở phía trên'},
+  above:{w:'above', e:'🦜', e2:'🏠', ipa:'/əˈbʌv/', vi:'ở phía trên'}, // e2 = hình thứ 2 vẽ bên dưới (vẹt bay TRÊN nhà; ⬆️ dễ nhầm với "up")
   // tuần 2: từ là đáp án (hiện sau khi nộp xong)
   cloud:{w:'cloud', e:'☁️', ipa:'/klaʊd/', vi:'đám mây'},
   window:{w:'window', e:'🪟', ipa:'/ˈwɪndəʊ/', vi:'cửa sổ'},
@@ -740,7 +832,7 @@ const WEEKS = {
         ]},
       { id:'2', type:'picTag', track:'03', src:'Sách trang 5 · Listening Part 1 (Exam practice)',
         title:'Listen and match the names',
-        how:'Listen. Tap a <b>name</b>, then tap the <b>?</b> on that person. There is one {{extra}} name. Example: <b>Mary</b>.<span class="vn">👉 Chạm lại ô đã gắn tên để gỡ tên ra.</span>',
+        how:'Listen. Tap a <b>name</b>, then tap the <b>?</b> on that person. One name is {{extra}}.<span class="vn">Chạm 1 tên, rồi chạm dấu ? trên người đó. Chạm lại để gỡ ra.</span>',
         img:'sports.jpg', names:['Sam', 'Sally', 'Jim', 'Charlie', 'Lily', 'Clare'],
         example:{label:'Mary', x:44.8, y:28.4},
         marks:[
@@ -821,7 +913,7 @@ const WEEKS = {
         title:'What can you see?',
         how:'Look at the picture. Can you see it? Tap <b>✓</b> (yes) or <b>✗</b> (no).',
         hint:'Look at the picture again carefully.',
-        img:'island.jpg',
+        img:'island-clean.jpg', // bản đã xoá chấm trắng + số 1 của bài gắn số
         examples:[['an island', 'yes'], ['a plane', 'no']],
         items:[['some sand', 'yes'], ['some rocks', 'yes'], ['two dolphins', 'no'], ['six parrots', 'yes'], ['a man', 'yes'],
                ['a girl', 'no'], ['the sea', 'yes'], ['two ships', 'no'], ['an egg', 'no'], ['the sky', 'yes']]},
@@ -829,12 +921,12 @@ const WEEKS = {
         title:'Six more things in the picture',
         how:'The letters are {{scrambled|mixed up}}. Write the words. Example: a <b>seuho</b> → <b>a house</b>.',
         hint:'Use all the letters. Look at the picture!',
-        img:'island.jpg', exq:'a <b>seuho</b>', example:'a house',
+        img:'island-clean.jpg', exq:'a <b>seuho</b>', example:'a house',
         qs:['two <b>ndowiws</b>', 'three <b>locusd</b>', 'two <b>mwone</b>', 'two <b>aotsb</b>', 'two <b>ysbo</b>'],
         items:['windows|two windows', 'clouds|three clouds', 'women|two women', 'boats|two boats', 'boys|two boys']},
       { id:'3', type:'picTag', src:'Sách trang 3 · A',
         title:'Which person, which thing?',
-        how:'Read the words under the picture. Tap a <b>number</b>, then tap the <b>?</b> in the picture. Example: <b>1</b>.<span class="vn">👉 Chạm lại ô đã gắn số để gỡ ra.</span>',
+        how:'Tap a <b>number</b>, then tap the <b>?</b> in the picture.<span class="vn">Chạm 1 số, rồi chạm dấu ? trên tranh. Chạm lại để gỡ ra.</span>',
         hint:'Read the words again and look carefully at the picture.',
         box:'👆 Numbers', img:'island.jpg', names:['2', '3', '4', '5', '6', '7', '8', '9', '10'],
         example:{label:'1', x:5.4, y:66.0},
@@ -856,7 +948,7 @@ const WEEKS = {
         title:'Match the two parts',
         how:'Tap an <b>ending</b>, then tap the <b>?</b> in the sentence. Look at the picture! There are extra endings.',
         hint:'Look at the picture again. Is it true?',
-        box:'👆 Endings', img:'island.jpg',
+        box:'👆 Endings', img:'island-clean.jpg',
         example:{q:'The woman with a parrot on her shoulder has', label:'short grey hair.'},
         names:['yellow T-shirt.', 'long blond hair.', 'orange T-shirt.', 'grey.', 'not got any people in it.', 'black.', 'holding a flower.', 'three people in it.', 'looking at the boat.'],
         marks:[
@@ -869,7 +961,7 @@ const WEEKS = {
         title:'Complete the sentences',
         how:'Look at the picture. Write <b>one or two words</b>.',
         hint:'Look at the picture again. Write one or two words.',
-        img:'island.jpg', head:'Write one or two words ✏️',
+        img:'island-clean.jpg', head:'Write one or two words ✏️',
         example:['', 'In the sky, there are three', 'clouds', '.'],
         rows:[
           ['', 'The woman with grey hair has', 'a parrot|parrot|a red parrot|red parrot|one parrot', 'on her shoulder.'],
@@ -928,7 +1020,7 @@ const WEEKS = {
                'drawing|draw', 'roller skating|skating', 'sailing|sail']},
       { id:'3', type:'choose', track:'08', src:'Sách trang 9 · Exercise 2',
         title:'Mr Snow’s family',
-        how:'Mr Snow is talking to Sarah about his family. What are the people in his family doing now? Listen and tap <b>A</b>, <b>B</b> or <b>C</b>.',
+        how:'What is each person doing now? Listen and tap <b>A</b>, <b>B</b> or <b>C</b>.<span class="vn">Ông Snow kể về gia đình. Mỗi người đang làm gì? Nghe rồi chọn A, B hoặc C.</span>',
         hint:'Listen to all of the question before you choose.',
         example:{q:'his daughter', img:'w3/fam0-P.jpg', opts:['w3/fam0-A.jpg', 'w3/fam0-B.jpg', 'w3/fam0-C.jpg'], key:'C'},
         rows:[
@@ -938,7 +1030,7 @@ const WEEKS = {
         ]},
       { id:'4', type:'choose', track:'09', src:'Sách trang 10–11 · Listening Part 3 (Exam practice)',
         title:'What did Mr Bath get?',
-        how:'Mr Bath is telling Jill about things he got in different places. What did he get in each place? Listen and tap a letter. Example: the village → <b>B</b>.',
+        how:'What did Mr Bath get in each place? Listen and tap a letter.<span class="vn">Ông Bath mua gì ở mỗi nơi? Nghe rồi chạm chữ cái A–H (hình ở khung trên).</span>',
         hint:'Listen again: what did Mr Bath get in this place?',
         gallery:{A:'w3/th-A.jpg', B:'w3/th-B.jpg', C:'w3/th-C.jpg', D:'w3/th-D.jpg', E:'w3/th-E.jpg', F:'w3/th-F.jpg', G:'w3/th-G.jpg', H:'w3/th-H.jpg'},
         example:{q:'the {{village}}', img:'w3/pl-village.jpg', key:'B'},
@@ -1093,7 +1185,8 @@ const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet'
   'pancake', 'noodles', 'circus', 'penguin', 'funfair', 'snail', 'tractor', 'building',
   'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing'];
 const hasPic = k => !!VOCAB[k] && (WORD_PICS.includes(k) || !!VOCAB[k].e);
-const wpic = (k, cls = '') => !hasPic(k) ? '' : `<span class="wpic ${cls}">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="">` : `<span class="we">${VOCAB[k].e}</span>`}</span>`;
+const wpic = (k, cls = '') => !hasPic(k) ? '' : `<span class="wpic ${cls}">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="">`
+  : VOCAB[k].e2 ? `<span class="we stk"><span>${VOCAB[k].e}</span><span>${VOCAB[k].e2}</span></span>` : `<span class="we">${VOCAB[k].e}</span>`}</span>`;
 const vRow = k => `<div class="vi" style="display:flex;align-items:center;gap:10px">${wpic(k)}<span class="vtx">${vt('{{' + k + '}}')}<span class="vipa">${esc(VOCAB[k].ipa)}</span><span class="vmean">${esc(VOCAB[k].vi)}</span></span></div>`;
 
 /* ============ HỌC SINH (tên, lớp dùng chung cho mọi tuần) ============ */
@@ -1177,49 +1270,53 @@ function modal(msg, yes, no){
     m.hidden = false; n.focus();
   });
 }
-// Câu nhắc / khen (tiếng Việt, nhẹ nhàng cho các em nhỏ), chọn ngẫu nhiên, không lặp câu vừa dùng
+// Câu nhắc / khen: câu chính tiếng Anh ngắn + dòng dịch tiếng Việt nhỏ [en, vi]; chọn ngẫu nhiên, không lặp câu vừa dùng
 const TEASE = {
   empty:[ // nộp khi còn trống > 25%
-    'Ơ, em mới làm <b>{x}/{n}</b> câu thôi mà! 🙈 Làm tiếp rồi nộp nha.',
-    'Còn <b>{e} câu</b> đang chờ em kìa! 👀 Làm nốt đi nào!',
-    'Bài còn trống nhiều quá, cô chưa chấm được đâu nè 😅 Làm tiếp nha!'],
+    ['You did only <b>{x}/{n}</b>! 🙈 Finish them, then submit.', 'Em mới làm {x}/{n} câu thôi. Làm tiếp rồi nộp nha.'],
+    ['<b>{e} questions</b> are waiting for you! 👀', 'Còn {e} câu đang chờ em kìa! Làm nốt nha.'],
+    ['Too many empty answers 😅 Keep going!', 'Bài còn trống nhiều quá, cô chưa chấm được. Làm tiếp nha!']],
   early:[ // nộp khi chưa đủ 3 phút
-    'Nhanh như tên lửa luôn! 🚀 Em nghe lại và kiểm tra thêm <b>{r} phút</b> nữa rồi nộp nha.',
-    'Từ từ thôi em ơi 🐢 Kiểm tra lại bài thêm <b>{r} phút</b> nữa nhé.',
-    'Wow, siêu tốc độ! ⚡ Nhưng cô muốn em soát lại thêm <b>{r} phút</b> nữa nha.'],
+    ['Super fast! 🚀 Check again for <b>{r} more min</b>.', 'Nhanh quá! Em kiểm tra lại thêm {r} phút nữa rồi nộp nha.'],
+    ['Slow down 🐢 Check your work for <b>{r} more min</b>.', 'Từ từ thôi em, soát lại bài thêm {r} phút nữa nhé.'],
+    ['Wow, so fast! ⚡ Check again for <b>{r} more min</b>.', 'Cô muốn em soát lại thêm {r} phút nữa nha.']],
   away:[ // quay lại trang sau hơn 5 lần rời trang
-    'Em ơi, quay lại làm bài nha! 👀',
-    'Tập trung nào, siêu nhân nhỏ! 🦸',
-    'Cô thấy em rời trang rồi đó nha 🙈',
-    'Làm bài xong rồi chơi tiếp nha em! 🎮'],
+    ['Come back to your homework! 👀', 'Em ơi, quay lại làm bài nha!'],
+    ['Focus, little superhero! 🦸', 'Tập trung nào, siêu nhân nhỏ!'],
+    ['I saw you leave the page 🙈', 'Cô thấy em rời trang rồi đó nha.'],
+    ['Homework first, games later! 🎮', 'Làm bài xong rồi chơi tiếp nha em!']],
   low1:[ // điểm lần 1 dưới 70%
-    '<b>{s}/{t}</b>, không sao đâu! Sửa các câu đỏ cho cô xem nha 💪',
-    'Còn <b>{w} câu</b> đỏ nè. Nghe lại thật kĩ rồi sửa nhé, em làm được mà! 🌟',
-    'Hơi khó đúng không? Bấm <b>Fix wrong answers</b> và thử lại nha! 🎧'],
+    ['<b>{s}/{t}</b> – that’s OK! Fix the red answers 💪', 'Không sao đâu! Sửa các câu đỏ cho cô xem nha.'],
+    ['<b>{w}</b> red answers. Listen again and fix them! 🌟', 'Nghe lại thật kĩ rồi sửa nhé, em làm được mà!'],
+    ['A bit hard? Tap <b>Fix wrong answers</b> and try again! 🎧', 'Hơi khó đúng không? Bấm Fix wrong answers và thử lại nha!']],
   fixAll:[ // lần 2: sửa đúng hết
-    'Giỏi quá! Em sửa đúng hết rồi! 🏆',
-    'Xuất sắc! Không còn câu đỏ nào! 🎉',
-    'Siêu nhân sửa bài là đây! 🦸'],
+    ['Amazing! You fixed them all! 🏆', 'Giỏi quá! Em sửa đúng hết rồi!'],
+    ['Excellent! No red answers! 🎉', 'Xuất sắc! Không còn câu đỏ nào!'],
+    ['Super fixer! 🦸', 'Siêu nhân sửa bài là đây!']],
   fixSome:[ // lần 2: sửa đúng một phần
-    'Em sửa đúng <b>{f} câu</b> rồi, giỏi lắm! 🌱 Câu còn lại cô giảng trên lớp nha.',
-    'Cố gắng tốt lắm! <b>{f} câu</b> đã xanh rồi 💚'],
+    ['You fixed <b>{f}</b>! Well done 🌱', 'Em sửa đúng {f} câu rồi, giỏi lắm! Câu còn lại cô giảng trên lớp nha.'],
+    ['Good effort! <b>{f}</b> are green now 💚', 'Cố gắng tốt lắm! {f} câu đã xanh rồi.']],
   fixNone:[ // lần 2: chưa sửa đúng câu nào
-    'Em đã cố gắng rồi 💪 Xem đáp án bên dưới để lần sau làm đúng nha 👇'],
+    ['Good try 💪 Look at the answers below 👇', 'Em đã cố gắng rồi. Xem đáp án bên dưới để lần sau làm đúng nha.']],
   nofix:[ // bấm Nộp lần 2 khi chưa sửa câu nào
-    'Em chưa sửa câu nào mà! 🙈',
-    'Ơ, bài vẫn y như lần 1 nè 😄'],
+    ['You didn’t fix anything yet! 🙈', 'Em chưa sửa câu nào mà!'],
+    ['It’s the same as Try 1 😄', 'Ơ, bài vẫn y như lần 1 nè.']],
 };
 function tease(kind, vars = {}){
   const list = TEASE[kind], last = lsGet('a1kid-tease') || {};
   let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[kind]);
   last[kind] = i; lsSet('a1kid-tease', last);
-  return list[i].replace(/\{(\w)\}/g, (_, k) => vars[k] !== undefined ? vars[k] : '');
+  const f = t => t.replace(/\{(\w)\}/g, (_, k) => vars[k] !== undefined ? vars[k] : '');
+  return ev(f(list[i][0]), f(list[i][1]));
 }
+// câu chính tiếng Anh + dòng dịch tiếng Việt nhỏ bên dưới
+function ev(en, vi){ return en + '<span class="vn">' + vi + '</span>'; }
 // dòng nhắc nổi ở đầu màn hình, tự tắt
-function toast(html, ms = 4000){
+// low = ở dưới màn hình (huy hiệu mới…), không chặn bấm
+function toast(html, ms = 4000, low = false){
   let t = $('#toast');
   if (!t){ document.body.insertAdjacentHTML('beforeend', '<div class="toast" id="toast" role="status" hidden></div>'); t = $('#toast'); }
-  t.innerHTML = html; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  t.innerHTML = html; t.hidden = false; t.classList.toggle('low', !!low); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, ms);
 }
 
@@ -1268,11 +1365,11 @@ function renderTop0(tb){
   const w = wrongKeys().length;
   tb.hidden = false;
   if (!retrying()){
-    tb.innerHTML = `<div class="tt">Try 1: ${S.r1.score}/${S.r1.total} · ❌ ${w} wrong</div><button class="btn orange" type="button" id="retryBtn">✏️ Fix wrong answers</button>`;
+    tb.innerHTML = `<div class="tt">Try 1: ${S.r1.score}/${S.r1.total} · ❌ ${w} wrong</div><button class="btn orange" type="button" id="retryBtn">✏️ Fix wrong answers<small class="bvn">Làm lại câu sai</small></button>`;
     $('#retryBtn').onclick = startRetry;
   } else {
     // nút nộp lần 2 đặt bên TRÁI (khác chỗ nút "Fix" vừa bấm bên phải)
-    tb.innerHTML = `<button class="btn orange" type="button" id="submit2Btn">Submit again ✔</button><div class="tt" id="topT"></div>`;
+    tb.innerHTML = `<button class="btn orange" type="button" id="submit2Btn">Submit again ✔<small class="bvn">Nộp lần 2</small></button><div class="tt" id="topT"></div>`;
     $('#submit2Btn').onclick = submit2;
     topProgress();
   }
@@ -1340,10 +1437,12 @@ function exHtml(e, i){
         `<label class="cell"><span class="cn mk2">${m.k}</span>${inp(e.id + '-' + m.k, 'Person ' + m.k)}<span class="fix" id="fix-${e.id}-${m.k}"></span></label>`).join('')}</div>`;
   } else if (e.type === 'picTag'){
     // tranh bên trái, khung tên bên phải (dính theo khi cuộn)
+    // điện thoại: tranh phóng to sẵn (vuốt ngang), nút 🔍 để xem cả tranh
     body = `<div class="dz"><div class="dz-work">
-        <div class="pic" id="pic-${e.id}"><img src="img/${e.img}" alt="" loading="lazy">
+        <button type="button" class="zbtn" data-zoom="${e.id}">🔍 Small picture</button><span class="zhint" id="zh-${e.id}">👈 Swipe 👉</span>
+        <div class="zwrap zoom" id="zw-${e.id}"><div class="pic" id="pic-${e.id}"><img src="img/${e.img}" alt="" loading="lazy">
           <span class="mk example" style="${pos(e.example)}">${esc(e.example.label)}</span>
-          ${e.marks.map(m => `<button type="button" class="mk" data-ex="${e.id}" data-m="${m.k}" style="${pos(m)}">?</button>`).join('')}</div>
+          ${e.marks.map(m => `<button type="button" class="mk" data-ex="${e.id}" data-m="${m.k}" style="${pos(m)}">?</button>`).join('')}</div></div>
         ${e.desc ? `<ol class="dlist">${Object.keys(e.desc).map(n => `<li${n === e.example.label ? ' class="ex0"' : ''}><b>${esc(n)}</b><span>${esc(e.desc[n])}</span></li>`).join('')}</ol>` : ''}
         <div class="fb" id="fb-${e.id}"></div></div>
       <aside class="dz-side"><div class="namebox"><div class="nh">${e.box || '👆 Names'}</div><div class="chips" id="chips-${e.id}"></div><div class="tip" id="tip-${e.id}"></div></div></aside></div>`;
@@ -1372,12 +1471,14 @@ function exHtml(e, i){
       ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${q(j)}${inp(e.id + '-' + (j + 1), 'Question ' + (j + 1), e.numeric ? 'inputmode="numeric" maxlength="3"' : '')}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
   } else if (e.type === 'choose'){
     // chọn tranh A/B/C (r.opts) hoặc chữ cái A–H (e.gallery dùng chung): ô input ẩn giữ chữ cái, chấm như ô gõ chữ
+    // A–H: hình hiện 1 lần ở khung dính phía trên (galbox), mỗi câu chỉ còn hàng nút chữ cái
     const gal = e.gallery ? Object.keys(e.gallery) : null;
-    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABC'[j], src]) : gal.map(k => [k, e.gallery[k]])).map(([v, src]) =>
-      `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}"><img src="img/${src}" alt="" loading="lazy"><b>${v}</b></button>`).join('')}</span>`;
+    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABC'[j], src]) : gal.map(k => [k, null])).map(([v, src]) =>
+      `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b></button>`).join('')}</span>`;
+    const galBox = gal ? `<div class="galbox">${gal.map(k => `<figure><img src="img/${e.gallery[k]}" alt="" loading="lazy"><b>${k}</b></figure>`).join('')}</div>` : '';
     const row = (r, n, ex) => { const k = e.id + '-' + n;
       return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}<span class="tw">${vt(r.q)}</span></div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
-    body = `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
+    body = galBox + `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
   } else if (e.type === 'table'){
     const row = (n, r, isEx) => {
       const [q, pre, key, post] = r, k = e.id + '-' + n;
@@ -1392,7 +1493,7 @@ function exHtml(e, i){
   return `<section class="card ex" id="ex${e.id}" data-s="${e.id}">
     <div class="ex-head"><span class="badge">Level ${i + 1}</span><h2>${vt(e.title)}</h2></div>
     <div class="coach"><img src="img/ui/mascot-4.webp" alt=""><p class="how">${vt(e.how)}</p></div>
-    ${e.track ? `<div class="listen"><div class="lt">🎧 Listen</div><audio class="player" controls preload="none" src="audio/${e.track}.mp3"></audio></div>` : ''}
+    ${e.track ? `<div class="listen"><div class="aplay"><button type="button" class="ab ap" data-a="play" aria-label="Play">▶</button><button type="button" class="ab ab5" data-a="back" aria-label="Back 5 seconds">⏪ 5s</button><input type="range" class="aseek" min="0" max="1000" value="0" aria-label="Audio position"><span class="atime">🎧</span></div><audio class="player" preload="none" src="audio/${e.track}.mp3"></audio></div>` : ''}
     ${body}
     <div class="lvnav"></div>
   </section>`;
@@ -1401,13 +1502,15 @@ function exHtml(e, i){
 // Màn đầu: nhiệm vụ ngắn + ô New words (chép vở)
 function wordsHtml(){
   const ws = (WEEK.newWords || []).filter(k => VOCAB[k]);
+  // nhiệm vụ = 3 icon; nút bắt đầu ngay dưới; New words gập lại (bấm mới mở)
+  const n = ws.length + (S.done ? (WEEK.newWordsAfter || []).filter(k => VOCAB[k]).length : 0);
   return `<section class="card words" id="wordsCard" data-s="w">
-    <h2>🎯 Your mission</h2>
-    <ol class="mission"><li>Learn the <b>new words</b> 📒</li><li>${WEEK.ex.some(e => e.track) ? 'Listen 🎧 and play' : 'Look 👀, read 📖, write ✏️ and play'} <b>${WEEK.ex.length} levels</b> 🎮</li><li>Press <b>Submit ✔</b>, then fix the red answers ✏️</li></ol>
-    ${ws.length ? `<h2>📒 New words</h2>
-    <div class="note">✍️ Em nhớ chép từ mới vào vở nha! Chạm vào từ màu vàng để nghe đọc và xem nghĩa.</div>
-    <div class="vgrid">${ws.map(vRow).join('')}</div>` : ''}
-    <div id="afterWords"></div>
+    <div class="mis"><div><i>📒</i><b>New words</b></div><span class="ar">›</span><div><i>${WEEK.ex.some(e => e.track) ? '🎧' : '✏️'}</i><b>${WEEK.ex.length} levels</b></div><span class="ar">›</span><div><i>✔</i><b>Submit</b></div></div>
+    <div class="gostart"><button class="btn green" type="button" data-go="${WEEK.ex[0].id}">Let’s start! ▶</button></div>
+    ${ws.length ? `<details class="nw"><summary>📒 New words (<span id="nwN">${n}</span>) <span class="car">▸</span></summary>
+    <div class="note">✍️ Copy the new words into your notebook. Tap a yellow word to hear it.<span class="vn">Em chép từ mới vào vở nha. Chạm từ màu vàng để nghe.</span></div>
+    <div class="vgrid">${ws.map(vRow).join('')}</div>
+    <div id="afterWords"></div></details>` : '<div id="afterWords"></div>'}
     <div class="lvnav"></div>
   </section>`;
 }
@@ -1416,6 +1519,7 @@ function paintAfterWords(){
   const box = $('#afterWords'); if (!box) return;
   const ws = (WEEK.newWordsAfter || []).filter(k => VOCAB[k]);
   box.innerHTML = S.done && ws.length ? `<h3 class="aw">🔓 More new words from your answers</h3><div class="vgrid">${ws.map(vRow).join('')}</div>` : '';
+  const nn = $('#nwN'); if (nn) nn.textContent = (WEEK.newWords || []).filter(k => VOCAB[k]).length + (S.done ? ws.length : 0);
 }
 
 let built = false;
@@ -1428,6 +1532,15 @@ function build(){
   }
   $('#exList').innerHTML = wordsHtml() + WEEK.ex.map(exHtml).join('');
   if (RO) $$('.listen').forEach(l => RO.observe(l));
+  $$('.listen').forEach(bindPlayer);
+  // nút 🔍: tranh to (vuốt ngang) ↔ cả tranh
+  $('#exList').addEventListener('click', ev => {
+    const z = ev.target.closest('[data-zoom]'); if (!z) return;
+    const w = $('#zw-' + z.dataset.zoom), on = !w.classList.contains('zoom');
+    w.classList.toggle('zoom', on); sfx('tick');
+    z.textContent = on ? '🔍 Small picture' : '🔍 Big picture';
+    const h = $('#zh-' + z.dataset.zoom); if (h) h.classList.toggle('off', !on);
+  });
   $$('input.txt').forEach(el => {
     el.value = S.t[el.dataset.k] || '';
     el.addEventListener('input', () => { S.t[el.dataset.k] = el.value; save(); if (fixing()) paintFixInput(el); paintTick(el); progress(); });
@@ -1454,7 +1567,7 @@ function build(){
         Object.keys(S.tag).forEach(x => { if (x.startsWith(e.id + '-') && S.tag[x] === n) delete S.tag[x]; });
         S.tag[k] = n; selName[e.id] = null; sfx('pop');
       } else if (S.tag[k]) delete S.tag[k];
-      else { $('#tip-' + e.id).innerHTML = '👆 Tap a <b>name</b> first.'; return; }
+      else { $('#tip-' + e.id).innerHTML = `👆 Tap a <b>${e.type === 'match' ? 'ending' : e.desc ? 'number' : 'name'}</b> first.`; return; }
       save(); renderTags(e); progress();
     });
     renderTags(e);
@@ -1465,6 +1578,22 @@ function build(){
   document.addEventListener('play', ev => $$('audio').forEach(a => { if (a !== ev.target) a.pause(); }), true);
 }
 
+// trình phát audio: nút ▶/⏸ to, ⏪ 5s, thanh kéo; thẻ <audio> ẩn bên dưới (vẫn dùng chung code dừng audio cũ)
+const fmtT = s => isFinite(s) && s >= 0 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+function bindPlayer(box){
+  const a = $('audio', box), pb = $('[data-a="play"]', box), sk = $('.aseek', box), tm = $('.atime', box);
+  const paint = () => {
+    pb.textContent = a.paused ? '▶' : '⏸'; pb.classList.toggle('on', !a.paused); pb.setAttribute('aria-label', a.paused ? 'Play' : 'Pause');
+    const d = a.duration;
+    if (!a.currentTime && !(d > 0) && a.paused){ tm.textContent = '🎧'; return; }
+    tm.textContent = fmtT(a.currentTime) + (d > 0 && isFinite(d) ? ' / ' + fmtT(d) : '');
+    if (d > 0 && isFinite(d)) sk.value = Math.round(a.currentTime / d * 1000);
+  };
+  ['play', 'pause', 'timeupdate', 'loadedmetadata', 'durationchange', 'ended', 'seeked'].forEach(ev => a.addEventListener(ev, paint));
+  pb.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  $('[data-a="back"]', box).onclick = () => { try { a.currentTime = Math.max(0, a.currentTime - 5); } catch (e) {} if (a.paused) a.play().catch(() => {}); };
+  sk.addEventListener('input', () => { const d = a.duration; if (d > 0 && isFinite(d)) a.currentTime = sk.value / 1000 * d; else sk.value = 0; });
+}
 function paintTick(el){
   const tb = el.type === 'hidden' && el.nextElementSibling; if (!tb || !tb.classList.contains('tb')) return;
   $$('button', tb).forEach(b => b.classList.toggle('on', b.dataset.v === el.value));
@@ -1542,6 +1671,9 @@ function showLevel(id, scroll){
   if (!ids.includes(id)) id = ids[0];
   if (S.lv !== id){ S.lv = id; save(); }
   $$('#exList > section.card').forEach(sec => sec.classList.toggle('lvoff', sec.dataset.s !== id));
+  // màn 📒 (từ mới): ẩn thanh Submit để nút "Let's start" là nút nổi bật nhất
+  document.body.classList.toggle('submitted', !!S.submitted); document.body.classList.toggle('fixing', fixing());
+  $('#bar').hidden = !WEEK || fixing() || id === 'w';
   $$('audio').forEach(a => a.pause());
   hidePop();
   const i = ids.indexOf(id), prev = ids[i - 1], next = ids[i + 1], nav = $(`#exList > section[data-s="${id}"] .lvnav`);
@@ -1549,8 +1681,9 @@ function showLevel(id, scroll){
     let end = '';
     if (!next && !S.submitted) end = '<div class="lvend">🏁 Last level! Check your answers, then press <b>Submit ✔</b> at the bottom.</div>';
     else if (!next && retrying()) end = '<div class="lvend">🏁 All fixed? Press <b>Submit again ✔</b> at the top.</div>';
+    nav.hidden = id === 'w' && !S.submitted; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
     nav.innerHTML = (prev ? `<button class="btn lite" type="button" data-go="${prev}">◀ Back</button>` : '<span></span>') + end +
-      (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? 'Let’s start! ▶' : 'Next level ▶'}</button>` : '');
+      (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? (S.submitted ? 'Level 1 ▶' : 'Let’s start! ▶') : 'Next level ▶'}</button>` : '');
   }
   renderLvls(); setStick();
   if (scroll) $('#lvls').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1713,6 +1846,7 @@ function renderSummary(){
         ${two ? `<div style="font-weight:800">Try 1: ${S.r1.score}/${S.r1.total} → Try 2: ${RES.score}/${RES.total}</div>${praiseLine2()}` : ''}
         <div class="secs">${RES.sections.map((s, i) => `<span class="sec${s.score === s.total ? ' full' : ''}">Level ${i + 1}: ${s.score}/${s.total}</span>`).join('')}</div>
         <div style="font-size:15px;color:var(--muted)">Wrong answers show the right answer (→).</div>
+        ${S.nb && S.nb.length ? `<div class="nbline">🏅 New badge${S.nb.length > 1 ? 's' : ''}: ${S.nb.map(id => { const b = BADGES.find(x => x.id === id); return b ? `<span>${badgeImg(b)}${esc(b.name)}</span>` : ''; }).join('')}</div>` : ''}
         <div class="status" id="sendStatus"></div>
         <a class="btn lite" href="./" style="display:inline-block;margin-top:12px;text-decoration:none">🗺️ Back to the map</a>
         ${canRestart() ? '<button class="btn" type="button" id="restartBtn" style="margin-top:12px">🔄 Start again</button>' : ''}
@@ -1727,7 +1861,7 @@ function renderSummary(){
 const RESTART_WEEKS = [1];
 const canRestart = () => RESTART_WEEKS.includes(WEEK_NO) && S.done && S.sent && (!S.submittedAt2 || S.sent2); // bài cũ đã gửi xong mới cho xoá
 async function restartLesson(){
-  const ok = await modal('Em muốn <b>làm lại bài Week ' + WEEK_NO + ' từ đầu</b>?<br>Bài cũ sẽ được xoá trên máy (cô vẫn giữ điểm lần đầu). Bài làm lại em vẫn nộp 2 lần như bình thường nha.', 'Làm lại từ đầu', 'Thôi, để sau');
+  const ok = await modal(ev('Do <b>Week ' + WEEK_NO + '</b> again from the start?', 'Bài cũ sẽ được xoá trên máy (cô vẫn giữ điểm lần đầu). Bài làm lại em vẫn nộp 2 lần như bình thường.'), 'Start again', 'Not now');
   if (!ok || !canRestart()) return;
   S = Object.assign(blankState(), {name:S.name, cls:S.cls, redo:(S.redo || 0) + 1});
   save();
@@ -1744,8 +1878,8 @@ function updateStatus(){
   el.className = 'status ' + (st || '');
   if (st === 'ok') el.innerHTML = fixing() ? '✅ Your teacher got Try 1.' : S.submittedAt2 ? '✅ Your teacher got Try 2!' : '✅ Your teacher got your work!';
   else if (st === 'sending') el.innerHTML = '⏳ Sending to your teacher…';
-  else if (st === 'warn') el.innerHTML = '⚠️ Trang chưa được cài địa chỉ gửi bài (SCRIPT_URL), nên bài chưa được gửi cho cô.';
-  else if (st === 'err') el.innerHTML = `⚠️ Chưa gửi được bài${sendErr ? ` (${esc(sendErr)})` : ''}. Em kiểm tra mạng rồi bấm: <button class="btn" type="button" id="resendBtn" style="padding:6px 14px;font-size:15px;margin-left:4px">Gửi lại</button>`;
+  else if (st === 'warn') el.innerHTML = ev('⚠️ Not sent: the page has no server address.', 'Trang chưa được cài địa chỉ gửi bài (SCRIPT_URL), nên bài chưa được gửi cho cô.');
+  else if (st === 'err') el.innerHTML = `⚠️ Not sent yet${sendErr ? ` (${esc(sendErr)})` : ''}. Check the internet, then tap: <button class="btn" type="button" id="resendBtn" style="padding:6px 14px;font-size:15px;margin-left:4px">Send again</button><span class="vn">Chưa gửi được bài. Em kiểm tra mạng rồi bấm Send again.</span>`;
   else el.innerHTML = '';
   const rb = $('#resendBtn'); if (rb) rb.onclick = send;
 }
@@ -1791,26 +1925,27 @@ async function send(){
 }
 
 /* ============ NỘP BÀI ============ */
-// sau mỗi lần nộp: tiếng + pháo hoa (đúng hết) + huy hiệu mới
+// sau mỗi lần nộp: tiếng + ít pháo giấy (đúng hết); huy hiệu mới ghi NGAY TRONG thẻ kết quả (không popup che điểm)
 function afterSubmit(){
   const r = S.done ? grade() : S.r1;
-  if (r.score === r.total){ confetti(); sfx('win'); } else sfx('ok');
-  if (S.done) setTimeout(checkBadges, 2400);
+  if (r.score === r.total){ confetti(40); sfx('win'); } else sfx('ok');
+  if (S.done){ const f = newBadges(); if (f.length){ S.nb = f; save(); renderSummary(); setTimeout(() => sfx('badge'), 900); } }
 }
 $('#submitBtn').addEventListener('click', async () => {
   if (S.submitted || !WEEK || !$('#modal').hidden) return;
   const a = answeredList(), done = a.filter(Boolean).length, left = a.length - done;
   if (left > a.length * MAX_EMPTY){
-    await modal(`📝 ${tease('empty', {x:done, n:a.length, e:left})}`, '', 'Dạ, em làm tiếp ✏️');
+    await modal(`📝 ${tease('empty', {x:done, n:a.length, e:left})}`, '', 'OK, I’ll finish ✏️');
     const f = firstIncomplete(); if (f) showLevel(f.id, true); // đưa em tới màn còn thiếu
     return;
   }
   const mins = S.startedAt ? (Date.now() - new Date(S.startedAt)) / 60000 : MIN_MINUTES;
   if (mins < MIN_MINUTES){
-    await modal(`⏱️ ${tease('early', {r:Math.ceil(MIN_MINUTES - mins)})}`, '', 'Dạ, em kiểm tra lại 🧐');
+    await modal(`⏱️ ${tease('early', {r:Math.ceil(MIN_MINUTES - mins)})}`, '', 'OK, I’ll check 🧐');
     return;
   }
-  const go = await modal(left ? `Em còn <b>${left} câu</b> chưa làm.<br>Em chắc chắn muốn nộp bài cho cô?` : 'Em đã kiểm tra kĩ chưa?<br>Nộp bài cho cô nhé?', 'Nộp bài', 'Làm tiếp ✏️');
+  const go = await modal(left ? ev(`<b>${left}</b> empty answer${left > 1 ? 's' : ''}. Submit anyway?`, `Em còn ${left} câu chưa làm. Em chắc chắn muốn nộp bài cho cô?`)
+    : ev('Did you check everything? Send it to your teacher?', 'Em đã kiểm tra kĩ chưa? Nộp bài cho cô nhé?'), 'Submit ✔', 'Keep working ✏️');
   if (!go || S.submitted) return;
   $$('audio').forEach(x => x.pause());
   Object.keys(selName).forEach(k => selName[k] = null);
@@ -1827,8 +1962,8 @@ $('#submitBtn').addEventListener('click', async () => {
 async function submit2(){
   if (!retrying() || !$('#modal').hidden) return;
   const w = wrongKeys().length, c = changedCount();
-  if (!c){ await modal(`✏️ ${tease('nofix')}<br>Sửa các câu sai rồi mới nộp lần 2 nhé!`, '', 'Dạ, em sửa bài ✏️'); return; }
-  const go = await modal(`Em đã sửa <b>${c}/${w}</b> câu sai.<br>Nộp lần 2 cho cô nhé? Nộp xong sẽ hiện đáp án, không sửa được nữa.`, 'Nộp lần 2', 'Sửa tiếp ✏️');
+  if (!c){ await modal(`✏️ ${tease('nofix')}`, '', 'OK, I’ll fix ✏️'); return; }
+  const go = await modal(ev(`You fixed <b>${c}/${w}</b>. Send Try 2? Then you will see the answers.`, `Em đã sửa ${c}/${w} câu sai. Nộp lần 2 xong sẽ hiện đáp án, không sửa được nữa.`), 'Submit again ✔', 'Keep fixing ✏️');
   if (!go || !retrying()) return;
   $$('audio').forEach(x => x.pause());
   Object.keys(selName).forEach(k => selName[k] = null);
@@ -1956,7 +2091,7 @@ function showWork(){
   save();
   if (justReset) $('#redoMsg').hidden = false; // vừa mở link làm lại của cô
   else { let r = null; try { r = sessionStorage.getItem('a1kid-restarted'); sessionStorage.removeItem('a1kid-restarted'); } catch (e) {}
-    if (r){ $('#redoMsg').innerHTML = '🔄 A fresh start! Do the lesson again from Level 1 💪<span class="vn" style="display:block;font-size:13px;font-weight:600;opacity:.8">Bài đã được làm mới, em làm lại từ đầu nhé!</span>'; $('#redoMsg').hidden = false; } }
+    if (r){ $('#redoMsg').innerHTML = '🔄 A fresh start! Do the lesson again from Level 1 💪<span class="vn">Bài đã được làm mới, em làm lại từ đầu nhé!</span>'; $('#redoMsg').hidden = false; } }
   renderWho();
   if (S.submitted && WEEK) render(); else { progress(); showLevel(curStep(), false); }
   setStick();
@@ -2003,43 +2138,57 @@ function gameData(){
   return {weeks, states, rev, pet, stars:lessonStars + (rev.stars || 0) + pet.food, words:learned.length, done, maxStreak, pool, gram};
 }
 /* huy hiệu */
+// en = mô tả ngắn tiếng Anh (hiện khi chạm), vi = dòng dịch nhỏ
 const BADGES = [
-  {id:'first', img:1, name:'Explorer', vi:'Làm xong tuần đầu tiên', test:d => d.done >= 1},
-  {id:'focus', img:2, name:'Super Focus', vi:'Làm xong 1 tuần mà không rời trang lần nào',
+  {id:'first', img:1, name:'Explorer', en:'Finish your first week', vi:'Làm xong tuần đầu tiên', test:d => d.done >= 1},
+  {id:'focus', img:2, name:'Super Focus', en:'Finish a week without leaving the page', vi:'Làm xong 1 tuần mà không rời trang lần nào',
     test:d => d.states.some(x => isDone(x.s) && x.s.r1 && !x.s.leaves && !x.s.leaves2)},
-  {id:'perfect', img:3, name:'Perfect!', vi:'Đúng hết ngay lần nộp đầu', test:d => d.states.some(x => x.s.r1 && x.s.r1.total && x.s.r1.score === x.s.r1.total)},
-  {id:'never', img:4, name:'Never Give Up', vi:'Sửa đúng hết các câu sai ở lần 2', test:d => d.states.some(x => x.s.submittedAt2 && x.s.final && x.s.final.score === x.s.final.total)},
-  {id:'quick', img:5, name:'Quick Thinker', vi:'Đạt 10/10 trong Quick review', test:d => d.rev.best >= 10},
-  {id:'streak', img:6, name:'3-Week Streak', vi:'Làm xong bài 3 tuần liên tiếp', test:d => d.maxStreak >= 3},
-  {id:'stars', img:7, name:'Star Collector', vi:'Có 15 sao', test:d => d.stars >= 15},
-  {id:'words', img:8, name:'Word Hunter', vi:'Học được 50 từ mới', test:d => d.words >= 50},
+  {id:'perfect', img:3, name:'Perfect!', en:'All correct on Try 1', vi:'Đúng hết ngay lần nộp đầu', test:d => d.states.some(x => x.s.r1 && x.s.r1.total && x.s.r1.score === x.s.r1.total)},
+  {id:'never', img:4, name:'Never Give Up', en:'Fix every mistake on Try 2', vi:'Sửa đúng hết các câu sai ở lần 2', test:d => d.states.some(x => x.s.submittedAt2 && x.s.final && x.s.final.score === x.s.final.total)},
+  {id:'quick', img:5, name:'Quick Thinker', en:'10/10 in Quick review', vi:'Đạt 10/10 trong Quick review', test:d => d.rev.best >= 10},
+  {id:'streak', img:6, name:'3-Week Streak', en:'Finish 3 weeks in a row', vi:'Làm xong bài 3 tuần liên tiếp', test:d => d.maxStreak >= 3},
+  {id:'stars', img:7, name:'Star Collector', en:'Get 15 stars', vi:'Có 15 sao', test:d => d.stars >= 15},
+  {id:'words', img:8, name:'Word Hunter', en:'Learn 50 new words', vi:'Học được 50 từ mới', test:d => d.words >= 50},
 ];
 const badgeImg = b => `<img class="bi" src="img/ui/badge-${b.img}.webp" alt="">`;
 const earnedBadges = d => BADGES.filter(b => b.test(d)).map(b => b.id);
+// huy hiệu gọn: 1 hàng icon, chạm 1 icon → hiện tên + mô tả ngắn bên dưới
 function badgesHtml(d){
   const got = earnedBadges(d);
-  return `<section class="card badges"><h2>🏅 My badges <span class="bcount">${got.length}/${BADGES.length}</span></h2>
-    <div class="bgrid">${BADGES.map(b => { const on = got.includes(b.id);
-      return `<div class="bdg${on ? ' on' : ''}"><span class="bwrap">${badgeImg(b)}${on ? '' : '<i class="block">🔒</i>'}</span><b>${b.name}</b><small>${b.vi}</small></div>`; }).join('')}</div></section>`;
+  return `<section class="card badges mini" id="badgeCard"><h2>🏅 Badges <span class="bcount">${got.length}/${BADGES.length}</span></h2>
+    <div class="brow">${BADGES.map(b => { const on = got.includes(b.id);
+      return `<button type="button" class="bico${on ? ' on' : ''}" data-b="${b.id}" aria-label="${esc(b.name)}">${badgeImg(b)}${on ? '' : '<i class="block">🔒</i>'}</button>`; }).join('')}</div>
+    <div class="bdet" id="bdet"></div></section>`;
 }
-// huy hiệu mới → màn chúc mừng
-function checkBadges(){
+function bindBadges(){
+  const card = $('#badgeCard'); if (!card) return;
+  card.onclick = ev => {
+    const b = ev.target.closest('.bico'); if (!b) return;
+    const x = BADGES.find(y => y.id === b.dataset.b), was = b.classList.contains('sel');
+    $$('.bico', card).forEach(i => i.classList.remove('sel'));
+    $('#bdet').innerHTML = was ? '' : `${b.classList.contains('on') ? '✅' : '🔒'} ${esc(x.name)}: ${esc(x.en)}<small>${esc(x.vi)}</small>`;
+    if (!was) b.classList.add('sel'); sfx('tick');
+  };
+}
+// huy hiệu vừa đạt (đánh dấu đã xem)
+function newBadges(){
   const d = gameData(), got = earnedBadges(d), seen = lsGet(BADGE_KEY) || [];
   const fresh = got.filter(id => !seen.includes(id));
-  if (!fresh.length) return;
-  lsSet(BADGE_KEY, seen.concat(fresh));
-  const ov = document.createElement('div'); ov.className = 'fxov';
-  ov.innerHTML = `<div class="fxcard"><img class="fxmas" src="img/ui/mascot-2.webp" alt=""><div class="fxt">🏅 New badge${fresh.length > 1 ? 's' : ''}!</div>
-    ${fresh.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="fxb">${badgeImg(b)}<div><b>${b.name}</b><small>${b.vi}</small></div></div>`; }).join('')}
-    <button class="btn orange" type="button">Yay! 🎉</button></div>`;
-  ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('button')) ov.remove(); });
-  document.body.appendChild(ov); confetti(110); sfx('badge');
+  if (fresh.length) lsSet(BADGE_KEY, seen.concat(fresh));
+  return fresh;
+}
+const badgeNames = ids => ids.map(id => (BADGES.find(x => x.id === id) || {}).name).join(', ');
+// trang chủ: huy hiệu mới → toast nhỏ ở dưới, tự tắt, không chặn màn hình
+function checkBadges(){
+  const fresh = newBadges(); if (!fresh.length) return;
+  sfx('badge'); toast(`🏅 New badge${fresh.length > 1 ? 's' : ''}: <b>${esc(badgeNames(fresh))}</b>`, 2600, true);
 }
 /* bản đồ phiêu lưu: mỗi tuần 1 chặng */
 const XS = [50, 76, 50, 24];
+// tuần đang mở (mới nhất đã mở theo ngày) – nút PLAY + nhân vật đứng ở đây; tuần cũ chưa nộp = "Missed"
+const openState = d => d.states.find(x => x.w === OPEN_WEEK) || d.states[d.states.length - 1] || null;
 function mapHtml(d){
-  const cur = d.states.find(x => !isDone(x.s)) || null;
-  const here = cur || d.states[d.states.length - 1];
+  const here = openState(d), cur = here && !isDone(here.s) ? here : null;
   const rows = d.states.map(x => ({x}));
   rows.push({lock:OPEN_WEEK + 1});
   rows.push({exam:true});
@@ -2051,6 +2200,7 @@ function mapHtml(d){
       const {w, W, s} = r.x, res = s.final || s.r1;
       const tag = isDone(s) ? `<span class="sst">${'⭐'.repeat(starsOf(s))}${res ? ' ' + res.score + '/' + res.total : ''}</span>`
         : s.submitted ? '<span class="sst warn">✏️ Fix wrong answers</span>'
+        : w < OPEN_WEEK ? '<span class="sst miss">Missed</span>'
         : s.startedAt ? '<span class="sst">⏳ In progress</span>' : '<span class="sst new">🆕 New</span>';
       return `<div class="mrow">${deco}<a class="st${isDone(s) ? ' done' : ''}${cur === r.x ? ' cur' : ''}" style="left:${X}%" href="?w=${w}">
         ${here === r.x ? `<span class="me">${avHTML()}</span>` : ''}
@@ -2106,7 +2256,7 @@ function petHtml(d){
   const p = d.pet;
   if (!p.egg) return `<section class="card pet" id="petCard"><div class="petinfo" style="text-align:center">
       <h2>🥚 Choose your magic egg!</h2>
-      <div class="petsay">Play the games to feed it. It hatches in about 1 week!<span class="vn">Chọn 1 quả trứng, chơi trò ôn bài mỗi ngày để ấp trứng nha. Mỗi ngày cho ăn tối đa ${FOOD_DAY} 🍎.</span></div>
+      <div class="petsay">Play games to feed it 🍎<span class="vn">Chọn 1 quả trứng, chơi trò ôn bài để ấp trứng nha.</span></div>
       <div class="eggs">${Object.keys(PETS).map(id => `<button class="egg" type="button" data-egg="${id}">${petPic(id, 0)}<span>${PETS[id].name} egg</span></button>`).join('')}</div>
     </div></section>`;
   const st = petStage(p), hungry = p.food > 0 && daysSince(p.lastFed) >= 2 && !p.today;
@@ -2134,7 +2284,7 @@ function showHatch(){
   const ov = document.createElement('div'); ov.className = 'fxov hatch';
   ov.innerHTML = `<div class="fxcard"><div class="fxt">🎉 Your egg hatched!</div>
       <div class="petpic">${petPic(p.egg, 2)}</div>
-      <p style="font-weight:800;margin:6px 0 10px">It’s a baby ${k.name.toLowerCase()}! ${k.emo}<br><span class="muted small">Cô sẽ nhận được tin vui này qua email nha! 💌</span></p>
+      <p style="font-weight:800;margin:6px 0 10px">It’s a baby ${k.name.toLowerCase()}! ${k.emo}<br><span class="muted small">Your teacher will get the good news 💌<span class="vn">Cô sẽ nhận được tin vui này qua email nha!</span></span></p>
       <label for="petName" style="font-weight:900">Give your pet a name:</label>
       <input class="petname" id="petName" maxlength="20" autocomplete="off" placeholder="${k.name}" value="${esc(p.name)}">
       <button class="btn orange" type="button" id="petOk">OK 🎉</button></div>`;
@@ -2165,19 +2315,20 @@ const TTS = 'speechSynthesis' in window;
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const spellable = k => /^[a-z]{3,9}$/.test(VOCAB[k] ? VOCAB[k].w : '');
 const GAMES = [
-  {id:'listen', icon:'👂', name:'Listen & Tap', vi:'Nghe từ, chạm đúng hình', ok:d => d.pool.filter(hasPic).length >= 4, run:() => startListen()},
-  {id:'spell', icon:'🔤', name:'Spelling Bee', vi:'Nghe từ, xếp chữ cái thành từ', ok:d => d.pool.filter(spellable).length >= 3, run:() => startSpell()},
-  {id:'gram', icon:'🧩', name:'Sentence Lab', vi:'Xếp câu và chọn từ đúng', ok:d => d.gram.length >= 4, run:() => startGram()},
-  {id:'review', icon:'⚡', name:'Quick review', vi:'Từ ↔ nghĩa trong 90 giây', ok:d => d.pool.length >= 4, run:() => startReview()},
+  {id:'listen', icon:'👂', name:'Listen & Tap', vi:'Hear a word, tap the picture', ok:d => d.pool.filter(hasPic).length >= 4, run:() => startListen()},
+  {id:'spell', icon:'🔤', name:'Spelling Bee', vi:'Hear a word, build it', ok:d => d.pool.filter(spellable).length >= 3, run:() => startSpell()},
+  {id:'gram', icon:'🧩', name:'Sentence Lab', vi:'Build sentences', ok:d => d.gram.length >= 4, run:() => startGram()},
+  {id:'review', icon:'⚡', name:'Quick review', vi:'Word ↔ meaning in 90 s', ok:d => d.pool.length >= 4, run:() => startReview()},
 ];
 function gamesHtml(d){
   const g = lsGet(GKEY) || {};
+  if (!GAMES.some(x => x.ok(d))) return '';
   return `<section class="card games" id="games"><h2>🎮 Games: feed your pet!</h2>
-    <p class="gsub">Win ⭐ = 🍎 for your pet · ${FOOD_DAY} 🍎 a day${useChar() ? ' · 5+ right = 🪙 +5 (3 times a day)' : ''}</p>
-    <div class="ggrid">${GAMES.map(x => {
+    <p class="gsub">Win ⭐ = 🍎 for your pet${useChar() ? ' · 5+ right = 🪙 +5' : ''}</p>
+    <div class="ggrid">${GAMES.filter(x => x.ok(d)).map(x => { // trò còn khoá thì ẩn hẳn
       const r = x.id === 'review' ? d.rev : g[x.id];
       const best = r && r.plays ? (x.id === 'review' ? `Best ${r.best}/10` : `Best ${r.best}%`) + ` · Played ${r.plays}×` : '';
-      return `<button class="gm" type="button" data-g="${x.id}"${x.ok(d) ? '' : ' disabled'}><span class="gi">${x.icon}</span><span><b>${x.name}</b><small>${x.vi}</small>${best ? `<small class="gbest">${best}</small>` : ''}</span></button>`;
+      return `<button class="gm" type="button" data-g="${x.id}"><span class="gi">${x.icon}</span><span><b>${x.name}</b><small>${x.vi}</small>${best ? `<small class="gbest">${best}</small>` : ''}</span></button>`;
     }).join('')}</div></section>`;
 }
 // khung chung của các trò: tiêu đề, số câu đúng, thanh tiến độ, nút đóng
@@ -2436,20 +2587,30 @@ function startGram(){
 function renderHome(){
   const first = (typeof YA !== 'undefined' && YA && YA.me()) ? YA.me().name : String(ME.name || '').trim().split(/\s+/).pop(); // đăng nhập → nguyên nickname
   const d = gameData(), lv = 1 + Math.floor(d.stars / 6), xp = d.stars % 6;
-  const cur = d.states.find(x => !isDone(x.s));
+  // 1 nút TO: bài của tuần đang mở (không phải tuần cũ nhất chưa xong)
+  const open = openState(d), missed = d.states.filter(x => x.w < OPEN_WEEK && !isDone(x.s));
+  let hw = '';
+  if (open){
+    const s = open.s, href = `?w=${open.w}`;
+    hw = isDone(s) ? `<a class="btn green hwgo" href="${href}">✅ This week done – Review</a>`
+      : s.submitted ? `<a class="btn orange hwgo" href="${href}">✏️ This week: ${s.retrying ? 'submit again' : 'fix wrong answers'} ▶</a>`
+      : `<a class="btn orange hwgo" href="${href}">▶ This week: Week ${open.w} · ${esc(open.W.title || '')}</a>`;
+    if (missed.length) hw += `<a class="linkbtn hwmiss" href="?w=${missed[0].w}">📒 Missed: Week ${missed[0].w} ▸</a>`;
+  }
   $('#home').innerHTML = `<section class="card hi">
       <img class="hmas" src="img/ui/mascot-1.webp" alt="">
       <div class="hiav">${avHTML('av big')}</div>
       <h2>Hi ${first ? esc(first) : 'superstar'}! 🌟</h2>
+      ${hw}
       <p class="hiline">${hiLine()}</p>
       <div class="lvl"><span class="lvn">🏆 Level ${lv}</span><div class="lvbar"><i style="width:${Math.round(xp / 6 * 100)}%"></i></div><span class="lvx">⭐ ${xp}/6</span></div>
-      ${cur ? `<a class="btn orange hwgo" href="?w=${cur.w}">📒 Week ${cur.w} homework ▶</a>` : ''}
       ${useChar() ? '' : `<div class="hiedit"><button class="linkbtn" type="button" id="hiEdit">✏️ ${YA ? 'Change avatar' : 'Change name / avatar'}</button></div>`}
     </section>
+    ${mapHtml(d)}
     ${petHtml(d)}
     ${gamesHtml(d)}
-    ${mapHtml(d)}
     ${badgesHtml(d)}`;
+  bindBadges();
   if ($('#hiEdit')) $('#hiEdit').onclick = showStart;
   const hav = $('#home .hiav .avchar'); if (hav){ hav.style.cursor = 'pointer'; hav.title = 'Wardrobe'; hav.onclick = wardrobe; }
   $$('#petCard [data-egg]').forEach(b => b.onclick = () => {
