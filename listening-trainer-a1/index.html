@@ -1273,41 +1273,40 @@ function modal(msg, yes, no){
 // Câu nhắc / khen: câu chính tiếng Anh ngắn + dòng dịch tiếng Việt nhỏ [en, vi]; chọn ngẫu nhiên, không lặp câu vừa dùng
 const TEASE = {
   empty:[ // nộp khi còn trống > 25%
-    ['You did only <b>{x}/{n}</b>! 🙈 Finish them, then submit.', 'Em mới làm {x}/{n} câu thôi. Làm tiếp rồi nộp nha.'],
-    ['<b>{e} questions</b> are waiting for you! 👀', 'Còn {e} câu đang chờ em kìa! Làm nốt nha.'],
-    ['Too many empty answers 😅 Keep going!', 'Bài còn trống nhiều quá, cô chưa chấm được. Làm tiếp nha!']],
+    'Ơ, em mới làm <b>{x}/{n}</b> câu thôi mà! 🙈 Làm tiếp rồi nộp nha.',
+    'Còn <b>{e} câu</b> đang chờ em kìa! 👀 Làm nốt đi nào!',
+    'Bài còn trống nhiều quá, cô chưa chấm được đâu nè 😅 Làm tiếp nha!'],
   early:[ // nộp khi chưa đủ 3 phút
-    ['Super fast! 🚀 Check again for <b>{r} more min</b>.', 'Nhanh quá! Em kiểm tra lại thêm {r} phút nữa rồi nộp nha.'],
-    ['Slow down 🐢 Check your work for <b>{r} more min</b>.', 'Từ từ thôi em, soát lại bài thêm {r} phút nữa nhé.'],
-    ['Wow, so fast! ⚡ Check again for <b>{r} more min</b>.', 'Cô muốn em soát lại thêm {r} phút nữa nha.']],
+    'Nhanh như tên lửa luôn! 🚀 Em nghe lại và kiểm tra thêm <b>{r} phút</b> nữa rồi nộp nha.',
+    'Từ từ thôi em ơi 🐢 Kiểm tra lại bài thêm <b>{r} phút</b> nữa nhé.',
+    'Wow, siêu tốc độ! ⚡ Nhưng cô muốn em soát lại thêm <b>{r} phút</b> nữa nha.'],
   away:[ // quay lại trang sau hơn 5 lần rời trang
-    ['Come back to your homework! 👀', 'Em ơi, quay lại làm bài nha!'],
-    ['Focus, little superhero! 🦸', 'Tập trung nào, siêu nhân nhỏ!'],
-    ['I saw you leave the page 🙈', 'Cô thấy em rời trang rồi đó nha.'],
-    ['Homework first, games later! 🎮', 'Làm bài xong rồi chơi tiếp nha em!']],
+    'Em ơi, quay lại làm bài nha! 👀',
+    'Tập trung nào, siêu nhân nhỏ! 🦸',
+    'Cô thấy em rời trang rồi đó nha 🙈',
+    'Làm bài xong rồi chơi tiếp nha em! 🎮'],
   low1:[ // điểm lần 1 dưới 70%
-    ['<b>{s}/{t}</b> – that’s OK! Fix the red answers 💪', 'Không sao đâu! Sửa các câu đỏ cho cô xem nha.'],
-    ['<b>{w}</b> red answers. Listen again and fix them! 🌟', 'Nghe lại thật kĩ rồi sửa nhé, em làm được mà!'],
-    ['A bit hard? Tap <b>Fix wrong answers</b> and try again! 🎧', 'Hơi khó đúng không? Bấm Fix wrong answers và thử lại nha!']],
+    '<b>{s}/{t}</b>, không sao đâu! Sửa các câu đỏ cho cô xem nha 💪',
+    'Còn <b>{w} câu</b> đỏ nè. Nghe lại thật kĩ rồi sửa nhé, em làm được mà! 🌟',
+    'Hơi khó đúng không? Bấm <b>Fix wrong answers</b> và thử lại nha! 🎧'],
   fixAll:[ // lần 2: sửa đúng hết
-    ['Amazing! You fixed them all! 🏆', 'Giỏi quá! Em sửa đúng hết rồi!'],
-    ['Excellent! No red answers! 🎉', 'Xuất sắc! Không còn câu đỏ nào!'],
-    ['Super fixer! 🦸', 'Siêu nhân sửa bài là đây!']],
+    'Giỏi quá! Em sửa đúng hết rồi! 🏆',
+    'Xuất sắc! Không còn câu đỏ nào! 🎉',
+    'Siêu nhân sửa bài là đây! 🦸'],
   fixSome:[ // lần 2: sửa đúng một phần
-    ['You fixed <b>{f}</b>! Well done 🌱', 'Em sửa đúng {f} câu rồi, giỏi lắm! Câu còn lại cô giảng trên lớp nha.'],
-    ['Good effort! <b>{f}</b> are green now 💚', 'Cố gắng tốt lắm! {f} câu đã xanh rồi.']],
+    'Em sửa đúng <b>{f} câu</b> rồi, giỏi lắm! 🌱 Câu còn lại cô giảng trên lớp nha.',
+    'Cố gắng tốt lắm! <b>{f} câu</b> đã xanh rồi 💚'],
   fixNone:[ // lần 2: chưa sửa đúng câu nào
-    ['Good try 💪 Look at the answers below 👇', 'Em đã cố gắng rồi. Xem đáp án bên dưới để lần sau làm đúng nha.']],
+    'Em đã cố gắng rồi 💪 Xem đáp án bên dưới để lần sau làm đúng nha 👇'],
   nofix:[ // bấm Nộp lần 2 khi chưa sửa câu nào
-    ['You didn’t fix anything yet! 🙈', 'Em chưa sửa câu nào mà!'],
-    ['It’s the same as Try 1 😄', 'Ơ, bài vẫn y như lần 1 nè.']],
+    'Em chưa sửa câu nào mà! 🙈',
+    'Ơ, bài vẫn y như lần 1 nè 😄'],
 };
 function tease(kind, vars = {}){
   const list = TEASE[kind], last = lsGet('a1kid-tease') || {};
   let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[kind]);
   last[kind] = i; lsSet('a1kid-tease', last);
-  const f = t => t.replace(/\{(\w)\}/g, (_, k) => vars[k] !== undefined ? vars[k] : '');
-  return ev(f(list[i][0]), f(list[i][1]));
+  return list[i].replace(/\{(\w)\}/g, (_, k) => vars[k] !== undefined ? vars[k] : '');
 }
 // câu chính tiếng Anh + dòng dịch tiếng Việt nhỏ bên dưới
 function ev(en, vi){ return en + '<span class="vn">' + vi + '</span>'; }
@@ -2647,7 +2646,7 @@ function comeBack(){
   if (document.hidden || !document.hasFocus()) return;
   const was = away; away = false;
   const n = S.submitted ? S.leaves2 : S.leaves;
-  if (was && tracking() && (n || 0) > 5) toast(tease('away'));
+  if (was && tracking() && (n || 0) > 5) toast(tease('away'), 7000); // câu chọc hiện lâu hơn (7 s)
 }
 document.addEventListener('visibilitychange', () => document.hidden ? goAway() : comeBack());
 window.addEventListener('blur', goAway);
