@@ -640,7 +640,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 <script src="/yumi-auth.js?v=1"></script>
 <script>window.YUMI_AV_V = 2; // tăng khi sửa hình nhân vật A1 → tải lại catalog + vẽ lại đầu nhân vật đã nhớ trên máy</script>
 <script src="/avatar/avatar.js?v=1"></script>
-<script src="/farm/farm.js?v=1"></script>
+<script src="/farm/farm.js?v=2"></script>
 </head>
 <body>
 <header class="hero">
@@ -1983,7 +1983,16 @@ async function send(){
 function afterSubmit(){
   const r = S.done ? grade() : S.r1;
   if (r.score === r.total){ confetti(40); sfx('win'); } else sfx('ok');
-  if (S.done){ const f = newBadges(); if (f.length){ S.nb = f; save(); renderSummary(); setTimeout(() => sfx('badge'), 900); } }
+  if (S.done){
+    let changed = false;
+    const f = newBadges(); if (f.length){ S.nb = f; changed = true; setTimeout(() => sfx('badge'), 900); }
+    if (FARM_ON && WEEK){
+      farmInit(gameData());
+      const rw = YumiFarm.hwReward('w' + WEEK);
+      if (rw) setTimeout(() => toast(`🌾 My Farm: +${rw.corn} 🌽 & +1 ⚡ Magic Watering Can!`), 400);
+    }
+    if (changed){ save(); renderSummary(); }
+  }
 }
 $('#submitBtn').addEventListener('click', async () => {
   if (S.submitted || !WEEK || !$('#modal').hidden) return;
@@ -2417,7 +2426,8 @@ function gameEnd(G, gid, total, again){
   G.hatched = r.hatched;
   if (useChar() && score >= Math.min(5, total)) YumiAvatar.gamePlayed('a1-' + gid); // +5 🪙 (≥5 câu đúng, máy chủ giới hạn 3 lượt/ngày)
   const corn = window.YumiFarm && FARM_ON ? YumiFarm.addCorn(r.st * 3, gid) : 0;
-  const food = FARM_ON ? (corn ? `<span class="gfood">🌽 +${corn} for your farm!</span>` : r.st ? `<span class="gfood full">🌽 Your farm got enough corn from games today. Play to remember more!<br><small>Hôm nay đủ 🌽 từ trò chơi rồi. Vẫn chơi để nhớ bài nha!</small></span>` : '<span class="gfood full">Win ⭐ to get 🌽! Try again 💪</span>')
+  const petPart = r.p.egg && r.gain ? ` · 🍎 +${r.gain} for ${esc(petLabel(r.p))}!` : '';
+  const food = FARM_ON ? (corn ? `<span class="gfood">🌽 +${corn} for your farm!${petPart}</span>` : r.st ? `<span class="gfood full">🌽 Your farm got enough corn from games today.${petPart} Play to remember more!<br><small>Hôm nay đủ 🌽 từ trò chơi rồi. Vẫn chơi để nhớ bài nha!</small></span>` : '<span class="gfood full">Win ⭐ to get 🌽! Try again 💪</span>')
     : r.gain ? `<span class="gfood">🍎 +${r.gain} for ${esc(petLabel(r.p))}!</span>`
     : r.st ? `<span class="gfood full">😋 Your pet is full today (${FOOD_DAY} 🍎). Come back tomorrow!<br><small>Hôm nay đủ ${FOOD_DAY} 🍎 rồi, mai cho ăn tiếp nha. Em vẫn chơi được để nhớ bài!</small></span>`
     : '<span class="gfood full">Win ⭐ to feed your pet! Try again 💪</span>';
@@ -2641,8 +2651,8 @@ function startGram(){
   show();
 }
 
-/* ============ 🌾 MY FARM (3/12/2026: thay trứng thú cưng + Quick review) – /farm/farm.js dùng chung với KET ============
-   hạt giống = từ trong trò ôn (pool), gà = câu Sentence Lab (gram) nhóm theo điểm ngữ pháp */
+/* ============ 🌾 MY FARM (v2: giữ thú cưng cũ của HS + gắn mở khoá với BTVN) – /farm/farm.js dùng chung với KET ============
+   hạt giống & gà = chỉ mở từ các tuần ĐÃ HOÀN THÀNH; chưa xong bài 1 → thẻ khoá giới thiệu; giới hạn 4 gà chính tránh ngợp */
 const FARM_POINTS = {
   be:   {name:'is / are / am', tip:'I am · he/she/it is · we/you/they are'},
   ing:  {name:'-ing (doing now)', tip:'Đang làm: is/are + V-ing. VD: She is crying.'},
@@ -2664,17 +2674,36 @@ function farmPoint(g){
   if (/ing$/.test(w)) return 'ing';
   return 'more';
 }
-function farmCard(d){
-  if (!FARM_ON) return petHtml(d);
+function farmInit(d){
+  if (!FARM_ON) return false;
   const vw = k => ({k, w:VOCAB[k].w, vi:VOCAB[k].vi, ipa:VOCAB[k].ipa, e:VOCAB[k].e, pic:WORD_PICS.includes(k) ? 'img/words/' + k + '.webp' : ''});
+  const doneWords = [], doneGram = [];
+  d.states.forEach(x => {
+    if (!isDone(x.s)) return;
+    (x.W.newWords || []).concat(x.W.newWordsAfter || []).forEach(k => { if (VOCAB[k] && !doneWords.includes(k)) doneWords.push(k); });
+    (x.W.gram || []).forEach(g => doneGram.push(g));
+  });
+  const nextUndone = d.states.find(x => !isDone(x.s));
+  const petBadge = d.pet && d.pet.egg ? (petPic(d.pet.egg, petStage(d.pet)) + '<span>' + esc(petLabel(d.pet)) + '</span>') : '';
   YumiFarm.init({
     site:'a1', key:'a1kid-farm', tester:IS_TESTER,
-    words:d.pool.filter(k => VOCAB[k]).map(vw),
-    extra:Object.keys(VOCAB).filter(k => !d.pool.includes(k)).map(vw),
-    gram:d.gram.map(g => ({id:'a:' + g.s, s:g.s, g:g.g, x:g.x, pt:farmPoint(g)})),
-    points:FARM_POINTS, say:t => say(t), sfx:k => sfx(k), onClose:() => { if (!$('#home').hidden) renderHome(); }
+    words:doneWords.map(vw),
+    extra:Object.keys(VOCAB).filter(k => !doneWords.includes(k)).map(vw),
+    gram:doneGram.map(g => ({id:'a:' + g.s, s:g.s, g:g.g, x:g.x, pt:farmPoint(g)})),
+    points:FARM_POINTS,
+    hwLocked:d.done === 0,
+    nextWeek:nextUndone ? nextUndone.w : null,
+    maxHens:4,
+    petHtml:petBadge,
+    say:t => say(t), sfx:k => sfx(k), onClose:() => { if (!$('#home').hidden) renderHome(); }
   });
-  return YumiFarm.card();
+  return true;
+}
+function farmCard(d){
+  if (!FARM_ON) return petHtml(d);
+  farmInit(d);
+  // giữ lại thú cưng nếu HS đã chọn trứng trước đó, đồng thời hiện nông trại bên dưới
+  return (d.pet && d.pet.egg ? petHtml(d) : '') + YumiFarm.card();
 }
 function renderHome(){
   const first = (typeof YA !== 'undefined' && YA && YA.me()) ? YA.me().name : String(ME.name || '').trim().split(/\s+/).pop(); // đăng nhập → nguyên nickname
