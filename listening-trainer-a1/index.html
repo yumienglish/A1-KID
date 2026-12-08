@@ -401,6 +401,23 @@ body.fixing #wordsCard details.nw{display:none}
   .dz-side .tip{font-size:13.5px;margin-top:4px}
 }
 
+/* màn chép từ + nút nghe từ */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.ccard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 8px 12px;border:2.5px solid #e6e8f2;border-radius:18px;background:#fff}
+.ccard img{width:110px;height:110px;object-fit:contain}
+.ccard .we{font-size:64px;line-height:110px}
+.ccard .cw1{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ccard .cw1 b{font-size:24px;color:#5a3fd6}
+.ccard .cipa{font-size:14px;color:var(--muted)}
+.ccard .cmean{font-size:15.5px;font-weight:700;color:var(--ink)}
+.sayw{font:inherit;font-size:26px;width:58px;height:58px;flex:none;border-radius:50%;border:3px solid #5a3fd6;background:#f3efff;cursor:pointer;box-shadow:0 3px 0 #c9bdf5;padding:0;line-height:1}
+.sayw.sm{font-size:16px;width:34px;height:34px;border-width:2px;box-shadow:0 2px 0 #c9bdf5}
+.sayw.playing{animation:sayp .7s}
+@keyframes sayp{0%{transform:scale(1)}40%{transform:scale(1.18);background:#ffe58a}100%{transform:scale(1)}}
+.ch.sayrow .tb button{max-width:150px}
+.ch.sayrow .tb button img{aspect-ratio:1;object-fit:contain;background:#fff}
+@media (max-width:600px){.cgrid{grid-template-columns:repeat(2,1fr);gap:8px}.ccard img{width:88px;height:88px}.ccard .cw1 b{font-size:20px}
+  .ch.sayrow .chq{justify-content:center}.ch.sayrow .tb{gap:5px}.ch.sayrow .tb button{padding:3px 3px 1px;font-size:16px}}
 /* bài tô màu */
 .cfill{position:absolute;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mix-blend-mode:multiply;transition:background .2s}
 .cfill.faint{opacity:.5}
@@ -844,7 +861,15 @@ const VOCAB = {
   kitten:{w:'kitten', ipa:'/ˈkɪtn/', vi:'mèo con'},
   aunt:{w:'aunt', ipa:'/ɑːnt/', vi:'cô, dì, bác gái'},
   colourw:{w:'colour', ipa:'/ˈkʌlə/', vi:'tô màu; màu sắc'},
+  // tuần 4: màn chép từ (từ Movers trong đề)
+  rainbow:{w:'rainbow', e:'🌈', ipa:'/ˈreɪnbəʊ/', vi:'cầu vồng'},
+  swimsuit:{w:'swimsuit', e:'👙', ipa:'/ˈswɪmsuːt/', vi:'đồ bơi'},
+  bowl:{w:'bowl', e:'🥣', ipa:'/bəʊl/', vi:'cái bát, cái tô'},
+  popstar:{w:'pop star', e:'🎤', ipa:'/ˈpɒp stɑː/', vi:'ngôi sao ca nhạc'},
+  lake:{w:'lake', e:'🏞️', ipa:'/leɪk/', vi:'cái hồ'},
 };
+// bài nghe từ chọn hình: 4 hình trong img/words
+const WP = (...ks) => ks.map(k => 'words/' + k + '.webp');
 const WEEKS = {
   1: {
     sub: 'Week 1 · Listening Part 1 & Part 2',
@@ -1115,8 +1140,10 @@ const WEEKS = {
     sub: 'Week 4 · Listening Part 4 & Part 5',
     title: 'Tick, colour & write',
     book: 'Mini Trainer tr.13–16, Track 11–14',
-    newWords: ['shark', 'famous', 'jacket', 'balcony', 'boots', 'thirsty', 'clown', 'poster', 'net', 'panda', 'festival', 'ground'],
-    newWordsAfter: ['moustache', 'beard', 'coat', 'market', 'seat', 'scarf', 'blanket', 'rollerskate'],
+    // copy:true = màn 📒 riêng "Copy the words" (thẻ hình + 🔊 ElevenLabs), bấm Next mới vào Level 1 (nghe từ chọn hình) – cô chọn 8/12
+    copy:true,
+    newWords: ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty'],
+    newWordsAfter: ['shark', 'famous', 'jacket', 'boots', 'poster', 'net', 'panda', 'festival', 'ground', 'scarf'],
     gram: [
       {s:'Which film do you want to watch?', g:'do', x:['does', 'are']},
       {s:'It’s too scary!', g:'too', x:['to', 'two']},
@@ -1138,6 +1165,28 @@ const WEEKS = {
       {s:'Write music above festival.', g:'above', x:['on', 'in'], after:true},
     ],
     ex: [
+      { id:'v', type:'choose', src:'Từ vựng Movers trong đề (nghe từ, chọn hình)',
+        title:'Listen and find the picture',
+        how:'Tap <b>🔊</b> and listen to the word. Then tap the right picture.<span class="vn">Chạm 🔊 nghe từ, rồi chạm đúng hình.</span>',
+        hint:'Tap 🔊 again. Look at all 4 pictures.',
+        example:{say:'clown', opts:WP('popstar', 'kitten', 'clown', 'beard'), key:'C'},
+        rows:[
+          {say:'balcony', opts:WP('market', 'balcony', 'lake', 'seat'), key:'B'},
+          {say:'beard', opts:WP('beard', 'moustache', 'popstar', 'thirsty'), key:'A'},
+          {say:'bowl', opts:WP('seat', 'swimsuit', 'bowl', 'rollerskate'), key:'C'},
+          {say:'swimsuit', opts:WP('coat', 'blanket', 'bowl', 'swimsuit'), key:'D'},
+          {say:'kitten', opts:WP('kitten', 'clown', 'market', 'rainbow'), key:'A'},
+          {say:'lake', opts:WP('rainbow', 'balcony', 'market', 'lake'), key:'D'},
+          {say:'moustache', opts:WP('beard', 'moustache', 'clown', 'kitten'), key:'B'},
+          {say:'seat', opts:WP('bowl', 'rollerskate', 'seat', 'balcony'), key:'C'},
+          {say:'rainbow', opts:WP('lake', 'popstar', 'kitten', 'rainbow'), key:'D'},
+          {say:'coat', opts:WP('coat', 'swimsuit', 'blanket', 'beard'), key:'A'},
+          {say:'thirsty', opts:WP('popstar', 'kitten', 'thirsty', 'lake'), key:'C'},
+          {say:'rollerskate', opts:WP('coat', 'rollerskate', 'seat', 'bowl'), key:'B'},
+          {say:'market', opts:WP('market', 'balcony', 'rainbow', 'popstar'), key:'A'},
+          {say:'blanket', opts:WP('swimsuit', 'bowl', 'coat', 'blanket'), key:'D'},
+          {say:'popstar', opts:WP('thirsty', 'moustache', 'popstar', 'clown'), key:'C'},
+        ]},
       { id:'1', type:'choose', track:'11', src:'Sách trang 13–14 · Listening Part 4 (Exam practice)',
         title:'Listen and tick',
         how:'Look at the pictures. Then listen and tap <b>A</b>, <b>B</b> or <b>C</b>.',
@@ -1175,8 +1224,13 @@ const WEEKS = {
           {k:'scarfB', q:'the running boy’s scarf', key:'purple', mask:'w4/t13-scarfB.png', l:48.05, t:6.85, w:4.58, h:5.36},
           {k:'rockP', q:'', key:'', mask:'w4/t13-rockP.png', l:53.41, t:55.8, w:7.02, h:9.97},
           {k:'leafT', q:'', key:'', mask:'w4/t13-leafT.png', l:3.9, t:70.39, w:2.44, h:1.19},
-          {k:'fishB', q:'', key:'', mask:'w4/t13-fishB.png', l:2.44, t:19.35, w:1.75, h:1.64},
+          {k:'fishB', q:'', key:'', mask:'w4/t13-fishB.png', l:2.44, t:19.35, w:1.75, h:1.64, x:3, y:19.4},
           {k:'scarfG', q:'', key:'', mask:'w4/t13-scarfG.png', l:39.77, t:86.01, w:6.82, h:13.69, x:42, y:91},
+          {k:'hatT', q:'', key:'', mask:'w4/t13-hatT.png', l:6.34, t:1.19, w:5.75, h:3.87},
+          {k:'box', q:'', key:'', mask:'w4/t13-box.png', l:0.49, t:19.94, w:5.95, h:4.76, x:5.6, y:24.3},
+          {k:'rockL', q:'', key:'', mask:'w4/t13-rockL.png', l:26.12, t:24.55, w:4.19, h:4.02},
+          {k:'rockF', q:'', key:'', mask:'w4/t13-rockF.png', l:9.94, t:60.42, w:8.38, h:4.46},
+          {k:'hatP', q:'', key:'', mask:'w4/t13-hatP.png', l:39.57, t:73.96, w:11.5, h:7.29, x:45, y:76},
         ]},
       { id:'4', type:'colour', track:'14', src:'Sách trang 16 · Listening Part 5 (Exam practice)',
         title:'Listen, {{colourw|colour}} and write',
@@ -1198,6 +1252,9 @@ const WEEKS = {
           {k:'guitar', q:'', key:'', mask:'w4/t14-guitar.png', l:58.88, t:39, w:7.4, h:7.51},
           {k:'dress', q:'', key:'', mask:'w4/t14-dress.png', l:13.12, t:58.73, w:6.31, h:5.99},
           {k:'bag', q:'', key:'', mask:'w4/t14-bag.png', l:39.25, t:68.44, w:7.79, h:5.39},
+          {k:'bag2', q:'', key:'', mask:'w4/t14-bag2.png', l:46.45, t:63.05, w:7.3, h:8.65},
+          {k:'hatC', q:'', key:'', mask:'w4/t14-hatC.png', l:78.21, t:37.78, w:7.4, h:3.41},
+          {k:'rock', q:'', key:'', mask:'w4/t14-rock.png', l:4.34, t:67.37, w:23.08, h:10.62, x:12, y:74},
         ]},
     ],
   },
@@ -1298,8 +1355,16 @@ function pickVoice(){
   } catch (e) {}
 }
 if ('speechSynthesis' in window){ pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+let wordAud = null;
 function say(text){
   try {
+    const wk = typeof WORD_AUDIO === 'undefined' ? null : WORD_AUDIO.find(k => VOCAB[k] && VOCAB[k].w.toLowerCase() === String(text || '').trim().toLowerCase());
+    if (wk){
+      try { speechSynthesis.cancel(); } catch (e) {}
+      if (wordAud) wordAud.pause();
+      wordAud = new Audio('audio/words/' + wk + '.mp3'); wordAud.play().catch(() => {});
+      return;
+    }
     if (!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel(); try { speechSynthesis.resume(); } catch (e) {}
     const u = new SpeechSynthesisUtterance(text);
@@ -1325,6 +1390,8 @@ function showPop(btn){
 }
 const hidePop = () => { const p = $('#pop'); if (p) p.hidden = true; };
 document.addEventListener('click', e => {
+  const sk = e.target.closest('[data-sayk]');
+  if (sk && VOCAB[sk.dataset.sayk]){ e.preventDefault(); say(VOCAB[sk.dataset.sayk].w); sk.classList.remove('playing'); void sk.offsetWidth; sk.classList.add('playing'); return; }
   const b = e.target.closest('.vw');
   if (b){ e.preventDefault(); e.stopPropagation(); showPop(b); return; }
   if (!e.target.closest('#pop')) hidePop();
@@ -1333,7 +1400,10 @@ window.addEventListener('resize', hidePop);
 // Hình của từ: ảnh img/words/<khoá>.webp nếu khoá có trong WORD_PICS, không thì emoji (e) trong VOCAB
 const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet', 'racket', 'towel', 'stairs', 'parrot', 'nurse',
   'pancake', 'noodles', 'circus', 'penguin', 'funfair', 'snail', 'tractor', 'building',
-  'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing'];
+  'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing',
+  'moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty'];
+// Giọng ElevenLabs (Alice) cho từ: audio/words/<khoá>.mp3 – say() tự dùng file này thay cho máy đọc
+const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty'];
 const hasPic = k => !!VOCAB[k] && (WORD_PICS.includes(k) || !!VOCAB[k].e);
 const wpic = (k, cls = '') => !hasPic(k) ? '' : `<span class="wpic ${cls}">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="">`
   : VOCAB[k].e2 ? `<span class="we stk"><span>${VOCAB[k].e}</span><span>${VOCAB[k].e2}</span></span>` : `<span class="we">${VOCAB[k].e}</span>`}</span>`;
@@ -1631,11 +1701,11 @@ function exHtml(e, i){
     // chọn tranh A/B/C (r.opts) hoặc chữ cái A–H (e.gallery dùng chung): ô input ẩn giữ chữ cái, chấm như ô gõ chữ
     // A–H: hình hiện 1 lần ở khung dính phía trên (galbox), mỗi câu chỉ còn hàng nút chữ cái
     const gal = e.gallery ? Object.keys(e.gallery) : null;
-    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABC'[j], src]) : gal.map(k => [k, null])).map(([v, src]) =>
+    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABCD'[j], src]) : gal.map(k => [k, null])).map(([v, src]) =>
       `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b></button>`).join('')}</span>`;
     const galBox = gal ? `<div class="galbox">${gal.map(k => `<figure><img src="img/${e.gallery[k]}" alt="" loading="lazy"><b>${k}</b></figure>`).join('')}</div>` : '';
     const row = (r, n, ex) => { const k = e.id + '-' + n;
-      return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}<span class="tw">${vt(r.q)}</span></div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
+      return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${vt(r.q)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
     body = galBox + `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
   } else if (e.type === 'colour'){
     // tô màu: chọn bút màu (khung bên phải) rồi chạm ? trên đồ vật → tô vùng mask; ô viết chữ dưới tranh
@@ -1673,8 +1743,18 @@ function exHtml(e, i){
 }
 
 // Màn đầu: nhiệm vụ ngắn + ô New words (chép vở)
+const cCard = k => `<div class="ccard">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="" loading="lazy">` : `<span class="we">${VOCAB[k].e || ''}</span>`}
+  <div class="cw1"><b>${esc(VOCAB[k].w)}</b><button type="button" class="sayw sm" data-sayk="${k}" aria-label="Listen">🔊</button></div>
+  <span class="cipa">${esc(VOCAB[k].ipa || '')}</span><span class="cmean">${esc(VOCAB[k].vi)}</span></div>`;
 function wordsHtml(){
   const ws = (WEEK.newWords || []).filter(k => VOCAB[k]);
+  if (WEEK.copy) return `<section class="card words copyw" id="wordsCard" data-s="w">
+    <div class="ex-head"><span class="badge">📒 Words</span><h2>Copy the words</h2></div>
+    <div class="note">✍️ Copy these <b>${ws.length} words</b> into your notebook. Tap 🔊 to listen. Then press <b>Next</b>.<span class="vn">Em chép ${ws.length} từ này (cả nghĩa) vào vở. Chạm 🔊 để nghe. Chép xong bấm Next để làm bài.</span></div>
+    <div class="cgrid">${ws.map(cCard).join('')}</div>
+    <div id="afterWords"></div>
+    <div class="lvnav"></div>
+  </section>`;
   // nhiệm vụ = 3 icon; nút bắt đầu ngay dưới; New words gập lại (bấm mới mở)
   const n = ws.length + (S.done ? (WEEK.newWordsAfter || []).filter(k => VOCAB[k]).length : 0);
   return `<section class="card words" id="wordsCard" data-s="w">
@@ -1936,9 +2016,9 @@ function showLevel(id, scroll){
     let end = '';
     if (!next && !S.submitted) end = '<div class="lvend">🏁 Last level! Check your answers, then press <b>Submit ✔</b> at the bottom.</div>';
     else if (!next && retrying()) end = '<div class="lvend">🏁 All fixed? Press <b>Submit again ✔</b> at the top.</div>';
-    nav.hidden = id === 'w' && !S.submitted; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
+    nav.hidden = id === 'w' && !S.submitted && !WEEK.copy; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
     nav.innerHTML = (prev ? `<button class="btn lite" type="button" data-go="${prev}">◀ Back</button>` : '<span></span>') + end +
-      (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? (S.submitted ? 'Level 1 ▶' : 'Let’s start! ▶') : 'Next level ▶'}</button>` : '');
+      (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? (S.submitted ? 'Level 1 ▶' : WEEK.copy ? '✍️ I copied them! Next ▶' : 'Let’s start! ▶') : 'Next level ▶'}</button>` : '');
   }
   renderLvls(); setStick();
   if (scroll) $('#lvls').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1980,7 +2060,7 @@ function grade(){
     if (e.type === 'picWrite') e.marks.forEach(m => text(e.id, e.id + '-' + m.k, m.k, 'Tên người ' + m.k + ' trong tranh', m.key));
     else if (e.type === 'list') e.items.forEach((key, j) => text(e.id, e.id + '-' + (j + 1), j + 1, e.qs ? 'Viết lại: ' + unv(e.qs[j]).replace(/<[^>]+>/g, '') : (e.numeric ? 'Số câu ' : 'Từ câu ') + (j + 1), key));
     else if (e.type === 'tick') e.items.forEach(([w, key], j) => text(e.id, e.id + '-' + (j + 1), j + 1, 'Có thấy "' + w + '" trong tranh? (yes/no)', key));
-    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv(r.q) + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : 'A/B/C'), r.key));
+    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, (r.say ? 'Nghe từ "' + VOCAB[r.say].w + '"' : unv(r.q)) + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : r.opts && r.opts.length === 4 ? 'A–D' : 'A/B/C'), r.key));
     else if (e.type === 'table') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv([r[0], r[1], '_____', r[3]].filter(Boolean).join(' ')), r[2]));
     else if (e.type === 'colour') e.marks.filter(m => m.key).forEach((m, j) => {
       const k = e.id + '-' + m.k;
