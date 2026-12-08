@@ -401,6 +401,24 @@ body.fixing #wordsCard details.nw{display:none}
   .dz-side .tip{font-size:13.5px;margin-top:4px}
 }
 
+/* bài tô màu */
+.cfill{position:absolute;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mix-blend-mode:multiply;transition:background .2s}
+.cfill.faint{opacity:.5}
+.pic button.cmk{min-width:34px;min-height:34px;font-size:16px;padding:2px 8px}
+.pic button.cmk.filled{min-width:24px;min-height:24px;padding:0;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--brand);font-size:0}
+.pic button.cmk.filled.bad{box-shadow:0 0 0 3px var(--bad)}
+.cword{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(13px,2.2vw,24px);color:#1d3b8f;pointer-events:none;white-space:nowrap}
+.dz-side .crayons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip.crayon{font-size:14.5px;padding:5px 8px;display:flex;align-items:center;gap:6px}
+.chip.crayon i{width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid rgba(0,0,0,.25);flex:none}
+.ccount{margin-top:6px;font-weight:800;color:var(--ink)}
+.cell.cw .txt{min-width:170px}
+@media (max-width:700px){
+  .dz-side .crayons{display:flex;flex-wrap:wrap;gap:5px}
+  .dz-side .chip.crayon{font-size:13px;padding:3px 8px}
+  .ccount{display:inline;margin-left:6px}
+  .zwrap.zoom .pic.cpic{width:180%}
+}
 /* hộp xác nhận trên trang (thay confirm của trình duyệt) */
 .modal{position:fixed;inset:0;background:rgba(20,20,50,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{background:#fff;border-radius:24px;padding:24px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.12);animation:bounce .4s}
@@ -697,7 +715,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
    OPEN_WEEK_SET = tuần mở tay (như trước đây). OPEN_DATES = ngày TỰ MỞ từng tuần (0h giờ Việt Nam), VD { 3: '2026-12-01', 4: '2026-12-08' }:
    đến ngày đó tuần tự mở, không cần sửa số. Chỉ tự mở khi tuần đó đã có bài trong WEEKS. */
 const OPEN_WEEK_SET = 2;
-const OPEN_DATES = {3: '2026-11-30'};
+const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08'};
 // URL Web App của Google Apps Script (dùng chung với các trang BTVN khác)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
 const UNIT = 'Listening Trainer A1';
@@ -799,6 +817,33 @@ const VOCAB = {
   station:{w:'station', ipa:'/ˈsteɪʃn/', vi:'nhà ga (tàu hoả)'},
   carpark:{w:'car park', ipa:'/ˈkɑː pɑːk/', vi:'bãi đỗ xe ô tô'},
   parents:{w:'parents', ipa:'/ˈpeərənts/', vi:'bố mẹ'},
+  // tuần 4 (Mini Trainer tr.13–16, Track 11–14): ô New words
+  shark:{w:'shark', e:'🦈', ipa:'/ʃɑːk/', vi:'cá mập'},
+  famous:{w:'famous', e:'🌟', ipa:'/ˈfeɪməs/', vi:'nổi tiếng'},
+  jacket:{w:'jacket', e:'🧥', ipa:'/ˈdʒækɪt/', vi:'áo khoác (ngắn)'},
+  balcony:{w:'balcony', ipa:'/ˈbælkəni/', vi:'ban công'},
+  boots:{w:'boots', e:'👢', ipa:'/buːts/', vi:'đôi ủng, giày cao cổ'},
+  thirsty:{w:'thirsty', e:'🥤', ipa:'/ˈθɜːsti/', vi:'khát nước'},
+  clown:{w:'clown', e:'🤡', ipa:'/klaʊn/', vi:'chú hề'},
+  poster:{w:'poster', e:'🖼️', ipa:'/ˈpəʊstə/', vi:'tấm áp phích, tờ quảng cáo'},
+  net:{w:'net', e:'🥅', ipa:'/net/', vi:'cái vợt lưới, cái lưới'},
+  panda:{w:'panda', e:'🐼', ipa:'/ˈpændə/', vi:'gấu trúc'},
+  festival:{w:'festival', e:'🎉', ipa:'/ˈfestɪvl/', vi:'lễ hội'},
+  ground:{w:'ground', ipa:'/ɡraʊnd/', vi:'mặt đất'},
+  // tuần 4: từ là đáp án (hiện sau khi nộp xong)
+  moustache:{w:'moustache', e:'👨', ipa:'/məˈstɑːʃ/', vi:'ria mép'},
+  beard:{w:'beard', e:'🧔', ipa:'/bɪəd/', vi:'râu (ở cằm)'},
+  coat:{w:'coat', e:'🧥', ipa:'/kəʊt/', vi:'áo khoác dài'},
+  market:{w:'market', e:'🧺', ipa:'/ˈmɑːkɪt/', vi:'chợ'},
+  seat:{w:'seat', e:'🪑', ipa:'/siːt/', vi:'ghế ngồi'},
+  scarf:{w:'scarf', e:'🧣', ipa:'/skɑːf/', vi:'khăn quàng cổ'},
+  blanket:{w:'blanket', ipa:'/ˈblæŋkɪt/', vi:'cái chăn, tấm thảm trải'},
+  rollerskate:{w:'roller skate', e:'🛼', ipa:'/ˈrəʊlə skeɪt/', vi:'giày trượt patin'},
+  // tuần 4: chỉ highlight
+  film:{w:'film', ipa:'/fɪlm/', vi:'bộ phim'},
+  kitten:{w:'kitten', ipa:'/ˈkɪtn/', vi:'mèo con'},
+  aunt:{w:'aunt', ipa:'/ɑːnt/', vi:'cô, dì, bác gái'},
+  colourw:{w:'colour', ipa:'/ˈkʌlə/', vi:'tô màu; màu sắc'},
 };
 const WEEKS = {
   1: {
@@ -1061,6 +1106,98 @@ const WEEKS = {
           {q:'Which T-shirt is Nick looking for?', opts:['w3/q1-A.jpg', 'w3/q1-B.jpg', 'w3/q1-C.jpg'], key:'A'},
           {q:'What sport does Lily want to do at the sports centre?', opts:['w3/q2-A.jpg', 'w3/q2-B.jpg', 'w3/q2-C.jpg'], key:'C'},
           {q:'What is Kate doing?', opts:['w3/q3-A.jpg', 'w3/q3-B.jpg', 'w3/q3-C.jpg'], key:'B'},
+        ]},
+    ],
+  },
+  // Tuần 4: Mini Trainer tr.13–16 (Listening Part 4 exam + Part 5 training + Part 5 exam), Track 11–14 → hết phần Listening Test 1.
+  // Bài tô màu (type 'colour'): vùng tô = ảnh mask img/w4/t13-*.png, t14-*.png (l/t/w/h = % trên tranh); key = màu đúng, '' = vật gây nhiễu.
+  4: {
+    sub: 'Week 4 · Listening Part 4 & Part 5',
+    title: 'Tick, colour & write',
+    book: 'Mini Trainer tr.13–16, Track 11–14',
+    newWords: ['shark', 'famous', 'jacket', 'balcony', 'boots', 'thirsty', 'clown', 'poster', 'net', 'panda', 'festival', 'ground'],
+    newWordsAfter: ['moustache', 'beard', 'coat', 'market', 'seat', 'scarf', 'blanket', 'rollerskate'],
+    gram: [
+      {s:'Which film do you want to watch?', g:'do', x:['does', 'are']},
+      {s:'It’s too scary!', g:'too', x:['to', 'two']},
+      {s:'He was there this morning.', g:'was', x:['were', 'is']},
+      {s:'I don’t like apple pie.', g:'don’t', x:['doesn’t', 'isn’t']},
+      {s:'It likes playing there.', g:'playing', x:['play', 'plays']},
+      {s:'Would you like some water?', g:'some', x:['any', 'a']},
+      {s:'Dancing is boring.', g:'is', x:['are', 'am']},
+      {s:'Here’s a photo of them dancing.', g:'them', x:['they', 'their']},
+      {s:'He came first in his lesson yesterday.', g:'came', x:['come', 'comes']},
+      {s:'That girl is taking a photo of a fish.', g:'taking', x:['take', 'takes']},
+      {s:'Can I colour one of the balls, too?', g:'one', x:['a', 'an']},
+      {s:'I love doing that, too!', g:'doing', x:['do', 'does']},
+      {s:'Dad is wearing his grey coat.', g:'wearing', x:['wear', 'wears'], after:true},
+      {s:'He’s getting some vegetables at the market.', g:'getting', x:['get', 'gets'], after:true},
+      {s:'It’s under the seat outside.', g:'under', x:['on', 'in'], after:true},
+      {s:'He’s making his model plane.', g:'making', x:['make', 'makes'], after:true},
+      {s:'Colour the leaf in the bird’s mouth.', g:'in', x:['on', 'at'], after:true},
+      {s:'Write music above festival.', g:'above', x:['on', 'in'], after:true},
+    ],
+    ex: [
+      { id:'1', type:'choose', track:'11', src:'Sách trang 13–14 · Listening Part 4 (Exam practice)',
+        title:'Listen and tick',
+        how:'Look at the pictures. Then listen and tap <b>A</b>, <b>B</b> or <b>C</b>.',
+        hint:'Listen to all of the conversation. Then choose.',
+        example:{q:'Which {{film}} does Vicky want to watch?', opts:['w4/q0-A.jpg', 'w4/q0-B.jpg', 'w4/q0-C.jpg'], key:'A'},
+        rows:[
+          {q:'Who is Daisy’s father?', opts:['w4/q1-A.jpg', 'w4/q1-B.jpg', 'w4/q1-C.jpg'], key:'A'},
+          {q:'Where is Fred’s brother now?', opts:['w4/q2-A.jpg', 'w4/q2-B.jpg', 'w4/q2-C.jpg'], key:'C'},
+          {q:'What is {{aunt|Aunt}} Julia making?', opts:['w4/q3-A.jpg', 'w4/q3-B.jpg', 'w4/q3-C.jpg'], key:'B'},
+          {q:'Where is the {{kitten}} now?', opts:['w4/q4-A.jpg', 'w4/q4-B.jpg', 'w4/q4-C.jpg'], key:'B'},
+          {q:'What is Dan doing?', opts:['w4/q5-A.jpg', 'w4/q5-B.jpg', 'w4/q5-C.jpg'], key:'A'},
+        ]},
+      { id:'2', type:'choose', track:'12', src:'Sách trang 15 · Exercise 1',
+        title:'Which poster?',
+        how:'Look at the posters <b>A–D</b>. Which poster are the people talking about? Listen and tap a letter.<span class="vn">Nhìn 4 tấm poster trước. Nghe mỗi đoạn hội thoại rồi chọn chữ cái.</span>',
+        hint:'Look at the posters again. What do the people talk about?',
+        gallery:{A:'w4/po-A.jpg', B:'w4/po-B.jpg', C:'w4/po-C.jpg', D:'w4/po-D.jpg'},
+        example:{q:'Example', key:'A'},
+        rows:[
+          {q:'Conversation 1', key:'C'},
+          {q:'Conversation 2', key:'D'},
+          {q:'Conversation 3', key:'B'},
+        ]},
+      { id:'3', type:'colour', track:'13', src:'Sách trang 15 · Exercise 2',
+        title:'Listen, {{colourw|colour}} and write',
+        how:'Listen. Tap a <b>colour</b>, then tap the <b>?</b> on the right thing. Colour <b>4 things</b> and write <b>1 word</b>.<span class="vn">Chạm 1 màu, rồi chạm dấu ? trên đồ vật. Chạm lại đồ vật để xoá màu. Tô 4 thứ và viết 1 từ.</span>',
+        hint:'Listen again: which one? What colour?',
+        img:'w4/colour13.jpg',
+        example:{k:'net', colour:'green', mask:'w4/t13-net.png', l:12.38, t:4.91, w:4.39, h:9.38},
+        marks:[
+          {k:'rockR', q:'the rock in front of the rabbits', key:'pink', mask:'w4/t13-rockR.png', l:5.07, t:75.6, w:24.17, h:21.28, x:17, y:84},
+          {k:'leafB', q:'the leaf in the bird’s mouth', key:'blue', mask:'w4/t13-leafB.png', l:16.08, t:37.5, w:2.44, h:4.32},
+          {k:'fishP', q:'the fish (the girl is taking a photo)', key:'orange', mask:'w4/t13-fishP.png', l:59.16, t:77.38, w:4.97, h:4.17},
+          {k:'w', write:true, q:'the poster on the tree', key:'Moon', x:86.7, y:39},
+          {k:'scarfB', q:'the running boy’s scarf', key:'purple', mask:'w4/t13-scarfB.png', l:48.05, t:6.85, w:4.58, h:5.36},
+          {k:'rockP', q:'', key:'', mask:'w4/t13-rockP.png', l:53.41, t:55.8, w:7.02, h:9.97},
+          {k:'leafT', q:'', key:'', mask:'w4/t13-leafT.png', l:3.9, t:70.39, w:2.44, h:1.19},
+          {k:'fishB', q:'', key:'', mask:'w4/t13-fishB.png', l:2.44, t:19.35, w:1.75, h:1.64},
+          {k:'scarfG', q:'', key:'', mask:'w4/t13-scarfG.png', l:39.77, t:86.01, w:6.82, h:13.69, x:42, y:91},
+        ]},
+      { id:'4', type:'colour', track:'14', src:'Sách trang 16 · Listening Part 5 (Exam practice)',
+        title:'Listen, {{colourw|colour}} and write',
+        how:'Listen. Tap a <b>colour</b>, then tap the <b>?</b> on the right thing. Colour <b>4 things</b> and write <b>1 word</b>.<span class="vn">Chạm 1 màu, rồi chạm dấu ? trên đồ vật. Chạm lại đồ vật để xoá màu. Tô 4 thứ và viết 1 từ.</span>',
+        hint:'Listen again: which one? What colour?',
+        img:'w4/colour14.jpg',
+        example:{k:'scarfC', colour:'orange', mask:'w4/t14-scarfC.png', l:79.19, t:45.14, w:12.72, h:3.34},
+        marks:[
+          {k:'cloudS', q:'the smallest cloud', key:'pink', mask:'w4/t14-cloudS.png', l:8.58, t:2.5, w:9.96, h:3.11},
+          {k:'ballP', q:'the ball by the penguins', key:'yellow', mask:'w4/t14-ballP.png', l:60.85, t:60.62, w:8.38, h:5.46},
+          {k:'skateF', q:'the roller skate on the boy’s foot', key:'green', mask:'w4/t14-skateF.png', l:27.91, t:75.8, w:3.65, h:4.25},
+          {k:'blanket', q:'the blanket on the ground', key:'blue', mask:'w4/t14-blanket.png', l:35.8, t:91.65, w:31.56, h:6.07, x:58, y:95},
+          {k:'w', write:true, q:'the board (above Festival)', key:'music', x:84, y:76.5},
+          {k:'cloudM', q:'', key:'', mask:'w4/t14-cloudM.png', l:29.88, t:0.38, w:12.23, h:5.16, x:30, y:3},
+          {k:'cloudR', q:'', key:'', mask:'w4/t14-cloudR.png', l:58.48, t:8.19, w:20.71, h:4.93},
+          {k:'ballR', q:'', key:'', mask:'w4/t14-ballR.png', l:0.99, t:74.73, w:10.45, h:8.12},
+          {k:'skateG', q:'', key:'', mask:'w4/t14-skateG.png', l:36.09, t:76.18, w:7.5, h:1.82},
+          {k:'skateR', q:'', key:'', mask:'w4/t14-skateR.png', l:31.85, t:52.2, w:10.75, h:5.08, x:40, y:54},
+          {k:'guitar', q:'', key:'', mask:'w4/t14-guitar.png', l:58.88, t:39, w:7.4, h:7.51},
+          {k:'dress', q:'', key:'', mask:'w4/t14-dress.png', l:13.12, t:58.73, w:6.31, h:5.99},
+          {k:'bag', q:'', key:'', mask:'w4/t14-bag.png', l:39.25, t:68.44, w:7.79, h:5.39},
         ]},
     ],
   },
@@ -1500,6 +1637,21 @@ function exHtml(e, i){
     const row = (r, n, ex) => { const k = e.id + '-' + n;
       return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}<span class="tw">${vt(r.q)}</span></div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
     body = galBox + `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
+  } else if (e.type === 'colour'){
+    // tô màu: chọn bút màu (khung bên phải) rồi chạm ? trên đồ vật → tô vùng mask; ô viết chữ dưới tranh
+    const ctr = m => m.x != null ? m : {x:+(m.l + m.w / 2).toFixed(2), y:+(m.t + m.h / 2).toFixed(2)};
+    const fill = (m, cls) => `<span class="cfill${cls || ''}" data-f="${m.k}" style="left:${m.l}%;top:${m.t}%;width:${m.w}%;height:${m.h}%;-webkit-mask-image:url(img/${m.mask});mask-image:url(img/${m.mask})"></span>`;
+    const ex = e.example;
+    body = `<div class="dz"><div class="dz-work">
+        <button type="button" class="zbtn" data-zoom="${e.id}">🔍 Small picture</button><span class="zhint" id="zh-${e.id}">👈 Swipe 👉</span>
+        <div class="zwrap zoom" id="zw-${e.id}"><div class="pic cpic" id="pic-${e.id}"><img src="img/${e.img}" alt="" loading="lazy">
+          ${fill(ex, ' ex')}${e.marks.map(m => m.write ? `<span class="cword" id="cw-${e.id}-${m.k}" style="${pos(m)}"></span>` : fill(m)).join('')}
+          <span class="mk example" style="${pos(ctr(ex))}">0</span>
+          ${e.marks.map(m => m.write ? '' : `<button type="button" class="mk cmk" data-ex="${e.id}" data-m="${m.k}" style="${pos(ctr(m))}">?</button>`).join('')}</div></div>
+        <div class="cells">${e.marks.filter(m => m.write).map(m => { const k = e.id + '-' + m.k;
+          return `<label class="cell cw"><span class="cn">✏️</span><span class="cq">Write one word →</span>${inp(k, 'Word')}<span class="fix" id="fix-${k}"></span></label>`; }).join('')}</div>
+        <div class="fb" id="fb-${e.id}"></div></div>
+      <aside class="dz-side"><div class="namebox"><div class="nh">🖍️ Colours</div><div class="chips crayons" id="chips-${e.id}"></div><div class="tip" id="tip-${e.id}"></div></div></aside></div>`;
   } else if (e.type === 'table'){
     const row = (n, r, isEx) => {
       const [q, pre, key, post] = r, k = e.id + '-' + n;
@@ -1624,6 +1776,25 @@ function build(){
     });
     renderTags(e);
   });
+  WEEK.ex.filter(e => e.type === 'colour').forEach(e => {
+    $('#chips-' + e.id).addEventListener('click', ev => {
+      const b = ev.target.closest('.chip'); if (!b || b.disabled) return;
+      selCol[e.id] = selCol[e.id] === b.dataset.n ? null : b.dataset.n; sfx('tick'); renderColour(e);
+    });
+    $('#pic-' + e.id).addEventListener('click', ev => {
+      const b = ev.target.closest('button.cmk'); if (!b || S.done) return;
+      const m = e.marks.find(x => x.k === b.dataset.m); if (!m || colourLocked(e, m)) return;
+      const k = e.id + '-' + m.k, c = selCol[e.id];
+      if (c){
+        if (!S.t[k] && colouredN(e) >= colMax(e)){ toast(`🖍️ Colour ${colMax(e)} things only. Tap a coloured thing to rub it out.`, 3500); return; }
+        S.t[k] = c; selCol[e.id] = null; sfx('pop');
+      } else if (S.t[k]){ S.t[k] = ''; sfx('tick'); }
+      else { $('#tip-' + e.id).innerHTML = '👆 Tap a <b>colour</b> first.'; return; }
+      save(); renderColour(e); progress();
+    });
+    $$(`#ex${e.id} input.txt`).forEach(el => el.addEventListener('input', () => renderColour(e)));
+    renderColour(e);
+  });
   // nút Back / Next và thanh màn chơi
   $('#exList').addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b){ sfx('pop'); showLevel(b.dataset.go, true); } });
   $('#lvls').addEventListener('click', ev => { const b = ev.target.closest('.lv'); if (b){ sfx('tick'); showLevel(b.dataset.s, true); } });
@@ -1651,6 +1822,32 @@ function bindPlayer(box){
 function paintTick(el){
   const tb = el.type === 'hidden' && el.nextElementSibling; if (!tb || !tb.classList.contains('tb')) return;
   $$('button', tb).forEach(b => b.classList.toggle('on', b.dataset.v === el.value));
+}
+// ===== bài tô màu =====
+const CRAYON = {red:'#ff3b30', orange:'#ff9500', yellow:'#ffd60a', green:'#34c759', blue:'#2f80ed', purple:'#9b51e0', pink:'#ff7ac0', brown:'#a0522d', black:'#3a3a3a', grey:'#a3a3a3'};
+const selCol = {};
+const colKeys = e => e.marks.filter(m => !m.write);
+const colouredN = e => colKeys(e).filter(m => S.t[e.id + '-' + m.k]).length;
+const colMax = e => e.max || colKeys(e).filter(m => m.key).length; // như đề thật: chỉ tô đúng số thứ được hỏi
+const colourLocked = (e, m) => S.submitted && (!retrying() || (!!m.key && r1ok(e.id + '-' + m.k) === true));
+function renderColour(e){
+  const pic = $('#pic-' + e.id); if (!pic) return;
+  const exf = $('.cfill.ex', pic); if (exf) exf.style.background = CRAYON[e.example.colour];
+  const sel = selCol[e.id], off = S.done || (S.submitted && !retrying());
+  $('#chips-' + e.id).innerHTML = Object.keys(CRAYON).map(c => `<button type="button" class="chip crayon${sel === c ? ' sel' : ''}" data-n="${c}" style="--c:${CRAYON[c]}"${off ? ' disabled' : ''}><i></i>${c}</button>`).join('');
+  $('#tip-' + e.id).innerHTML = off ? '' : (sel ? `Now tap the <b>?</b> to colour it <b>${sel}</b>.` : '👆 Tap a colour first.') + `<div class="ccount">🖍️ ${colouredN(e)}/${colMax(e)} coloured</div>`;
+  colKeys(e).forEach(m => {
+    const k = e.id + '-' + m.k, v = S.t[k] || '', f = $(`.cfill[data-f="${m.k}"]`, pic), b = $(`button.cmk[data-m="${m.k}"]`, pic);
+    let show = v, cls = 'mk cmk', html = v ? '' : '?';
+    if (S.done){
+      const right = m.key ? v === m.key : !v;
+      if (v || m.key){ cls += right ? ' ok' : ' bad'; html = right ? '✓' : m.key ? '→ ' + m.key : '✗'; if (!right && m.key) show = m.key; }
+    } else if (fixing() && m.key && r1ok(k) === true){ cls += ' ok'; html = '✓'; }
+    else if (v){ cls += ' filled'; if (fixing() && S.r1.ans[k] === v && r1ok(k) === false) cls += ' bad'; }
+    if (f){ f.style.background = show ? CRAYON[show] : 'transparent'; f.classList.toggle('faint', !!(S.done && show && show !== v)); }
+    b.className = cls; b.innerHTML = html; b.style.setProperty('--c', v ? CRAYON[v] : '#fff'); b.disabled = colourLocked(e, m);
+  });
+  e.marks.filter(m => m.write).forEach(m => { const w = $('#cw-' + e.id + '-' + m.k); if (w) w.textContent = S.t[e.id + '-' + m.k] || '✏️'; });
 }
 function renderTags(e){
   const used = Object.keys(S.tag).filter(x => x.startsWith(e.id + '-')).map(x => S.tag[x]);
@@ -1690,6 +1887,10 @@ const curStep = () => { const ids = stepIds(); return ids.includes(S.lv) ? S.lv 
 const exNo = id => WEEK.ex.findIndex(e => e.id === id) + 1;
 // các câu của 1 bài đã làm chưa
 function answeredOf(e){
+  if (e.type === 'colour'){
+    const need = colKeys(e).filter(m => m.key).length, n = Math.min(colouredN(e), need);
+    return Array.from({length:need}, (_, i) => i < n).concat($$(`#ex${e.id} input.txt`).map(el => !!(S.t[el.dataset.k] || '').trim()));
+  }
   if (isTag(e)){
     const n = Object.keys(S.tag).filter(x => x.startsWith(e.id + '-')).length, need = e.marks.filter(m => m.key).length;
     return Array.from({length:need}, (_, i) => i < n);
@@ -1779,8 +1980,14 @@ function grade(){
     if (e.type === 'picWrite') e.marks.forEach(m => text(e.id, e.id + '-' + m.k, m.k, 'Tên người ' + m.k + ' trong tranh', m.key));
     else if (e.type === 'list') e.items.forEach((key, j) => text(e.id, e.id + '-' + (j + 1), j + 1, e.qs ? 'Viết lại: ' + unv(e.qs[j]).replace(/<[^>]+>/g, '') : (e.numeric ? 'Số câu ' : 'Từ câu ') + (j + 1), key));
     else if (e.type === 'tick') e.items.forEach(([w, key], j) => text(e.id, e.id + '-' + (j + 1), j + 1, 'Có thấy "' + w + '" trong tranh? (yes/no)', key));
-    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv(r.q) + ' → chọn ' + (e.gallery ? 'A–H' : 'A/B/C'), r.key));
+    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv(r.q) + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : 'A/B/C'), r.key));
     else if (e.type === 'table') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv([r[0], r[1], '_____', r[3]].filter(Boolean).join(' ')), r[2]));
+    else if (e.type === 'colour') e.marks.filter(m => m.key).forEach((m, j) => {
+      const k = e.id + '-' + m.k;
+      if (m.write) return text(e.id, k, j + 1, 'Viết chữ lên ' + unv(m.q), m.key);
+      const ans = S.t[k] || '';
+      items.push({sec:e.id, key:k, n:String(j + 1), q:'Tô màu ' + unv(m.q), ans, correct:m.key, ok:ans === m.key});
+    });
     else if (isTag(e)) e.marks.filter(m => m.key).forEach(m => {
       const where = Object.keys(S.tag).find(x => x.startsWith(e.id + '-') && S.tag[x] === m.key);
       const ans = S.tag[e.id + '-' + m.k] || '';
@@ -1814,6 +2021,7 @@ function showFix(){
       : retrying() ? `<b>Fix ${wrong} ${e.type === 'match' ? 'ending' : e.desc ? 'number' : 'name'}${wrong > 1 ? 's' : ''}.</b> Red = wrong place.<br>💡 ${esc(hintFor({sec:e.id}))}`
       : `<b>❌ ${wrong} wrong.</b>`;
   });
+  WEEK.ex.filter(e => e.type === 'colour').forEach(renderColour);
   $('#bar').hidden = true; // nút ở thanh ghim đầu màn hình
   focusWrong(retrying());
   renderTop(); renderWho(); renderSummary(); progress();
@@ -1834,6 +2042,12 @@ function showFinal(){
     const s = RES.sections.find(x => x.id === e.id), fb = $('#fb-' + e.id);
     fb.className = 'fb show ' + (s.score === s.total ? 'ok' : 'bad');
     fb.innerHTML = s.score === s.total ? '<b>✅ All correct!</b>' : `<b>${s.score}/${s.total}</b> · Red boxes show the answer (→).`;
+  });
+  WEEK.ex.filter(e => e.type === 'colour').forEach(e => {
+    renderColour(e);
+    const s = RES.sections.find(x => x.id === e.id), fb = $('#fb-' + e.id);
+    fb.className = 'fb show ' + (s.score === s.total ? 'ok' : 'bad');
+    fb.innerHTML = s.score === s.total ? '<b>✅ All correct!</b>' : `<b>${s.score}/${s.total}</b> · Red = wrong. The right colour is shown (→).`;
   });
   $$('input.txt').forEach(el => el.disabled = true);
   $('#submitBtn').hidden = true;
