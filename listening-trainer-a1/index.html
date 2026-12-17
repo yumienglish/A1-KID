@@ -414,6 +414,13 @@ body.fixing #wordsCard details.nw{display:none}
 .sayw.sm{font-size:16px;width:34px;height:34px;border-width:2px;box-shadow:0 2px 0 #c9bdf5}
 .sayw.playing{animation:sayp .7s}
 @keyframes sayp{0%{transform:scale(1)}40%{transform:scale(1.18);background:#ffe58a}100%{transform:scale(1)}}
+.ch.txrow .tb{flex-direction:column;gap:7px}
+.ch.txrow .tb button{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:9px 14px;font-size:19px;color:inherit}
+.ch.txrow .tb button b{color:var(--brand);font-size:21px}.ch.txrow .tb button span{font-weight:700}.ch.txrow .tb button.on,.ch.txrow .tb button.on b{color:#fff}
+.whos{font-style:normal;color:#c9661f}
+.cells.wide{grid-template-columns:1fr;gap:12px}.cells.wide .cell{background:#f7f8fc;border-radius:14px;padding:10px 14px}.cells.wide .cell.ex0{background:#eef0f4;padding-top:16px}
+.cells.wide .cq{flex:1 1 320px;line-height:1.35}.cells.wide .txt,.cells.wide .cell.ex0 .exv{flex:0 1 240px;min-width:170px}
+@media (max-width:600px){.cells.wide .cq{flex-basis:calc(100% - 40px)}.cells.wide .txt,.cells.wide .cell.ex0 .exv{flex:1 1 100%;margin-left:32px}}
 .ch.sayrow .tb button{max-width:150px}
 .ch.sayrow .tb button img{aspect-ratio:1;object-fit:contain;background:#fff}
 @media (max-width:600px){.cgrid{grid-template-columns:repeat(2,1fr);gap:8px}.ccard img{width:88px;height:88px}.ccard .cw1 b{font-size:20px}
@@ -732,7 +739,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
    OPEN_WEEK_SET = tuần mở tay (như trước đây). OPEN_DATES = ngày TỰ MỞ từng tuần (0h giờ Việt Nam), VD { 3: '2026-12-01', 4: '2026-12-08' }:
    đến ngày đó tuần tự mở, không cần sửa số. Chỉ tự mở khi tuần đó đã có bài trong WEEKS. */
 const OPEN_WEEK_SET = 2;
-const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08'};
+const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08', 5: '2026-12-18'};
 // URL Web App của Google Apps Script (dùng chung với các trang BTVN khác)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
 const UNIT = 'Listening Trainer A1';
@@ -867,6 +874,25 @@ const VOCAB = {
   bowl:{w:'bowl', e:'🥣', ipa:'/bəʊl/', vi:'cái bát, cái tô'},
   popstar:{w:'pop star', e:'🎤', ipa:'/ˈpɒp stɑː/', vi:'ngôi sao ca nhạc'},
   lake:{w:'lake', e:'🏞️', ipa:'/leɪk/', vi:'cái hồ'},
+  // tuần 5 (Mini Trainer tr.17–21, Reading & Writing Part 1 + 2): màn chép từ
+  dentist:{w:'dentist', e:'🦷', ipa:'/ˈdentɪst/', vi:'nha sĩ'},
+  basement:{w:'basement', ipa:'/ˈbeɪsmənt/', vi:'tầng hầm'},
+  lift:{w:'lift', e:'🛗', ipa:'/lɪft/', vi:'thang máy'},
+  supermarket:{w:'supermarket', e:'🛒', ipa:'/ˈsuːpəmɑːkɪt/', vi:'siêu thị'},
+  upstairs:{w:'upstairs', ipa:'/ˌʌpˈsteəz/', vi:'(đi) lên lầu, ở trên lầu'},
+  downstairs:{w:'downstairs', ipa:'/ˌdaʊnˈsteəz/', vi:'(đi) xuống lầu, ở dưới lầu'},
+  field:{w:'field', e:'🌾', ipa:'/fiːld/', vi:'cánh đồng'},
+  milkshake:{w:'milkshake', e:'🥤', ipa:'/ˈmɪlkʃeɪk/', vi:'sữa lắc'},
+  cough:{w:'cough', ipa:'/kɒf/', vi:'ho; cơn ho (have got a cough = bị ho)'},
+  alien:{w:'alien', e:'👽', ipa:'/ˈeɪliən/', vi:'người ngoài hành tinh'},
+  // tuần 5: hiện sau khi nộp xong + highlight trong câu hỏi
+  ill:{w:'ill', e:'🤒', ipa:'/ɪl/', vi:'bị ốm, bị bệnh'},
+  floor:{w:'floor', ipa:'/flɔː/', vi:'tầng (của toà nhà); sàn nhà'},
+  teeth:{w:'teeth', e:'🦷', ipa:'/tiːθ/', vi:'răng (1 cái = tooth)'},
+  opposite:{w:'opposite', ipa:'/ˈɒpəzɪt/', vi:'đối diện'},
+  comic:{w:'comic', e:'💥', ipa:'/ˈkɒmɪk/', vi:'truyện tranh'},
+  lesson:{w:'lesson', ipa:'/ˈlesn/', vi:'buổi học (riding lesson = buổi học cưỡi ngựa)'},
+  weekend:{w:'weekend', ipa:'/ˌwiːkˈend/', vi:'cuối tuần'},
 };
 // bài nghe từ chọn hình: 4 hình trong img/words
 const WP = (...ks) => ks.map(k => 'words/' + k + '.webp');
@@ -1252,6 +1278,92 @@ const WEEKS = {
         ]},
     ],
   },
+  // Tuần 5: Mini Trainer tr.17–21 (Reading & Writing Part 1 + Part 2), không có audio. Bỏ tr.17 Ex 1–2 (dễ), tr.19 Ex 2–3; động từ tr.17 Ex 3 đưa vào Sentence Lab.
+  5: {
+    sub: 'Week 5 · Reading & Writing 1–2',
+    title: 'Read, write & answer',
+    skill: 'Reading & Writing',
+    book: 'Mini Trainer tr.17–21',
+    copy:true,
+    newWords: ['dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'],
+    newWordsAfter: ['ill', 'floor', 'teeth', 'opposite', 'comic', 'lesson'],
+    gram: [
+      {s:'Some people go upstairs in a lift.', g:'go', x:['goes', 'going']},
+      {s:'The lift sometimes moves slowly.', g:'moves', x:['move', 'moving']},
+      {s:'A driver sometimes takes you to school.', g:'takes', x:['take', 'taking']},
+      {s:'They can drive a car or a bus.', g:'drive', x:['drives', 'driving']},
+      {s:'You can buy fruit in a market.', g:'buy', x:['buys', 'buying']},
+      {s:'Many people like shopping there.', g:'like', x:['likes', 'liking']},
+      {s:'You must be careful when you cook pasta.', g:'be', x:['are', 'is']},
+      {s:'Farmers grow food in fields.', g:'grow', x:['grows', 'growing']},
+      {s:'I played football at the weekend.', g:'played', x:['play', 'playing']},
+      {s:'She has got a cough.', g:'has', x:['have', 'is']},
+      {s:'Shall we go to the park?', g:'Shall', x:['Are', 'Do']},
+      {s:'My bag is in my bedroom.', g:'in', x:['on', 'at']},
+      {s:'We go swimming on Thursdays.', g:'on', x:['in', 'at']},
+      {s:'I had a riding lesson.', g:'had', x:['have', 'has']},
+      {s:'Go and see a dentist if your teeth hurt.', g:'if', x:['but', 'or'], after:true},
+      {s:'The basement is under the ground.', g:'under', x:['on', 'above'], after:true},
+      {s:'I went to the cinema with my aunt.', g:'went', x:['go', 'goes'], after:true},
+      {s:'The bookshop is opposite the bus station.', g:'opposite', x:['between', 'next'], after:true},
+      {s:'They were all grey.', g:'were', x:['was', 'is'], after:true},
+    ],
+    ex: [
+      { id:'v', type:'choose', src:'Từ vựng Movers trong đề (nghe từ, chọn hình)',
+        title:'Listen and find the picture',
+        how:'Tap <b>🔊</b> and listen to the word. Then tap the right picture.<span class="vn">Chạm 🔊 nghe từ, rồi chạm đúng hình.</span>',
+        hint:'Tap 🔊 again. Look at all 4 pictures.',
+        example:{say:'alien', opts:WP('dentist', 'alien', 'field', 'cough'), key:'B'},
+        rows:[
+          {say:'basement', opts:WP('upstairs', 'lift', 'basement', 'supermarket'), key:'C'},
+          {say:'cough', opts:WP('cough', 'dentist', 'alien', 'milkshake'), key:'A'},
+          {say:'upstairs', opts:WP('downstairs', 'basement', 'lift', 'upstairs'), key:'D'},
+          {say:'field', opts:WP('supermarket', 'field', 'basement', 'alien'), key:'B'},
+          {say:'dentist', opts:WP('cough', 'alien', 'dentist', 'field'), key:'C'},
+          {say:'lift', opts:WP('lift', 'upstairs', 'downstairs', 'basement'), key:'A'},
+          {say:'milkshake', opts:WP('field', 'supermarket', 'cough', 'milkshake'), key:'D'},
+          {say:'downstairs', opts:WP('upstairs', 'downstairs', 'basement', 'lift'), key:'B'},
+          {say:'supermarket', opts:WP('milkshake', 'field', 'supermarket', 'dentist'), key:'C'},
+        ]},
+      { id:'1', type:'list', wide:true, src:'Sách trang 18 · Reading & Writing Part 1 (Exam practice)',
+        title:'What is it? Who is it?',
+        how:'Read. Find the right words in the picture and <b>write</b> them.<span class="vn">Đọc câu, tìm từ đúng trên hình rồi viết lại. Có 2 từ thừa, và nhớ viết cả chữ “a”.</span>',
+        hint:'Read the sentence again. Is it a person, a place or a thing?',
+        img:'w5/part1.jpg', exq:'This person works in a {{hospital}} and helps people who are {{ill}}.', example:'a doctor',
+        qs:['You can sit and read books in this place.', 'This takes people up or down to different {{floor|floors}} in a {{building}}.',
+            'Go and see this person if your {{teeth}} {{hurt}}.', 'You can buy all kinds of food here.', 'This is part of a {{building}} that is under the {{ground}}.'],
+        items:['a library|library|the library', 'a lift|lift|the lift', 'a dentist|dentist|the dentist', 'a supermarket|supermarket|the supermarket', 'a basement|basement|the basement']},
+      { id:'2', type:'match', src:'Sách trang 19 · Exercise 1',
+        title:'Find the right answer',
+        how:'Tap an <b>answer</b>, then tap the <b>?</b> next to the right sentence.<span class="vn">Chạm 1 câu trả lời, rồi chạm dấu ? ở câu phù hợp. Chạm lại để gỡ ra.</span>',
+        hint:'Read the sentence again. Do the two people talk about the same thing?',
+        box:'👆 Answers',
+        example:{q:'I love playing tennis.', label:'So do I!'},
+        names:['I love them.', 'It’s opposite the bus station.', 'I’ve got some juice.', 'Look, there are some in this comic.', 'That’s a great idea!', 'Yes, I went with my aunt.'],
+        marks:[
+          {k:'a1', q:'Let’s go to the park.', key:'That’s a great idea!'},
+          {k:'a2', q:'Did you go to the cinema?', key:'Yes, I went with my aunt.'},
+          {k:'a3', q:'Where is the new bookshop?', key:'It’s opposite the bus station.'},
+          {k:'a4', q:'Shall I get some drinks?', key:'I’ve got some juice.'},
+          {k:'a5', q:'Do you like noodles?', key:'I love them.'},
+          {k:'a6', q:'I really like stories about {{alien|aliens}}.', key:'Look, there are some in this comic.'},
+        ]},
+      { id:'3', type:'choose', src:'Sách trang 20–21 · Reading & Writing Part 2 (Exam practice)',
+        title:'Jack and Vicky',
+        how:'Read what Jack says. Tap Vicky’s best answer: <b>A</b>, <b>B</b> or <b>C</b>.<span class="vn">Đọc câu của Jack rồi chọn câu trả lời hợp nhất của Vicky.</span>',
+        hint:'Read Jack’s words again: who, where, which or did?',
+        img:'w5/jackvicky.jpg', who:'Jack',
+        example:{q:'What did you do yesterday, Vicky?', txts:['I’m riding a horse.', 'I’m going riding.', 'I had a riding lesson.'], key:'C'},
+        rows:[
+          {q:'Did you wear a {{helmet}}?', txts:['No, it isn’t.', 'So do I.', 'Yes, I had to.'], key:'C'},
+          {q:'Where did you ride?', txts:['After school.', 'Around the field.', 'At the weekend.'], key:'B'},
+          {q:'Which horse did you ride?', txts:['It’s called Mr Jim.', 'You would like it.', 'They were all grey.'], key:'A'},
+          {q:'Who helped you?', txts:['Dad and my teacher.', 'Shall I help you?', 'We could do it.'], key:'A'},
+          {q:'Was it easy to ride a horse?', txts:['No, I can’t.', 'No, you weren’t.', 'No, it wasn’t.'], key:'C'},
+          {q:'I’d love to ride a horse, too.', txts:['I went riding, too.', 'Well, come with me.', 'It’s where I go.'], key:'B'},
+        ]},
+    ],
+  },
 };
 // Tuần đang mở = số lớn nhất giữa OPEN_WEEK_SET và các mục OPEN_DATES đã tới ngày (giờ VN) + đã có bài
 // Tài khoản tester (thedukeofgamers) luôn thấy MỌI tuần đã có bài, kể cả tuần chưa tới ngày mở. Học sinh khác không đổi.
@@ -1274,7 +1386,7 @@ const STORE_KEY = storeKey(WEEK_NO);
 const TITLE = 'Listening Trainer A1 – Tuần ' + WEEK_NO + (!WEEK ? '' : WEEK.book ? ' (' + WEEK.book + ')' : ' (Track ' + WEEK.ex.map(e => e.track).join(', ') + ')');
 const isTag = e => e.type === 'picTag' || e.type === 'match';
 // câu hỏi ghi trong email cho cô
-const tagQ = (e, m) => e.type === 'match' ? 'Nối câu: ' + m.q + ' …' : e.desc ? 'Số ' + m.key + ' – ' + (e.desc[m.key] || '') : 'Nối tên ' + m.key;
+const tagQ = (e, m) => e.type === 'match' ? 'Nối câu: ' + m.q.replace(/\{\{(?:[^|}]*\|)?([^}]*)\}\}/g, '$1') + ' …' : e.desc ? 'Số ' + m.key + ' – ' + (e.desc[m.key] || '') : 'Nối tên ' + m.key;
 const showAns = v => v === 'yes' ? '✓' : v === 'no' ? '✗' : v;
 
 /* ============ TIỆN ÍCH ============ */
@@ -1395,9 +1507,11 @@ window.addEventListener('resize', hidePop);
 const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet', 'racket', 'towel', 'stairs', 'parrot', 'nurse',
   'pancake', 'noodles', 'circus', 'penguin', 'funfair', 'snail', 'tractor', 'building',
   'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing',
-  'moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty'];
+  'moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
+  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
 // Giọng ElevenLabs (Alice) cho từ: audio/words/<khoá>.mp3 – say() tự dùng file này thay cho máy đọc
-const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty'];
+const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
+  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
 const hasPic = k => !!VOCAB[k] && (WORD_PICS.includes(k) || !!VOCAB[k].e);
 const wpic = (k, cls = '') => !hasPic(k) ? '' : `<span class="wpic ${cls}">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="">`
   : VOCAB[k].e2 ? `<span class="we stk"><span>${VOCAB[k].e}</span><span>${VOCAB[k].e2}</span></span>` : `<span class="we">${VOCAB[k].e}</span>`}</span>`;
@@ -1685,21 +1799,21 @@ function exHtml(e, i){
       ${e.items.map(([w], j) => { const k = e.id + '-' + (j + 1);
         return `<div class="cell tk"><span class="tw">${esc(w)}</span><input type="hidden" class="txt" data-k="${k}">${tb('', false)}<span class="fix" id="fix-${k}"></span></div>`; }).join('')}</div>`;
   } else if (e.type === 'list'){
-    const q = j => e.qs && e.qs[j] ? `<span class="cq">${e.qs[j]} →</span>` : '';
+    const q = j => e.qs && e.qs[j] ? `<span class="cq">${e.wide ? vt(e.qs[j]) : e.qs[j] + ' →'}</span>` : '';
     const lp = src => src ? `<img class="lp" src="img/${src}" alt="" loading="lazy">` : '';
     body = (e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '') +
       (e.bank ? `<div class="bank" data-bank="${e.id}">${e.bank.map(n => `<button type="button" class="bchip" data-w="${esc(n)}">${n}</button>`).join('')}</div>` : '') +
-      `<div class="cells${e.qs ? ' tks' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.exq ? `<span class="cq">${e.exq} →</span>` : ''}<span class="exv">${esc(e.example)}</span></div>` : ''}
+      `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : ''}<span class="exv">${esc(e.example)}</span></div>` : ''}
       ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${q(j)}${inp(e.id + '-' + (j + 1), 'Question ' + (j + 1), e.numeric ? 'inputmode="numeric" maxlength="3"' : '')}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
   } else if (e.type === 'choose'){
     // chọn tranh A/B/C (r.opts) hoặc chữ cái A–H (e.gallery dùng chung): ô input ẩn giữ chữ cái, chấm như ô gõ chữ
     // A–H: hình hiện 1 lần ở khung dính phía trên (galbox), mỗi câu chỉ còn hàng nút chữ cái
     const gal = e.gallery ? Object.keys(e.gallery) : null;
-    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABCD'[j], src]) : gal.map(k => [k, null])).map(([v, src]) =>
-      `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b></button>`).join('')}</span>`;
-    const galBox = gal ? `<div class="galbox">${gal.map(k => `<figure><img src="img/${e.gallery[k]}" alt="" loading="lazy"><b>${k}</b></figure>`).join('')}</div>` : '';
+    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABCD'[j], src]) : r.txts ? r.txts.map((t, j) => ['ABCD'[j], null, t]) : gal.map(k => [k, null])).map(([v, src, t]) =>
+      `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b>${t ? `<span>${esc(t)}</span>` : ''}</button>`).join('')}</span>`;
+    const galBox = gal ? `<div class="galbox">${gal.map(k => `<figure><img src="img/${e.gallery[k]}" alt="" loading="lazy"><b>${k}</b></figure>`).join('')}</div>` : e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '';
     const row = (r, n, ex) => { const k = e.id + '-' + n;
-      return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${vt(r.q)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
+      return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}${r.txts ? ' txrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${e.who ? `<i class="whos">${esc(e.who)}:</i> ` : ''}${vt(r.q)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
     body = galBox + `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
   } else if (e.type === 'colour'){
     // tô màu: chọn bút màu (khung bên phải) rồi chạm ? trên đồ vật → tô vùng mask; ô viết chữ dưới tranh
@@ -2052,9 +2166,9 @@ function grade(){
   };
   WEEK.ex.forEach(e => {
     if (e.type === 'picWrite') e.marks.forEach(m => text(e.id, e.id + '-' + m.k, m.k, 'Tên người ' + m.k + ' trong tranh', m.key));
-    else if (e.type === 'list') e.items.forEach((key, j) => text(e.id, e.id + '-' + (j + 1), j + 1, e.qs ? 'Viết lại: ' + unv(e.qs[j]).replace(/<[^>]+>/g, '') : (e.numeric ? 'Số câu ' : 'Từ câu ') + (j + 1), key));
+    else if (e.type === 'list') e.items.forEach((key, j) => text(e.id, e.id + '-' + (j + 1), j + 1, e.qs ? (e.wide ? '' : 'Viết lại: ') + unv(e.qs[j]).replace(/<[^>]+>/g, '') : (e.numeric ? 'Số câu ' : 'Từ câu ') + (j + 1), key));
     else if (e.type === 'tick') e.items.forEach(([w, key], j) => text(e.id, e.id + '-' + (j + 1), j + 1, 'Có thấy "' + w + '" trong tranh? (yes/no)', key));
-    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, (r.say ? 'Nghe từ "' + VOCAB[r.say].w + '"' : unv(r.q)) + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : r.opts && r.opts.length === 4 ? 'A–D' : 'A/B/C'), r.key));
+    else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, (r.say ? 'Nghe từ "' + VOCAB[r.say].w + '"' : unv(r.q)) + (r.txts ? ' [' + r.txts.map((t, x) => 'ABCD'[x] + '. ' + t).join(' / ') + ']' : '') + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : r.opts && r.opts.length === 4 ? 'A–D' : 'A/B/C'), r.key));
     else if (e.type === 'table') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv([r[0], r[1], '_____', r[3]].filter(Boolean).join(' ')), r[2]));
     else if (e.type === 'colour') e.marks.filter(m => m.key).forEach((m, j) => {
       const k = e.id + '-' + m.k;
