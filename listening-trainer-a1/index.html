@@ -421,6 +421,21 @@ body.fixing #wordsCard details.nw{display:none}
 .cells.wide{grid-template-columns:1fr;gap:12px}.cells.wide .cell{background:#f7f8fc;border-radius:14px;padding:10px 14px}.cells.wide .cell.ex0{background:#eef0f4;padding-top:16px}
 .cells.wide .cq{flex:1 1 320px;line-height:1.35}.cells.wide .txt,.cells.wide .cell.ex0 .exv{flex:0 1 240px;min-width:170px}
 @media (max-width:600px){.cells.wide .cq{flex-basis:calc(100% - 40px)}.cells.wide .txt,.cells.wide .cell.ex0 .exv{flex:1 1 100%;margin-left:32px}}
+/* tuần 6: chỗ trống ___ ngay trong câu (list gap), word bank có hình, câu chọn A/B/C cuối level (pick), nút từ ngắn điền vào chỗ trống (choose words) */
+.cells.wide.gaps .cq .txt,.cells.wide.gaps .cq .txt:focus{display:inline-block;flex:none;width:8.5em;min-width:0;margin:2px 5px;padding:3px 8px;font-size:18px;vertical-align:baseline}
+.cells.wide .cell.ex0 .cq .exv{display:inline-block;flex:none;min-width:0;margin:0 5px;padding:1px 12px}
+.cells.wide.gaps .cq{flex-basis:calc(100% - 40px)}
+.bank.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.bank.pics .bchip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 5px 4px;border-radius:14px}
+.bank.pics .bchip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;pointer-events:none}
+.bank .bchip.exw{cursor:default;opacity:.55}.bank .bchip.exw span{text-decoration:line-through}
+.bank.pics .bchip.used:not(.exw){opacity:.45}
+.pickh{margin:16px 0 8px;font-size:18px;font-weight:900;color:var(--brand)}
+.gap{display:inline-block;min-width:4.5em;border-bottom:2.5px solid #9aa0b8;text-decoration:none;text-align:center;font-weight:900;color:var(--brand);margin:0 3px;line-height:1.1}
+.ch.ex0 .gap{color:#0fb5c9}
+.ch.txrow.wrow .tb{flex-direction:row;flex-wrap:wrap}
+.ch.txrow.wrow .tb button{width:auto;flex:1 1 0;min-width:96px;justify-content:center}
+.ch.wrow .chq .tw{line-height:1.45}
 .ch.sayrow .tb button{max-width:150px}
 .ch.sayrow .tb button img{aspect-ratio:1;object-fit:contain;background:#fff}
 @media (max-width:600px){.cgrid{grid-template-columns:repeat(2,1fr);gap:8px}.ccard img{width:88px;height:88px}.ccard .cw1 b{font-size:20px}
@@ -739,7 +754,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
    OPEN_WEEK_SET = tuần mở tay (như trước đây). OPEN_DATES = ngày TỰ MỞ từng tuần (0h giờ Việt Nam), VD { 3: '2026-12-01', 4: '2026-12-08' }:
    đến ngày đó tuần tự mở, không cần sửa số. Chỉ tự mở khi tuần đó đã có bài trong WEEKS. */
 const OPEN_WEEK_SET = 2;
-const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08', 5: '2026-12-18'};
+const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08', 5: '2026-12-18', 6: '2026-12-25'};
 // URL Web App của Google Apps Script (dùng chung với các trang BTVN khác)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
 const UNIT = 'Listening Trainer A1';
@@ -893,6 +908,23 @@ const VOCAB = {
   comic:{w:'comic', e:'💥', ipa:'/ˈkɒmɪk/', vi:'truyện tranh'},
   lesson:{w:'lesson', ipa:'/ˈlesn/', vi:'buổi học (riding lesson = buổi học cưỡi ngựa)'},
   weekend:{w:'weekend', ipa:'/ˌwiːkˈend/', vi:'cuối tuần'},
+  // tuần 6 (Mini Trainer tr.22–27, Reading & Writing Part 3 + 4): màn chép từ
+  forest:{w:'forest', e:'🌲', ipa:'/ˈfɒrɪst/', vi:'khu rừng'},
+  picnic:{w:'picnic', e:'🧺', ipa:'/ˈpɪknɪk/', vi:'buổi dã ngoại (ăn ngoài trời)'},
+  headache:{w:'headache', e:'🤕', ipa:'/ˈhedeɪk/', vi:'đau đầu (have got a headache = bị đau đầu)'},
+  climb:{w:'climb', e:'🧗', ipa:'/klaɪm/', vi:'leo, trèo (climbed = đã leo)'},
+  text:{w:'text', e:'📱', ipa:'/tekst/', vi:'nhắn tin; tin nhắn (điện thoại)'},
+  bat:{w:'bat', e:'🦇', ipa:'/bæt/', vi:'con dơi'},
+  jungle:{w:'jungle', e:'🌴', ipa:'/ˈdʒʌŋɡl/', vi:'rừng rậm (nhiệt đới)'},
+  roof:{w:'roof', e:'🏠', ipa:'/ruːf/', vi:'mái nhà'},
+  mountain:{w:'mountain', e:'⛰️', ipa:'/ˈmaʊntən/', vi:'núi'},
+  fly:{w:'fly', e:'🪰', ipa:'/flaɪ/', vi:'con ruồi (flies = nhiều con ruồi); bay'},
+  // tuần 6: hiện sau khi nộp xong + highlight trong bài đọc
+  noisy:{w:'noisy', e:'🔊', ipa:'/ˈnɔɪzi/', vi:'ồn ào'},
+  brilliant:{w:'brilliant', e:'🤩', ipa:'/ˈbrɪliənt/', vi:'tuyệt vời'},
+  message:{w:'message', e:'💬', ipa:'/ˈmesɪdʒ/', vi:'tin nhắn, lời nhắn'},
+  kind:{w:'kind', ipa:'/kaɪnd/', vi:'loại (different kinds = nhiều loại khác nhau)'},
+  gap:{w:'gap', ipa:'/ɡæp/', vi:'chỗ trống (cần điền)'},
 };
 // bài nghe từ chọn hình: 4 hình trong img/words
 const WP = (...ks) => ks.map(k => 'words/' + k + '.webp');
@@ -1364,6 +1396,94 @@ const WEEKS = {
         ]},
     ],
   },
+  // Tuần 6: Mini Trainer tr.22–27 (Reading & Writing Part 3 + Part 4), không có audio. Bỏ phần Training tr.22–23 (Ex 1–4, truyện Sally & Peter) và tr.26 Ex 2 (Lions); tr.28+ (Part 5–6) để tuần sau.
+  6: {
+    sub: 'Week 6 · Reading & Writing 3–4',
+    title: 'Stories & gaps',
+    skill: 'Reading & Writing',
+    book: 'Mini Trainer tr.24–27',
+    copy:true,
+    newWords: ['forest', 'picnic', 'headache', 'climb', 'text', 'bat', 'jungle', 'roof', 'mountain', 'fly'],
+    newWordsAfter: ['waterfall', 'noisy', 'brilliant', 'message', 'kind'],
+    gram: [
+      {s:'Peter loved going for long walks.', g:'loved', x:['love', 'loves']},
+      {s:'The water is too cold.', g:'too', x:['to', 'two']},
+      {s:'There was a loud noise.', g:'was', x:['were', 'are']},
+      {s:'Come on! Let’s go and find it.', g:'find', x:['finds', 'finding']},
+      {s:'They took off their boots and socks.', g:'took', x:['take', 'takes']},
+      {s:'Where are the sandwiches?', g:'are', x:['is', 'am']},
+      {s:'Some blue whales are longer than three buses!', g:'than', x:['then', 'that']},
+      {s:'They have strong legs but they can’t run.', g:'but', x:['because', 'then']},
+      {s:'There are 350 kinds of these birds.', g:'are', x:['is', 'was']},
+      {s:'Bats are small animals.', g:'are', x:['is', 'am']},
+      {s:'Some bigger bats eat mice.', g:'eat', x:['eats', 'eating']},
+      {s:'Peter and his father climbed on to the rocks.', g:'climbed', x:['climb', 'climbing'], after:true},
+      {s:'Let’s text Mum a quick message.', g:'text', x:['texts', 'texting'], after:true},
+      {s:'Every kind of bat can fly.', g:'Every', x:['Both', 'Lots'], after:true},
+      {s:'Most bats look for their food at night.', g:'at', x:['in', 'into'], after:true},
+      {s:'When bats are flying, they listen carefully.', g:'are', x:['have', 'do'], after:true},
+      {s:'They don’t see very well with their eyes.', g:'well', x:['good', 'better'], after:true},
+      {s:'This animal lives in the jungle.', g:'lives', x:['live', 'living'], after:true},
+    ],
+    ex: [
+      { id:'v', type:'choose', src:'Từ vựng Movers trong đề (nghe từ, chọn hình)',
+        title:'Listen and find the picture',
+        how:'Tap <b>🔊</b> and listen to the word. Then tap the right picture.<span class="vn">Chạm 🔊 nghe từ, rồi chạm đúng hình.</span>',
+        hint:'Tap 🔊 again. Look at all 4 pictures.',
+        example:{say:'bat', opts:WP('roof', 'bat', 'fly', 'jungle'), key:'B'},
+        rows:[
+          {say:'forest', opts:WP('mountain', 'jungle', 'forest', 'picnic'), key:'C'},
+          {say:'headache', opts:WP('headache', 'climb', 'text', 'fly'), key:'A'},
+          {say:'roof', opts:WP('mountain', 'forest', 'bat', 'roof'), key:'D'},
+          {say:'picnic', opts:WP('forest', 'picnic', 'headache', 'jungle'), key:'B'},
+          {say:'climb', opts:WP('text', 'fly', 'climb', 'mountain'), key:'C'},
+          {say:'jungle', opts:WP('jungle', 'forest', 'roof', 'bat'), key:'A'},
+          {say:'text', opts:WP('headache', 'picnic', 'climb', 'text'), key:'D'},
+          {say:'mountain', opts:WP('roof', 'mountain', 'jungle', 'forest'), key:'B'},
+          {say:'fly', opts:WP('bat', 'text', 'fly', 'headache'), key:'C'},
+        ]},
+      { id:'1', type:'list', wide:true, gap:true, src:'Sách trang 24–25 · Reading & Writing Part 3 (Exam practice)',
+        title:'Peter and his dad',
+        how:'Read the story. Tap a <b>word</b> in the box to write it in the {{gap}}. There are 3 extra words.<span class="vn">Đọc truyện. Chạm vào ô trống, rồi chạm 1 từ trong hộp để điền (hoặc tự gõ). Có 3 từ thừa. Cuối bài chọn tên hay nhất cho truyện.</span>',
+        hint:'Read the words before and after the gap. Do you need a thing, an action (…ed) or a describing word?',
+        bank:['walks', 'text', 'thirsty', 'forest', 'headache', 'picnic', 'cold', 'climbed', 'top'], bankEx:'walks',
+        bankPics:{walks:'w6/b-walks.jpg', text:'w6/b-text.jpg', thirsty:'w6/b-thirsty.jpg', forest:'w6/b-forest.jpg', headache:'w6/b-headache.jpg', picnic:'w6/b-picnic.jpg', cold:'w6/b-cold.jpg', climbed:'w6/b-climbed.jpg', top:'w6/b-top.jpg'},
+        exq:'Peter loved going for long ___ with his father. Last week, they went to a small {{lake}}.', example:'walks',
+        qs:['‘Can we swim here?’ Peter asked. ‘Sorry, Peter. The water’s too ___,’ his father said.',
+            'There was a loud noise, which came from the ___ {{opposite}} the {{lake}}. ‘What’s that, Dad?’ Peter asked. ‘Is it a {{waterfall}}, Peter? It’s very {{noisy}},’ Peter’s father said. ‘Yes, Dad! I think it is. Come on! Let’s go and find it.’ And they did!',
+            'Peter and his father ___ on to the {{rock|rocks}}, took off their {{boots}} and socks and put their feet into the water. ‘We can swim in this pool,’ Peter’s father said. ‘The water’s great! And well done! You are the one who found this {{brilliant}} place.',
+            'Let’s ___ Mum a quick {{message}}.’',
+            'Peter smiled. ‘OK. Let’s have our ___ here, too, Dad,’ he said. ‘Where are the sandwiches?’'],
+        items:['cold', 'forest', 'climbed', 'text', 'picnic'],
+        pickHead:'⭐ Now choose the best name for the story.',
+        pick:[{q:'The best name for the story is …', txts:['Dad’s funny message', 'An exciting new place', 'Peter swims in the lake'], key:'B'}]},
+      { id:'2', type:'choose', words:true, src:'Sách trang 26 · Reading & Writing Part 4 (Training, Ex 1)',
+        title:'Choose the right word',
+        how:'Read. Tap the right word for the {{gap}}: <b>A</b>, <b>B</b> or <b>C</b>.<span class="vn">Đọc câu, chọn từ đúng để điền vào chỗ trống.</span>',
+        hint:'Read the words before and after the gap.',
+        example:{q:'Some blue {{whale|whales}} are longer ___ three buses!', txts:['than', 'after', 'into'], key:'A'},
+        rows:[
+          {q:'They have strong legs ___ they can’t run.', txts:['but', 'because', 'then'], key:'A'},
+          {q:'They are smaller ___ most whales and have small {{teeth}}.', txts:['then', 'that', 'than'], key:'C'},
+          {q:'There ___ 350 {{kind|kinds}} of these birds in the world.', txts:['is', 'are', 'was'], key:'B'},
+          {q:'Some of these animals can ___ between trees.', txts:['jumps', 'jump', 'jumping'], key:'B'},
+          {q:'This animal ___ in the {{jungle}} and can run and swim. It is orange and black.', txts:['live', 'lives', 'living'], key:'B'},
+        ]},
+      { id:'3', type:'choose', words:true, src:'Sách trang 27 · Reading & Writing Part 4 (Exam practice)',
+        title:'Bats',
+        how:'Read the text about {{bat|bats}}. Tap the right word for each {{gap}}.<span class="vn">Đọc đoạn văn về loài dơi, chọn từ đúng cho mỗi chỗ trống.</span>',
+        hint:'Read the whole sentence again. Which word sounds right?',
+        img:'w6/bats.jpg',
+        example:{q:'Bats are small animals that live in different countries of the world. ___ are hundreds of different {{kind|kinds}} …', txts:['These', 'There', 'Them'], key:'B'},
+        rows:[
+          {q:'There are hundreds of different {{kind|kinds}} but ___ kind of bat can fly.', txts:['both', 'every', 'this'], key:'B'},
+          {q:'Many bats live in trees or {{roof|roofs}}, but some live inside {{mountain|mountains}}. Most bats sleep in the day and look for their food ___ night.', txts:['into', 'near', 'at'], key:'C'},
+          {q:'Some bats eat fruit, but ___ eat spiders and {{fly|flies}}. Some bigger bats eat mice.', txts:['another', 'everyone', 'lots'], key:'C'},
+          {q:'When bats ___ flying, they have to listen very carefully with their ears …', txts:['are', 'have', 'do'], key:'A'},
+          {q:'… because they don’t see very ___ with their eyes.', txts:['well', 'better', 'worse'], key:'A'},
+        ]},
+    ],
+  },
 };
 // Tuần đang mở = số lớn nhất giữa OPEN_WEEK_SET và các mục OPEN_DATES đã tới ngày (giờ VN) + đã có bài
 // Tài khoản tester (thedukeofgamers) luôn thấy MỌI tuần đã có bài, kể cả tuần chưa tới ngày mở. Học sinh khác không đổi.
@@ -1763,6 +1883,15 @@ function snap(R){
 const inp = (k, label, extra = '') => `<input class="txt" data-k="${k}" ${ia} ${extra} aria-label="${esc(label)}">`;
 const pos = m => `left:${m.x}%;top:${m.y}%`;
 
+// câu chọn A/B/C… (dạng choose; dùng cả cho e.pick ở cuối bài list). q có ___ → chỗ trống, chọn xong từ hiện vào (paintTick)
+const gapQ = (q, fill) => vt(q).replace('___', `<u class="gap">${fill ? esc(fill) : '&nbsp;'}</u>`);
+function chRow(e, r, n, ex){
+  const k = e.id + '-' + n, gal = e.gallery ? Object.keys(e.gallery) : null;
+  const opts = `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABCD'[j], src]) : r.txts ? r.txts.map((t, j) => ['ABCD'[j], null, t]) : gal.map(k => [k, null])).map(([v, src, t]) =>
+    `<button type="button" data-v="${v}"${t ? ` data-t="${esc(t)}"` : ''}${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b>${t ? `<span>${esc(t)}</span>` : ''}</button>`).join('')}</span>`;
+  const fill = ex && r.txts ? r.txts['ABCD'.indexOf(r.key)] : '';
+  return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}${r.txts ? ' txrow' : ''}${e.words ? ' wrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${e.who ? `<i class="whos">${esc(e.who)}:</i> ` : ''}${gapQ(r.q, fill)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`;
+}
 function exHtml(e, i){
   let body = '';
   if (e.type === 'picWrite'){
@@ -1799,22 +1928,24 @@ function exHtml(e, i){
       ${e.items.map(([w], j) => { const k = e.id + '-' + (j + 1);
         return `<div class="cell tk"><span class="tw">${esc(w)}</span><input type="hidden" class="txt" data-k="${k}">${tb('', false)}<span class="fix" id="fix-${k}"></span></div>`; }).join('')}</div>`;
   } else if (e.type === 'list'){
+    // e.gap: câu có ___ → ô gõ nằm ngay chỗ trống (truyện Part 3)
+    const gq = (s, input) => { const [a, b] = vt(s).split('___'); return `<span class="cq">${a}${input}${b || ''}</span>`; };
     const q = j => e.qs && e.qs[j] ? `<span class="cq">${e.wide ? vt(e.qs[j]) : e.qs[j] + ' →'}</span>` : '';
     const lp = src => src ? `<img class="lp" src="img/${src}" alt="" loading="lazy">` : '';
+    const inN = j => inp(e.id + '-' + (j + 1), 'Question ' + (j + 1), e.numeric ? 'inputmode="numeric" maxlength="3"' : '');
+    const bchip = n => e.bankPics ? `<button type="button" class="bchip${n === e.bankEx ? ' exw used' : ''}" data-w="${esc(n)}"${n === e.bankEx ? ' disabled' : ''}>${e.bankPics[n] ? `<img src="img/${e.bankPics[n]}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`
+      : `<button type="button" class="bchip" data-w="${esc(n)}">${n}</button>`;
     body = (e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '') +
-      (e.bank ? `<div class="bank" data-bank="${e.id}">${e.bank.map(n => `<button type="button" class="bchip" data-w="${esc(n)}">${n}</button>`).join('')}</div>` : '') +
-      `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : ''}<span class="exv">${esc(e.example)}</span></div>` : ''}
-      ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${q(j)}${inp(e.id + '-' + (j + 1), 'Question ' + (j + 1), e.numeric ? 'inputmode="numeric" maxlength="3"' : '')}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
+      (e.bank ? `<div class="bank${e.bankPics ? ' pics' : ''}" data-bank="${e.id}">${e.bank.map(bchip).join('')}</div>` : '') +
+      `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.gap ? ' gaps' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.gap ? gq(e.exq, `<span class="exv">${esc(e.example)}</span>`) : (e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : '') + `<span class="exv">${esc(e.example)}</span>`}</div>` : ''}
+      ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${e.gap ? gq(e.qs[j], inN(j)) : q(j) + inN(j)}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>` +
+      (e.pick ? `<div class="pickh">${vt(e.pickHead || '')}</div><div class="cells chs">${e.pick.map((r, j) => chRow(e, r, e.items.length + j + 1, false)).join('')}</div>` : '');
   } else if (e.type === 'choose'){
     // chọn tranh A/B/C (r.opts) hoặc chữ cái A–H (e.gallery dùng chung): ô input ẩn giữ chữ cái, chấm như ô gõ chữ
     // A–H: hình hiện 1 lần ở khung dính phía trên (galbox), mỗi câu chỉ còn hàng nút chữ cái
     const gal = e.gallery ? Object.keys(e.gallery) : null;
-    const opts = (r, ex) => `<span class="tb">${(r.opts ? r.opts.map((src, j) => ['ABCD'[j], src]) : r.txts ? r.txts.map((t, j) => ['ABCD'[j], null, t]) : gal.map(k => [k, null])).map(([v, src, t]) =>
-      `<button type="button" data-v="${v}"${ex ? (v === r.key ? ' class="on" disabled' : ' disabled') : ''} aria-label="${v}">${src ? `<img src="img/${src}" alt="" loading="lazy">` : ''}<b>${v}</b>${t ? `<span>${esc(t)}</span>` : ''}</button>`).join('')}</span>`;
     const galBox = gal ? `<div class="galbox">${gal.map(k => `<figure><img src="img/${e.gallery[k]}" alt="" loading="lazy"><b>${k}</b></figure>`).join('')}</div>` : e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '';
-    const row = (r, n, ex) => { const k = e.id + '-' + n;
-      return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}${r.txts ? ' txrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${e.who ? `<i class="whos">${esc(e.who)}:</i> ` : ''}${vt(r.q)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts(r, ex)}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`; };
-    body = galBox + `<div class="cells chs">${row(e.example, 0, true)}${e.rows.map((r, j) => row(r, j + 1, false)).join('')}</div>`;
+    body = galBox + `<div class="cells chs">${chRow(e, e.example, 0, true)}${e.rows.map((r, j) => chRow(e, r, j + 1, false)).join('')}</div>`;
   } else if (e.type === 'colour'){
     // tô màu: chọn bút màu (khung bên phải) rồi chạm ? trên đồ vật → tô vùng mask; ô viết chữ dưới tranh
     const ctr = m => m.x != null ? m : {x:+(m.l + m.w / 2).toFixed(2), y:+(m.t + m.h / 2).toFixed(2)};
@@ -1907,7 +2038,7 @@ function build(){
     $$('.bank[data-bank]').forEach(bk => {
       const sec = bk.closest('section.ex'); if (!sec) return;
       const vals = $$('input.txt', sec).map(x => squash(x.value));
-      $$('.bchip', bk).forEach(c => c.classList.toggle('used', vals.includes(squash(c.dataset.w))));
+      $$('.bchip', bk).forEach(c => c.classList.toggle('used', c.classList.contains('exw') || vals.includes(squash(c.dataset.w))));
     });
   };
   $$('input.txt').forEach(el => {
@@ -1919,7 +2050,7 @@ function build(){
   paintBankChips();
   // chạm từ trong word bank → tự điền vào ô đang chọn hoặc ô trống kế tiếp
   $('#exList').addEventListener('click', ev => {
-    const c = ev.target.closest('.bank .bchip'); if (!c || S.done) return;
+    const c = ev.target.closest('.bank .bchip'); if (!c || S.done || c.disabled) return;
     const sec = c.closest('section.ex'); if (!sec) return;
     const ins = $$('input.txt:not([type="hidden"])', sec).filter(x => !x.disabled);
     let target = (lastListIn && sec.contains(lastListIn) && !lastListIn.disabled) ? lastListIn : ins.find(x => !x.value.trim()) || ins[0];
@@ -2010,6 +2141,8 @@ function bindPlayer(box){
 function paintTick(el){
   const tb = el.type === 'hidden' && el.nextElementSibling; if (!tb || !tb.classList.contains('tb')) return;
   $$('button', tb).forEach(b => b.classList.toggle('on', b.dataset.v === el.value));
+  const g = el.closest('.cell') && el.closest('.cell').querySelector('.chq .gap'); // từ đã chọn hiện vào chỗ trống ___
+  if (g){ const on = $$('button', tb).find(b => b.dataset.v === el.value); g.textContent = on && on.dataset.t ? on.dataset.t : '\u00a0'; }
 }
 // ===== bài tô màu =====
 const CRAYON = {red:'#ff3b30', orange:'#ff9500', yellow:'#ffd60a', green:'#34c759', blue:'#2f80ed', purple:'#9b51e0', pink:'#ff7ac0', brown:'#a0522d', black:'#3a3a3a', grey:'#a3a3a3'};
@@ -2167,6 +2300,7 @@ function grade(){
   WEEK.ex.forEach(e => {
     if (e.type === 'picWrite') e.marks.forEach(m => text(e.id, e.id + '-' + m.k, m.k, 'Tên người ' + m.k + ' trong tranh', m.key));
     else if (e.type === 'list') e.items.forEach((key, j) => text(e.id, e.id + '-' + (j + 1), j + 1, e.qs ? (e.wide ? '' : 'Viết lại: ') + unv(e.qs[j]).replace(/<[^>]+>/g, '') : (e.numeric ? 'Số câu ' : 'Từ câu ') + (j + 1), key));
+    if (e.type === 'list' && e.pick) e.pick.forEach((r, j) => { const n = e.items.length + j + 1; text(e.id, e.id + '-' + n, n, unv(r.q) + ' [' + r.txts.map((t, x) => 'ABCD'[x] + '. ' + t).join(' / ') + '] → chọn A/B/C', r.key); });
     else if (e.type === 'tick') e.items.forEach(([w, key], j) => text(e.id, e.id + '-' + (j + 1), j + 1, 'Có thấy "' + w + '" trong tranh? (yes/no)', key));
     else if (e.type === 'choose') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, (r.say ? 'Nghe từ "' + VOCAB[r.say].w + '"' : unv(r.q)) + (r.txts ? ' [' + r.txts.map((t, x) => 'ABCD'[x] + '. ' + t).join(' / ') + ']' : '') + ' → chọn ' + (e.gallery ? 'A–' + Object.keys(e.gallery).slice(-1)[0] : r.opts && r.opts.length === 4 ? 'A–D' : 'A/B/C'), r.key));
     else if (e.type === 'table') e.rows.forEach((r, j) => text(e.id, e.id + '-' + (j + 1), j + 1, unv([r[0], r[1], '_____', r[3]].filter(Boolean).join(' ')), r[2]));
