@@ -724,6 +724,54 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 @media (prefers-reduced-motion:reduce){.hmas,.smas,img.deco,.st .me,.st.cur .node img{animation:none}}
 /* nhân vật tủ đồ (đầu) thay cho avatar con vật */
 .avchar{padding:0;background:radial-gradient(circle,#fff,#e3f7ef)}.avchar .yav{width:100%}
+/* cô 19/12: trên máy tính (≥ 900px) chữ trong bài to hơn rõ (~+20%); điện thoại giữ nguyên. Mọi tuần dùng chung. */
+@media (min-width:900px){
+  #exList,#wordsCard{font-size:21px}
+  #exList .ex-head h2,#wordsCard h2{font-size:28px}
+  #exList .badge{font-size:21px}
+  #exList .how{font-size:22px}
+  #exList .how .vn{font-size:18px}
+  #exList .coach img{width:80px}
+  #exList .listen .lt{font-size:20px}
+  #exList .cell .cq,#exList .cell.tk .tw,#exList .mline,#exList .tbl.sent .row .ra{font-size:22px}
+  #exList .cell .cn{min-width:30px}
+  #exList input.txt{font-size:24px}
+  #exList .cells.wide.gaps .cq .txt,#exList .cells.wide.gaps .cq .txt:focus{font-size:22px}
+  #exList .bank span,#exList .bank .bchip{font-size:21px}
+  #exList .bank.pics .bchip span{font-size:20px;padding:1px 7px;max-width:100%}
+  #exList .gaph{font-size:18px}
+  #exList .ch .chq .tw{font-size:23px}
+  #exList .ch .tb button{font-size:23px}
+  #exList .ch.txrow .tb button{font-size:23px}
+  #exList .ch.txrow .tb button b{font-size:25px}
+  #exList .ch.gal .tb button{font-size:24px}
+  #exList .tb button{font-size:24px;width:52px;height:48px}
+  #exList .ch .tb button{width:auto;height:auto}
+  #exList .mlist .mk{font-size:21px}
+  #exList .chip{font-size:21px}
+  #exList .dz-side .chip,#exList .dz.mt .dz-side .chip{font-size:20px}
+  #exList .dz-side{flex-basis:230px}
+  #exList .namebox .nh{font-size:18px}
+  #exList .dz-side .tip{font-size:16.5px}
+  #exList .dlist li{font-size:21px}
+  #exList .dlist li b{font-size:17px}
+  #exList .tbl .tt{font-size:22px}
+  #exList .tbl.form .tt{font-size:23px}
+  #exList .galbox b{font-size:18px}
+  #exList .fix{font-size:18px}
+  #exList .fb{font-size:19px}
+  #exList .tip{font-size:17px}
+  #exList .pickh{font-size:22px}
+  #exList .note{font-size:20px}
+  #exList .lvnav .btn{font-size:21px}
+  #exList .lvnav .next{font-size:23px}
+  #wordsCard .ccard .cw1 b{font-size:29px}
+  #wordsCard .ccard .cmean{font-size:18.5px}
+  #wordsCard .ccard .cipa{font-size:16px}
+  #wordsCard .vmean{font-size:18.5px}
+  #wordsCard .vipa{font-size:16px}
+  .topbar .tt{font-size:20px}
+}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
