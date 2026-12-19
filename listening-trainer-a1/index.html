@@ -437,6 +437,7 @@ body.fixing #wordsCard details.nw{display:none}
 .ch.txrow.wrow .tb{flex-direction:row;flex-wrap:wrap}
 .ch.txrow.wrow .tb button{width:auto;flex:1 1 0;min-width:96px;justify-content:center}
 .ch.wrow .chq .tw{line-height:1.45}
+@media (max-width:600px){.ch.txrow.wrow .tb{gap:5px}.ch.txrow.wrow .tb button{min-width:0;padding:9px 4px;gap:5px;font-size:17px}.ch.txrow.wrow .tb button b{font-size:18px}}
 .ch.sayrow .tb button{max-width:150px}
 .ch.sayrow .tb button img{aspect-ratio:1;object-fit:contain;background:#fff}
 @media (max-width:600px){.cgrid{grid-template-columns:repeat(2,1fr);gap:8px}.ccard img{width:88px;height:88px}.ccard .cw1 b{font-size:20px}
@@ -1629,7 +1630,8 @@ const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet'
   'pancake', 'noodles', 'circus', 'penguin', 'funfair', 'snail', 'tractor', 'building',
   'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing',
   'moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
-  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
+  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien',
+  'forest', 'picnic', 'headache', 'climb', 'text', 'bat', 'jungle', 'roof', 'mountain', 'fly'];
 // Giọng ElevenLabs (Alice) cho từ: audio/words/<khoá>.mp3 – say() tự dùng file này thay cho máy đọc
 const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
   'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
