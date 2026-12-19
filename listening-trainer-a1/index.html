@@ -431,6 +431,36 @@ body.fixing #wordsCard details.nw{display:none}
 .bank .bchip.exw{cursor:default;opacity:.55}.bank .bchip.exw span{text-decoration:line-through}
 .bank.pics .bchip.used:not(.exw){opacity:.45}
 @media (max-width:600px){.bank.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}.bank.pics .bchip{padding:3px 3px 2px;font-size:15px}.bank.pics .bchip img{aspect-ratio:3/2}.cells.wide.gaps .cq .txt{width:7em}}
+/* gap + bank song song (cô 19/12): truyện | cột từ dính bên phải, kéo ngang thả vào chỗ trống */
+.gapwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,30%);gap:16px;align-items:start}
+.gapside{position:sticky;top:calc(var(--stick,8px) + 6px);z-index:6}
+.gaph{font-weight:900;font-size:16px;color:#c9661f;margin:0 0 6px;text-align:center}
+.gapside .bank{margin:0}
+.gapside .bank.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}
+.gapside .bank.pics .bchip{padding:4px 4px 3px}
+.gapside .bank.pics .bchip img{aspect-ratio:3/2}
+.gapwrap .bank .bchip{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gapwrap .bank .bchip:not(.exw){cursor:grab}
+.bchip.dragging{opacity:.35}
+.dragghost{position:fixed;left:0;top:0;z-index:400;pointer-events:none;background:var(--brand);color:#fff;font-weight:900;font-size:20px;line-height:1.2;padding:8px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(60,30,140,.35);white-space:nowrap}
+input.txt.dropon{background:#fff4e6;border-color:var(--accent);border-style:dashed;box-shadow:0 0 0 3px rgba(255,138,61,.3)}
+input.txt.dropped{animation:dropin .35s ease}
+@keyframes dropin{0%{transform:scale(1.15)}100%{transform:none}}
+@media (max-width:600px){
+  .gapwrap{grid-template-columns:minmax(0,1fr) 116px;gap:6px}
+  .gaph{font-size:12.5px;margin-bottom:3px}
+  .gapside .bank.pics{grid-template-columns:1fr;gap:4px;padding:4px;border-width:2px}
+  .gapside .bank.pics .bchip{flex-direction:row;justify-content:flex-start;padding:2px 3px;font-size:13.5px;gap:4px;line-height:1.15;border-radius:10px;text-align:left}
+  .gapside .bank.pics .bchip img{width:30px;height:30px;flex:none;aspect-ratio:1;border-radius:6px}
+  .gapside .bank.pics .bchip span{padding:0;border:none;background:none;border-radius:0;font-size:13px;min-width:0;letter-spacing:-.1px}
+  .gapside .bank.pics .bchip{min-width:0;overflow:hidden}
+  .gapwrap .cells.wide{gap:8px}
+  .gapwrap .cells.wide .cell{display:block;padding:7px 8px;line-height:1.45}
+  .gapwrap .cells.wide .cell.ex0{padding-top:14px}
+  .gapwrap .cells.wide .cell .cn{margin-right:3px}
+  .gapwrap .cells.wide.gaps .cq{font-size:16.5px;line-height:1.5}
+  .gapwrap .cells.wide.gaps .cq .txt,.gapwrap .cells.wide.gaps .cq .txt:focus{width:6.2em;font-size:16.5px;margin:2px 3px;padding:2px 5px}
+}
 .pickh{margin:16px 0 8px;font-size:18px;font-weight:900;color:var(--brand)}
 .gap{display:inline-block;min-width:4.5em;border-bottom:2.5px solid #9aa0b8;text-decoration:none;text-align:center;font-weight:900;color:var(--brand);margin:0 3px;line-height:1.1}
 .ch.ex0 .gap{color:#0fb5c9}
@@ -1446,7 +1476,7 @@ const WEEKS = {
         ]},
       { id:'1', type:'list', wide:true, gap:true, src:'Sách trang 24–25 · Reading & Writing Part 3 (Exam practice)',
         title:'Peter and his dad',
-        how:'Read the story. Tap a <b>word</b> in the box to write it in the {{gap}}. There are 3 extra words.<span class="vn">Đọc truyện. Chạm vào ô trống, rồi chạm 1 từ trong hộp để điền (hoặc tự gõ). Có 3 từ thừa. Cuối bài chọn tên hay nhất cho truyện.</span>',
+        how:'Read the story. Drag a <b>word</b> into each {{gap}}. There are 3 extra words.<span class="vn">Đọc truyện. Kéo từ ở cột bên cạnh thả vào chỗ trống (hoặc chạm ô trống rồi chạm từ, hoặc tự gõ). Có 3 từ thừa. Cuối bài chọn tên hay nhất cho truyện.</span>',
         hint:'Read the words before and after the gap. Do you need a thing, an action (…ed) or a describing word?',
         bank:['walks', 'text', 'thirsty', 'forest', 'headache', 'picnic', 'cold', 'climbed', 'top'], bankEx:'walks',
         bankPics:{walks:'w6/b-walks.jpg', text:'w6/b-text.jpg', thirsty:'w6/b-thirsty.jpg', forest:'w6/b-forest.jpg', headache:'w6/b-headache.jpg', picnic:'w6/b-picnic.jpg', cold:'w6/b-cold.jpg', climbed:'w6/b-climbed.jpg', top:'w6/b-top.jpg'},
@@ -1938,10 +1968,13 @@ function exHtml(e, i){
     const inN = j => inp(e.id + '-' + (j + 1), 'Question ' + (j + 1), e.numeric ? 'inputmode="numeric" maxlength="3"' : '');
     const bchip = n => e.bankPics ? `<button type="button" class="bchip${n === e.bankEx ? ' exw used' : ''}" data-w="${esc(n)}"${n === e.bankEx ? ' disabled' : ''}>${e.bankPics[n] ? `<img src="img/${e.bankPics[n]}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`
       : `<button type="button" class="bchip" data-w="${esc(n)}">${n}</button>`;
+    // gap + bank (tuần 6, cô 19/12): truyện bên trái, word bank = cột dính bên phải → từ luôn nằm ngang hàng câu đang làm, kéo ngang sang thả
+    const side = e.gap && e.bank;
+    const bankH = e.bank ? `<div class="bank${e.bankPics ? ' pics' : ''}" data-bank="${e.id}">${e.bank.map(bchip).join('')}</div>` : '';
+    const cellsH = `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.gap ? ' gaps' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.gap ? gq(e.exq, `<span class="exv">${esc(e.example)}</span>`) : (e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : '') + `<span class="exv">${esc(e.example)}</span>`}</div>` : ''}
+      ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${e.gap ? gq(e.qs[j], inN(j)) : q(j) + inN(j)}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
     body = (e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '') +
-      (e.bank ? `<div class="bank${e.bankPics ? ' pics' : ''}" data-bank="${e.id}">${e.bank.map(bchip).join('')}</div>` : '') +
-      `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.gap ? ' gaps' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.gap ? gq(e.exq, `<span class="exv">${esc(e.example)}</span>`) : (e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : '') + `<span class="exv">${esc(e.example)}</span>`}</div>` : ''}
-      ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${e.gap ? gq(e.qs[j], inN(j)) : q(j) + inN(j)}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>` +
+      (side ? `<div class="gapwrap"><div class="gapmain">${cellsH}</div><aside class="gapside"><div class="gaph">✋ Drag a word</div>${bankH}</aside></div>` : bankH + cellsH) +
       (e.pick ? `<div class="pickh">${vt(e.pickHead || '')}</div><div class="cells chs">${e.pick.map((r, j) => chRow(e, r, e.items.length + j + 1, false)).join('')}</div>` : '');
   } else if (e.type === 'choose'){
     // chọn tranh A/B/C (r.opts) hoặc chữ cái A–H (e.gallery dùng chung): ô input ẩn giữ chữ cái, chấm như ô gõ chữ
@@ -2052,8 +2085,53 @@ function build(){
   });
   paintBankChips();
   // chạm từ trong word bank → tự điền vào ô đang chọn hoặc ô trống kế tiếp
+  // kéo thả từ trong word bank vào chỗ trống (chuột + ngón tay, cô 19/12); chạm vẫn dùng như cũ
+  let drag = null, dragEnd = 0;
+  const dropIn = (el, sec) => {
+    if (!el) return null;
+    let t = el.closest('input.txt');
+    if (!t) { const cell = el.closest('.cell'); t = cell && !cell.classList.contains('ex0') ? cell.querySelector('input.txt:not([type="hidden"])') : null; }
+    return t && sec.contains(t) && !t.disabled && t.type !== 'hidden' ? t : null;
+  };
+  const dragStop = () => {
+    if (!drag) return;
+    if (drag.g) drag.g.remove(); drag.c.classList.remove('dragging');
+    if (drag.over) drag.over.classList.remove('dropon');
+    drag = null;
+  };
+  $('#exList').addEventListener('pointerdown', ev => {
+    const c = ev.target.closest('.bank .bchip'); if (!c || S.done || c.disabled || ev.button > 0) return;
+    drag = { c, sec: c.closest('section.ex'), x: ev.clientX, y: ev.clientY, id: ev.pointerId, g: null, over: null };
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.g) {
+      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 8) return;
+      drag.g = document.createElement('div'); drag.g.className = 'dragghost'; drag.g.textContent = drag.c.dataset.w;
+      document.body.appendChild(drag.g); drag.c.classList.add('dragging');
+    }
+    ev.preventDefault();
+    const g = drag.g; g.style.transform = `translate(${ev.clientX - g.offsetWidth / 2}px,${ev.clientY - g.offsetHeight - 14}px)`;
+    const t = dropIn(document.elementFromPoint(ev.clientX, ev.clientY), drag.sec);
+    if (t !== drag.over) { if (drag.over) drag.over.classList.remove('dropon'); if (t) t.classList.add('dropon'); drag.over = t; }
+    // gần mép trên/dưới màn hình → tự cuộn
+    if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 70) window.scrollBy(0, 14);
+  }, { passive: false });
+  window.addEventListener('pointerup', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const moved = !!drag.g, t = drag.over, w = drag.c.dataset.w; dragStop();
+    if (!moved) return;
+    dragEnd = Date.now();
+    if (!t || S.done) return;
+    t.value = w; sfx('pop'); t.dispatchEvent(new Event('input'));
+    t.classList.remove('dropped'); void t.offsetWidth; t.classList.add('dropped');
+    const ins = $$('input.txt:not([type="hidden"])', t.closest('section.ex')).filter(x => !x.disabled);
+    lastListIn = ins.find(x => x !== t && !x.value.trim()) || null;
+  });
+  window.addEventListener('pointercancel', dragStop);
   $('#exList').addEventListener('click', ev => {
     const c = ev.target.closest('.bank .bchip'); if (!c || S.done || c.disabled) return;
+    if (Date.now() - dragEnd < 400) return; // vừa kéo thả xong, không tính là chạm
     const sec = c.closest('section.ex'); if (!sec) return;
     const ins = $$('input.txt:not([type="hidden"])', sec).filter(x => !x.disabled);
     let target = (lastListIn && sec.contains(lastListIn) && !lastListIn.disabled) ? lastListIn : ins.find(x => !x.value.trim()) || ins[0];
