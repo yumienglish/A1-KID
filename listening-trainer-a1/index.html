@@ -237,6 +237,18 @@ input.txt.bad + .tb button.on{background:var(--bad)!important;border-color:var(-
 .gzoom-in{background:#fff;border-radius:20px;padding:14px;max-width:min(360px,92vw);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .gzoom-in img{width:100%;max-height:65vh;object-fit:contain;border-radius:12px;display:block}
 .gzoom-in b{display:block;font-size:24px;color:var(--brand-dark);margin-top:6px}
+/* chạm tranh tĩnh (không có nút ?) → xem toàn màn hình, véo / chạm 2 lần để phóng to (cô 20/12, Q32) */
+#exList .pic:not(:has(button)):not(.zwrap .pic){cursor:zoom-in}
+#exList .pic:not(:has(button)):not(.zwrap .pic)::after{content:'🔍';position:absolute;right:5px;top:5px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:16px;pointer-events:none}
+.pz{position:fixed;inset:0;z-index:270;background:rgba(15,18,35,.93);touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.pz-stage{position:absolute;left:0;top:0}
+.pz-stage .pic{margin:0;max-width:none;border:0;border-radius:6px;box-shadow:none;cursor:default}
+.pz-stage .pic::after{display:none}
+.pz-stage .pic img{width:100%;max-width:none;max-height:none;-webkit-user-drag:none}
+.pz-x{position:absolute;top:10px;right:10px;z-index:2;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#222;font:inherit;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pz-bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pz-bar button{width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:#fff;font:inherit;font-size:26px;font-weight:900;cursor:pointer}
+.pz-bar span{font-size:14px;font-weight:800;color:#555;white-space:nowrap}
 .galbox figure{cursor:zoom-in}
 .aplay .ab.aspd{font-size:14px;padding:0 10px;min-width:48px;height:44px}
 .aplay .ab.aspd.on{background:#ffd24c;color:#4a2900;border-color:#e08e0b}
@@ -1973,6 +1985,89 @@ function chRow(e, r, n, ex){
   const fill = ex && r.txts ? r.txts['ABCD'.indexOf(r.key)] : '';
   return `<div class="cell tk ch${ex ? ' ex0' : ''}${gal ? ' gal' : ''}${r.img ? '' : ' noimg'}${r.say ? ' sayrow' : ''}${r.txts ? ' txrow' : ''}${e.words ? ' wrow' : ''}"><div class="chq"><span class="cn">${n}.</span>${r.img ? `<img src="img/${r.img}" alt="" loading="lazy">` : ''}${r.say ? `<button type="button" class="sayw" data-sayk="${r.say}" aria-label="Listen">🔊</button>` : `<span class="tw">${e.who ? `<i class="whos">${esc(e.who)}:</i> ` : ''}${gapQ(r.q, fill)}</span>`}</div>${ex ? '' : `<input type="hidden" class="txt" data-k="${k}">`}${opts}${ex ? '' : `<span class="fix" id="fix-${k}"></span>`}</div>`;
 }
+// trình xem tranh toàn màn hình (cô 20/12, Q32): véo 2 ngón / chạm 2 lần / lăn chuột / ＋− để phóng to, kéo để di chuyển;
+// đóng bằng ✕, chạm ra ngoài tranh, phím Esc. Chép nguyên khối .pic (giữ cả số/nhãn đặt trên tranh).
+function openPicZoom(pic){
+  const ov = document.createElement('div'); ov.className = 'pz';
+  const stage = document.createElement('div'); stage.className = 'pz-stage';
+  const clone = pic.cloneNode(true); clone.removeAttribute('id'); clone.classList.remove('small');
+  $$('[id]', clone).forEach(x => x.removeAttribute('id'));
+  $$('img', clone).forEach(x => { x.loading = 'eager'; x.draggable = false; });
+  stage.appendChild(clone);
+  ov.innerHTML = `<button type="button" class="pz-x" aria-label="Close">✕</button>
+    <div class="pz-bar"><button type="button" data-z="-1" aria-label="Zoom out">−</button><span>Pinch to zoom</span><button type="button" data-z="1" aria-label="Zoom in">＋</button></div>`;
+  ov.prepend(stage);
+  document.body.appendChild(ov);
+  const oldOver = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  const img0 = $('img', pic);
+  const ar = (img0 && img0.naturalWidth) ? img0.naturalWidth / img0.naturalHeight : (pic.clientWidth / Math.max(1, pic.clientHeight));
+  let bw = 0, bh = 0, s = 1, x = 0, y = 0;
+  const vw = () => ov.clientWidth, vh = () => ov.clientHeight;
+  // phóng = đổi chiều rộng thật (không dùng scale) → chữ trên tranh luôn nét
+  const apply = () => { clone.style.width = (bw * s) + "px"; stage.style.transform = `translate(${x}px,${y}px)`; stage.dataset.s = s.toFixed(3); };
+  const clamp = () => {
+    const w = bw * s, h = bh * s;
+    x = w <= vw() ? (vw() - w) / 2 : Math.min(0, Math.max(vw() - w, x));
+    y = h <= vh() ? (vh() - h) / 2 : Math.min(0, Math.max(vh() - h, y));
+  };
+  const fit = () => {
+    bw = Math.min(vw() - 16, (vh() - 140) * ar); bh = bw / ar;
+    s = 1; clamp(); apply();
+  };
+  const zoomAt = (ns, cx, cy) => {
+    ns = Math.max(1, Math.min(6, ns));
+    x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; clamp(); apply();
+  };
+  fit();
+  const close = () => {
+    ov.remove(); document.body.style.overflow = oldOver;
+    document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey); window.addEventListener('resize', fit);
+  $('.pz-x', ov).onclick = close;
+  $$('.pz-bar button', ov).forEach(b => b.onclick = () => zoomAt(s * (b.dataset.z > 0 ? 1.6 : 1 / 1.6), vw() / 2, vh() / 2));
+  // kéo / véo bằng pointer events (chuột + cảm ứng)
+  const pts = new Map(); let moved = false, start = null, pinch = null, lastTap = 0;
+  ov.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    try { ov.setPointerCapture(e.pointerId); } catch (_) {}
+    if (pts.size === 1){ moved = false; start = {x: e.clientX, y: e.clientY, t: e.target}; }
+    if (pts.size === 2){
+      const [a, b] = [...pts.values()];
+      pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s};
+      moved = true;
+    }
+  });
+  ov.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size >= 2 && pinch){
+      const [a, b] = [...pts.values()];
+      zoomAt(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    } else if (pts.size === 1){
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) moved = true;
+      if (moved && s > 1){ x += dx; y += dy; clamp(); apply(); }
+    }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size || moved || !start) return;
+    // chạm (không kéo): ngoài tranh → đóng; trên tranh → chạm 2 lần để phóng to / thu lại
+    if (!start.t.closest('.pic')){ close(); return; }
+    const now = Date.now();
+    if (now - lastTap < 350){ zoomAt(s > 1.2 ? 1 : 2.5, e.clientX, e.clientY); lastTap = 0; }
+    else lastTap = now;
+  };
+  ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', e => { moved = true; up(e); });
+  ov.addEventListener('wheel', e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, {passive: false});
+  ov.addEventListener('gesturestart', e => e.preventDefault()); // Safari iOS: chặn phóng cả trang
+  ov.addEventListener('click', e => e.stopPropagation());
+}
 function exHtml(e, i){
   let body = '';
   if (e.type === 'picWrite'){
@@ -2197,6 +2292,13 @@ function build(){
     ov.innerHTML = `<div class="gzoom-in"><img src="${esc(img.src)}" alt=""><b>${esc(lbl ? lbl.textContent : '')}</b></div>`;
     ov.onclick = () => ov.remove();
     document.body.appendChild(ov);
+  });
+  // chạm tranh tĩnh (vd tuần 5 Level 2, tranh 8 ô chữ nhỏ) → toàn màn hình, véo / chạm 2 lần / ＋− để phóng to
+  // (tranh có nút ? hoặc nằm trong khung vuốt .zwrap thì giữ cách chạm cũ)
+  $('#exList').addEventListener('click', ev => {
+    const pic = ev.target.closest('.pic');
+    if (!pic || pic.closest('.zwrap') || $('button', pic)) return;
+    openPicZoom(pic);
   });
   // bài ✓ / ✗: chạm nút → ghi vào ô input ẩn bên cạnh
   $('#exList').addEventListener('click', ev => {
