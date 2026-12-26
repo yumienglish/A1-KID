@@ -1776,7 +1776,7 @@ function confetti(n){
 /* ============ TỪ MỚI: highlight → bong bóng nghĩa + máy đọc ============ */
 const VRE = /\{\{([^}|]+)(?:\|([^}]+))?\}\}/g;
 const vt = s => String(s || '').replace(VRE, (_, k, shown) =>
-  VOCAB[k] ? `<button type="button" class="vw" data-v="${esc(k)}">${esc(shown || k)}</button>` : esc(shown || k));
+  VOCAB[k] ? `<button type="button" class="vw" data-v="${esc(k)}">${esc(shown || VOCAB[k].w || k)}</button>` : esc(shown || k));
 const unv = s => String(s || '').replace(VRE, (_, k, shown) => shown || k);
 let VOICE = null;
 function pickVoice(){
