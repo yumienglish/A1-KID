@@ -437,6 +437,12 @@ body.fixing #wordsCard details.nw{display:none}
 .cells.wide.gaps .cq .txt,.cells.wide.gaps .cq .txt:focus{display:inline-block;flex:none;width:8.5em;min-width:0;margin:2px 5px;padding:3px 8px;font-size:18px;vertical-align:baseline}
 .cells.wide .cell.ex0 .cq .exv{display:inline-block;flex:none;min-width:0;margin:0 5px;padding:1px 12px}
 .cells.wide.gaps .cq{flex-basis:calc(100% - 40px)}
+/* tuần 7: ô gõ 1–3 từ (không có word bank) rộng hơn; e.story = tranh + đoạn truyện xen giữa các câu */
+.cells.wide.gaps.lg .cq .txt,.cells.wide.gaps.lg .cq .txt:focus{width:11.5em;max-width:100%}
+.cq .src1{display:block;color:#4a4f6a;font-weight:600;margin-bottom:6px}
+.story{background:#fffdf3;border:2px solid #fff1b8;border-radius:16px;padding:12px 16px;line-height:1.55;font-weight:600}
+.story p{margin:8px 0 0}
+.story .pic{margin:0 auto 4px}
 .bank.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .bank.pics .bchip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 5px 4px;border-radius:14px}
 .bank.pics .bchip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;pointer-events:none}
@@ -846,7 +852,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
    OPEN_WEEK_SET = tuần mở tay (như trước đây). OPEN_DATES = ngày TỰ MỞ từng tuần (0h giờ Việt Nam), VD { 3: '2026-12-01', 4: '2026-12-08' }:
    đến ngày đó tuần tự mở, không cần sửa số. Chỉ tự mở khi tuần đó đã có bài trong WEEKS. */
 const OPEN_WEEK_SET = 2;
-const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08', 5: '2026-12-18', 6: '2026-12-25'};
+const OPEN_DATES = {3: '2026-11-30', 4: '2026-12-08', 5: '2026-12-18', 6: '2026-12-25', 7: '2027-01-08'};
 // URL Web App của Google Apps Script (dùng chung với các trang BTVN khác)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
 const UNIT = 'Listening Trainer A1';
@@ -920,7 +926,7 @@ const VOCAB = {
   scrambled:{w:'mixed up', ipa:'/mɪkst ʌp/', vi:'bị xáo trộn'},
   // tuần 3 (Mini Trainer tr.8–12, Track 08–10): ô New words
   video:{w:'video', e:'📹', ipa:'/ˈvɪdiəʊ/', vi:'đoạn phim (make a video = quay phim)'},
-  feed:{w:'feed', e:'🥩', ipa:'/fiːd/', vi:'cho (con vật) ăn (feeding = đang cho ăn)'},
+  feed:{w:'feed', e:'🥩', ipa:'/fiːd/', vi:'cho (con vật) ăn (feeding = đang cho ăn, fed = đã cho ăn)'},
   brave:{w:'brave', e:'🦸', ipa:'/breɪv/', vi:'dũng cảm'},
   badminton:{w:'badminton', e:'🏸', ipa:'/ˈbædmɪntən/', vi:'cầu lông'},
   pirate:{w:'pirate', e:'🏴‍☠️', ipa:'/ˈpaɪrət/', vi:'cướp biển'},
@@ -1017,6 +1023,22 @@ const VOCAB = {
   message:{w:'message', e:'💬', ipa:'/ˈmesɪdʒ/', vi:'tin nhắn, lời nhắn'},
   kind:{w:'kind', ipa:'/kaɪnd/', vi:'loại (different kinds = nhiều loại khác nhau)'},
   gap:{w:'gap', ipa:'/ɡæp/', vi:'chỗ trống (cần điền)'},
+  // tuần 7 (Mini Trainer tr.28–32, Reading & Writing Part 5): màn chép từ
+  shower:{w:'shower', e:'🚿', ipa:'/ˈʃaʊə/', vi:'vòi sen; tắm vòi sen (have a shower = tắm)'},
+  cupboard:{w:'cupboard', e:'🗄️', ipa:'/ˈkʌbəd/', vi:'cái tủ (đựng đồ)'},
+  wakeup:{w:'wake up', e:'⏰', ipa:'/weɪk ˈʌp/', vi:'thức dậy (woke up = đã thức dậy)'},
+  polarbear:{w:'polar bear', e:'🐻‍❄️', ipa:'/ˌpəʊlə ˈbeə/', vi:'gấu trắng Bắc Cực'},
+  surprised:{w:'surprised', e:'😲', ipa:'/səˈpraɪzd/', vi:'ngạc nhiên'},
+  meatballs:{w:'meatballs', e:'🍝', ipa:'/ˈmiːtbɔːlz/', vi:'thịt viên'},
+  laptop:{w:'laptop', e:'💻', ipa:'/ˈlæptɒp/', vi:'máy tính xách tay'},
+  camera:{w:'camera', e:'📷', ipa:'/ˈkæmərə/', vi:'máy ảnh'},
+  grapes:{w:'grapes', e:'🍇', ipa:'/ɡreɪps/', vi:'quả nho'},
+  // tuần 7: hiện sau khi nộp xong + highlight trong bài đọc
+  coffeemachine:{w:'coffee machine', e:'☕', ipa:'/ˈkɒfi məˌʃiːn/', vi:'máy pha cà phê'},
+  mistake:{w:'mistake', e:'❌', ipa:'/mɪˈsteɪk/', vi:'lỗi sai'},
+  website:{w:'website', e:'🌐', ipa:'/ˈwebsaɪt/', vi:'trang web'},
+  idea:{w:'idea', e:'💡', ipa:'/aɪˈdɪə/', vi:'ý tưởng'},
+  quietly:{w:'quietly', e:'🤫', ipa:'/ˈkwaɪətli/', vi:'một cách khẽ khàng, nhẹ nhàng'},
 };
 // bài nghe từ chọn hình: 4 hình trong img/words
 const WP = (...ks) => ks.map(k => 'words/' + k + '.webp');
@@ -1576,6 +1598,98 @@ const WEEKS = {
         ]},
     ],
   },
+  7: {
+    sub: 'Week 7 · Reading & Writing 5',
+    title: 'Lily’s busy morning',
+    skill: 'Reading & Writing',
+    book: 'Mini Trainer tr.28–32',
+    copy:true,
+    newWords: ['shower', 'cupboard', 'wakeup', 'polarbear', 'surprised', 'feed', 'meatballs', 'laptop', 'camera', 'grapes'],
+    newWordsAfter: ['coffeemachine', 'mistake', 'website', 'idea', 'quietly'],
+    gram: [
+      {s:'Lily loved school.', g:'loved', x:['love', 'loving']},
+      {s:'Lily woke up at six o’clock.', g:'woke', x:['wake', 'waking']},
+      {s:'She went quietly to the bathroom.', g:'quietly', x:['quiet', 'quieter']},
+      {s:'She went downstairs to make her breakfast.', g:'make', x:['made', 'making']},
+      {s:'She took her school clothes out of the cupboard.', g:'took', x:['take', 'taking']},
+      {s:'She put her books in her bag at seven o’clock.', g:'at', x:['on', 'to']},
+      {s:'There were no mistakes!', g:'were', x:['was', 'is']},
+      {s:'She read about polar bears on her father’s laptop.', g:'on', x:['of', 'to']},
+      {s:'At eight o’clock, her parents came downstairs.', g:'came', x:['comes', 'coming']},
+      {s:'You can learn lots of new things there!', g:'learn', x:['learns', 'learning']},
+      {s:'It snowed a lot on Thursday.', g:'on', x:['in', 'at']},
+      {s:'They were very hungry after walking all morning.', g:'walking', x:['walk', 'walked'], after:true},
+      {s:'He took some fantastic photos with it.', g:'it', x:['they', 'he'], after:true},
+      {s:'Dad told them to take their helmets.', g:'them', x:['they', 'she'], after:true},
+      {s:'The children didn’t do their homework.', g:'do', x:['did', 'does'], after:true},
+      {s:'I can’t see him in the field.', g:'him', x:['he', 'his'], after:true},
+      {s:'Sue looked for her tablet.', g:'her', x:['she', 'hers'], after:true},
+      {s:'Lily gave the cat its food.', g:'gave', x:['give', 'giving'], after:true},
+      {s:'We can go to the library this morning.', g:'go', x:['goes', 'going'], after:true},
+      {s:'Her parents were surprised.', g:'were', x:['was', 'is'], after:true},
+    ],
+    ex: [
+      { id:'v', type:'choose', src:'Từ vựng Movers trong đề (nghe từ, chọn hình)',
+        title:'Listen and find the picture',
+        how:'Tap <b>🔊</b> and listen to the word. Then tap the right picture.<span class="vn">Chạm 🔊 nghe từ, rồi chạm đúng hình.</span>',
+        hint:'Tap 🔊 again. Look at all 4 pictures.',
+        example:{say:'laptop', opts:WP('camera', 'laptop', 'cupboard', 'grapes'), key:'B'},
+        rows:[
+          {say:'cupboard', opts:WP('shower', 'laptop', 'cupboard', 'camera'), key:'C'},
+          {say:'surprised', opts:WP('surprised', 'wakeup', 'feed', 'shower'), key:'A'},
+          {say:'polarbear', opts:WP('grapes', 'meatballs', 'feed', 'polarbear'), key:'D'},
+          {say:'shower', opts:WP('wakeup', 'shower', 'cupboard', 'surprised'), key:'B'},
+          {say:'meatballs', opts:WP('grapes', 'feed', 'meatballs', 'polarbear'), key:'C'},
+          {say:'wakeup', opts:WP('wakeup', 'surprised', 'shower', 'feed'), key:'A'},
+          {say:'camera', opts:WP('laptop', 'cupboard', 'grapes', 'camera'), key:'D'},
+          {say:'feed', opts:WP('surprised', 'feed', 'wakeup', 'meatballs'), key:'B'},
+          {say:'grapes', opts:WP('meatballs', 'polarbear', 'grapes', 'laptop'), key:'C'},
+        ]},
+      { id:'1', type:'list', wide:true, gap:true, src:'Sách trang 28 · Reading & Writing Part 5 (Training, Ex 1)',
+        title:'Little words: it, him, their …',
+        how:'Read the sentences. Drag a <b>word</b> into each {{gap}}.<span class="vn">Đọc câu. Kéo từ thả vào chỗ trống (hoặc chạm ô trống rồi chạm từ, hoặc tự gõ).</span>',
+        hint:'Who or what is the sentence about? One person, one thing or many?',
+        bank:['her', 'him', 'it', 'their', 'them', 'They'],
+        exq:'Then the cow started to run after them. ‘Look out! ___ is very fast!’ said Daisy.', example:'It',
+        qs:['The family sat down by the river and had a {{picnic}}. ___ were very hungry after walking all morning.',
+            'Jim took his new {{camera}} to the beach. He took some fantastic photos with ___.',
+            'Dad told ___ to take their {{helmet|helmets}} with them.',
+            'The children didn’t do ___ homework so the teacher wasn’t very happy.',
+            '‘Where is your grandpa? I can’t see ___ in the {{field}},’ asked Grandma.',
+            'Sue looked for ___ tablet, then she found it in the dog’s bed.'],
+        items:['They', 'it', 'them', 'their', 'him', 'her']},
+      { id:'2', type:'list', wide:true, gap:true, src:'Sách trang 28 · Reading & Writing Part 5 (Training, Ex 2)',
+        title:'Say it in a different way',
+        how:'Read the first sentence. Find <b>1, 2 or 3 words</b> in it and copy them into the {{gap}}.<span class="vn">Đọc câu trên, tìm 1, 2 hoặc 3 từ trong câu đó rồi chép vào chỗ trống ở câu dưới.</span>',
+        hint:'The words are in the first sentence. Copy 1, 2 or 3 words.',
+        exq:'<span class="src1">On Friday the family ate breakfast in the garden.</span> The family had breakfast in the garden ___.', example:'on Friday',
+        qs:['<span class="src1">Last week, Sam’s dad said, ‘Let’s go to the new {{shopcentre|shopping centre}}. I would like to buy a new coffee machine.’</span> Sam’s dad wanted to buy a new ___ at the shopping centre.',
+            '<span class="src1">It snowed a lot on Thursday, so Bill’s school was closed.</span> Bill couldn’t go to ___ on Thursday, because it snowed a lot.',
+            '<span class="src1">‘I’d like to make {{meatballs}} for dinner, but we haven’t got any meat!’ said Vicky’s mum.</span> Vicky’s mother needed to buy ___ to make dinner that day.',
+            '<span class="src1">‘I know a very good website where we can buy some new shoes,’ said Fred.</span> Fred knew a ___ where you could buy new shoes.',
+            '<span class="src1">‘Thanks, Mum and Dad,’ said Matt. ‘My birthday party was {{brilliant}}.’</span> Matt thanked his parents for a ___ birthday party.'],
+        items:['coffee machine', 'school|his school', 'meat|some meat', 'very good website|good website|website', 'brilliant']},
+      { id:'3', type:'list', wide:true, gap:true, src:'Sách trang 30–32 · Reading & Writing Part 5 (Exam practice)',
+        title:'Lily’s busy morning',
+        how:'Look at the pictures and read the story. Write <b>1, 2 or 3 words</b> in each {{gap}}.<span class="vn">Xem tranh, đọc truyện, rồi viết 1, 2 hoặc 3 từ để hoàn thành câu.</span>',
+        hint:'Read that part of the story again. Copy 1, 2 or 3 words.',
+        story:{
+          0:{img:'w7/lily1.jpg', p:['Lily really enjoyed learning and loved school. Last Thursday evening she carefully chose the things she needed for all of her {{lesson|lessons}} and took her school clothes out of the {{cupboard}} and put them on her chair.',
+            'On Friday morning, Lily {{wakeup|woke up}} at six o’clock. She went {{quietly}} to the bathroom and had a shower. Then she put on her school shirt and skirt and went {{downstairs}} to make her breakfast. She liked doing that. She found some bread and grapes and made some hot chocolate to drink.']},
+          3:{img:'w7/lily2.jpg', p:['Lily put her books and pens and pencils in her bag at seven o’clock and then washed her cup and plate. Then she gave the cat its food. Then she read the answers to some homework questions carefully. There were no {{mistake|mistakes}}! Then she read about her favourite animals, {{polarbear|polar bears}}, on her father’s {{laptop}}.',
+            'At eight o’clock, her parents came downstairs. They were surprised. Lily had her school clothes on.']},
+          6:{img:'w7/lily3.jpg', p:['‘There’s no school today!’ her father said.', 'Lily’s mother quickly had an {{idea}}. ‘We can go to the library this morning. You can learn lots of new things there!’ she said.', 'Lily smiled. Mum was right.']}},
+        exq:'On ___ evening Lily found everything she needed for school.', example:'Thursday',
+        qs:['After her ___, Lily got dressed and went downstairs.',
+            'For her breakfast, Lily ate some ___ and drank some hot chocolate.',
+            'Lily fed the ___.',
+            'Lily looked at the ___ to some questions and read about some polar bears.',
+            'When Lily’s parents saw their daughter in her school clothes, they were ___.',
+            '___ had a good idea!',
+            'Lily was happy. She could learn a hundred new things at the ___.'],
+        items:['shower', 'bread and grapes|bread|grapes and bread|grapes', 'cat', 'answers', 'surprised|very surprised', 'Lily’s mother|Lily’s mum|her mother|her mum|mother|mum|Lily’s mom|her mom|mom', 'library']},
+    ],
+  },
 };
 // Tuần đang mở = số lớn nhất giữa OPEN_WEEK_SET và các mục OPEN_DATES đã tới ngày (giờ VN) + đã có bài
 // Tài khoản tester (thedukeofgamers) luôn thấy MỌI tuần đã có bài, kể cả tuần chưa tới ngày mở. Học sinh khác không đổi.
@@ -1721,7 +1835,8 @@ const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet'
   'pirate', 'whale', 'leaf', 'ticket', 'pool', 'farm', 'library', 'shopcentre', 'cinema', 'sportscentre', 'iceskating', 'rollerskating', 'skateboarding', 'fishing', 'sailing',
   'moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
   'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien',
-  'forest', 'picnic', 'headache', 'climb', 'text', 'bat', 'jungle', 'roof', 'mountain', 'fly'];
+  'forest', 'picnic', 'headache', 'climb', 'text', 'bat', 'jungle', 'roof', 'mountain', 'fly',
+  'shower', 'cupboard', 'wakeup', 'polarbear', 'surprised', 'feed', 'meatballs', 'laptop', 'camera', 'grapes', 'coffeemachine', 'mistake'];
 // Giọng ElevenLabs (Alice) cho từ: audio/words/<khoá>.mp3 – say() tự dùng file này thay cho máy đọc
 const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
   'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
@@ -2114,8 +2229,10 @@ function exHtml(e, i){
     // gap + bank (tuần 6, cô 19/12): truyện bên trái, word bank = cột dính bên phải → từ luôn nằm ngang hàng câu đang làm, kéo ngang sang thả
     const side = e.gap && e.bank;
     const bankH = e.bank ? `<div class="bank${e.bankPics ? ' pics' : ''}" data-bank="${e.id}">${e.bank.map(bchip).join('')}</div>` : '';
-    const cellsH = `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.gap ? ' gaps' : ''}${e.pics ? ' lpics' : ''}">${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.gap ? gq(e.exq, `<span class="exv">${esc(e.example)}</span>`) : (e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : '') + `<span class="exv">${esc(e.example)}</span>`}</div>` : ''}
-      ${e.items.map((_, j) => `<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${e.gap ? gq(e.qs[j], inN(j)) : q(j) + inN(j)}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
+    // e.story (tuần 7, Part 5): {số câu: {img, p:[đoạn…]}} → tranh + đoạn truyện hiện ngay trên ví dụ (khoá 0) hoặc trên câu đó
+    const st = n => { const s = e.story && e.story[n]; return s ? `<div class="story">${s.img ? `<div class="pic small"><img src="img/${s.img}" alt="" loading="lazy"></div>` : ''}${s.p.map(x => `<p>${vt(x)}</p>`).join('')}</div>` : ''; };
+    const cellsH = `<div class="cells${e.wide ? ' wide' : e.qs ? ' tks' : ''}${e.gap ? ' gaps' : ''}${e.gap && !e.bank ? ' lg' : ''}${e.pics ? ' lpics' : ''}">${st(0)}${e.example ? `<div class="cell ex0">${lp(e.expic)}<span class="cn">0.</span>${e.gap ? gq(e.exq, `<span class="exv">${esc(e.example)}</span>`) : (e.exq ? `<span class="cq">${e.wide ? vt(e.exq) : e.exq + ' →'}</span>` : '') + `<span class="exv">${esc(e.example)}</span>`}</div>` : ''}
+      ${e.items.map((_, j) => `${st(j + 1)}<label class="cell">${lp(e.pics && e.pics[j])}<span class="cn">${j + 1}.</span>${e.gap ? gq(e.qs[j], inN(j)) : q(j) + inN(j)}<span class="fix" id="fix-${e.id}-${j + 1}"></span></label>`).join('')}</div>`;
     body = (e.img ? `<div class="pic small"><img src="img/${e.img}" alt="" loading="lazy"></div>` : '') +
       (side ? `<div class="gapwrap"><div class="gapmain">${cellsH}</div><aside class="gapside"><div class="gaph">✋ Drag a word</div>${bankH}</aside></div>` : bankH + cellsH) +
       (e.pick ? `<div class="pickh">${vt(e.pickHead || '')}</div><div class="cells chs">${e.pick.map((r, j) => chRow(e, r, e.items.length + j + 1, false)).join('')}</div>` : '');
