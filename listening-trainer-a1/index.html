@@ -3776,7 +3776,8 @@ function suaStart(){
   const hd = document.createElement('div'); hd.className = 'suahead'; $('#topbar').before(hd); hd.append($('#lvls'), $('#topbar')); // thanh màn + nút chung 1 hàng
   setHero(true); ['start', 'home'].forEach(id => { $('#' + id).hidden = true; }); $('#work').hidden = false;
   build();
-  const all = grade().items, want = SUA.split(',').map(x => x.trim()), hit = all.filter(i => want.includes(i.sec + '.' + i.n));
+  // tách theo dấu phẩy trước khi giải mã: mã câu của bài nối câu là chữ, có thể chứa dấu phẩy
+  const all = grade().items, want = ((location.search.match(/[?&]sua=([^&]*)/) || [])[1] || '').split(',').map(x => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch (e) { return x; } }), hit = all.filter(i => want.includes(i.sec + '.' + i.n));
   suaK.push(...(hit.length ? hit : all).map(i => i.key));
   const ok = {}, ans = {};
   all.forEach(i => {
