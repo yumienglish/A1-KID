@@ -250,7 +250,7 @@ input.txt.bad + .tb button.on{background:var(--bad)!important;border-color:var(-
 .pz-bar button{width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:#fff;font:inherit;font-size:26px;font-weight:900;cursor:pointer}
 .pz-bar span{font-size:14px;font-weight:800;color:#555;white-space:nowrap}
 .galbox figure{cursor:zoom-in}
-.aplay .ab.aspd{font-size:14px;padding:0 10px;min-width:48px;height:44px}
+.aplay .ab.aspd{font-size:14px;padding:0 10px;min-width:48px;height:44px;background:#fff;color:var(--blue);border:2.5px solid #bcd6ff;border-radius:999px}
 .aplay .ab.aspd.on{background:#ffd24c;color:#4a2900;border-color:#e08e0b}
 /* bài viết từ theo tranh */
 .cells.lpics{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}
@@ -357,6 +357,40 @@ input.txt.bad + .tb button.on{background:var(--bad)!important;border-color:var(-
 .topbar .tt{flex:1;min-width:160px;font-weight:900;font-size:17.5px;line-height:1.35}
 .topbar .btn{padding:11px 18px}
 .rt-hide{display:none!important}
+/* sửa bài trên lớp (?sua=): màn chiếu gọn, chỉ đề + audio + hình */
+body.sua .vn,body.sua .bvn,body.sua .fb,body.sua .fix:empty,body.sua .zbtn,body.sua .zhint,body.sua .hero,body.sua .lvnav,body.sua .ex-head,body.sua .coach img,body.sua .dz-side .tip,body.sua .cells.chs .cell:not(.suanow){display:none!important}
+body.sua main{margin-top:0;padding-top:10px;padding-bottom:8px}
+.suahead{position:sticky;top:4px;z-index:45;display:flex;align-items:stretch;gap:8px;margin-bottom:8px}.suahead .topbar{flex:1;min-width:0;position:static;flex-wrap:nowrap}
+body.sua .lvls{padding:4px 12px;margin:0;border-radius:18px;flex-wrap:nowrap}body.sua .lvln{width:8px;min-width:4px}body.sua .lv{width:36px;height:36px;font-size:17px}body.sua .lv i{width:17px;height:17px;font-size:9px}
+body.sua .topbar{margin-bottom:0;padding:6px 12px}body.sua .topbar .tt{font-size:22px}body.sua .topbar .tt b{color:var(--ok)}body.sua .topbar .btn{font-size:20px;padding:8px 16px}
+body.sua .coach{margin:0 0 8px}body.sua #exList .how{padding:6px 14px}body.sua .how::before{display:none}
+body.sua section.card.ex{padding:10px 16px;margin-bottom:0}body.sua .listen{padding:6px 12px;margin-bottom:8px}body.sua .ab.ap{width:48px;height:48px}
+@media (min-width:1200px){ /* màn chiếu: phóng to cả khối bài cho chữ ≥ 36px ở màn 1920; hình vừa 1 màn */
+  body.sua{--suaz:1.2}body.sua #work{zoom:var(--suaz)}
+  body.sua .cells.chs .suanow.ch{padding:4px 12px 8px;gap:6px}
+  body.sua .ch .tb{justify-content:center;gap:16px}
+  body.sua .ch:not(.gal):not(.txrow) .tb button{flex:none;max-width:none;padding:6px 6px 2px}
+  body.sua .ch:not(.gal):not(.txrow) .tb button img{width:auto;max-width:calc((100vw / var(--suaz) - 250px) / 4);height:calc(100vh / var(--suaz) - 350px)}
+  body.sua .ch.sayrow .tb button img{height:calc(100vh / var(--suaz) - 250px)}
+  body.sua .galbox{position:static;max-width:none;grid-template-columns:none;grid-auto-flow:column;justify-content:center;gap:16px}
+  body.sua .galbox img{width:calc((100vw / var(--suaz) - 220px) / 4);height:auto;max-height:calc(100vh / var(--suaz) - 350px);aspect-ratio:auto;object-fit:contain}
+  body.sua .galbox:has(figure:nth-child(5)) img{width:calc((100vw / var(--suaz) - 260px) / 8)}
+  body.sua #exList .galbox b{font-size:22px}
+  body.sua .ch.gal .tb{display:flex}body.sua .ch.gal .tb button{flex:0 0 90px}
+  body.sua .pic img{max-height:calc(100vh / var(--suaz) - 262px)}
+  body.sua .pic button.cmk{min-width:26px;min-height:26px;font-size:14px;padding:0 6px}
+  body.sua .dz{position:relative}body.sua .dz .cell.cw{display:none} /* ô viết 1 từ: tới câu đó thì hiện thay chỗ khung màu */
+  body.sua .dz:has(.cw.suanow) .dz-side{visibility:hidden}
+  body.sua .dz .cell.cw.suanow{display:flex;position:absolute;right:6px;top:6px;width:290px;background:#fff;z-index:6;padding:8px}
+  body.sua #exList .dz-side .chip{font-size:20px}body.sua #exList .dz-side .chip.crayon{font-size:20px}body.sua .dz-side{flex-basis:290px!important}
+}
+@media (max-width:760px){.suahead{flex-wrap:wrap}.suahead .lvls{flex:1 1 100%}.suahead .topbar{flex:1 1 100%;flex-wrap:wrap}body.sua .topbar .tt{min-width:120px;font-size:18px}body.sua .topbar .btn{font-size:16px;padding:7px 12px}body.sua .aplay .aspd{display:none}}
+@media (min-width:1500px){body.sua{--suaz:1.4}}
+@media (min-width:1800px){body.sua{--suaz:1.65}}
+.topbar .tdone{font-size:20px;color:var(--ok)}
+.suanow:not(.ch){outline:4px solid var(--accent);outline-offset:3px;border-radius:16px}
+.tb button.suaok{outline:6px solid #16a34a;outline-offset:-2px;opacity:1!important}
+.tb button.suabad{outline:6px dashed #dc2626;outline-offset:-2px}
 body.retrying #summaryBox,body.retrying #whoBar,body.retrying .words{display:none}
 
 /* nhiệm vụ + từ mới */
@@ -1312,6 +1346,11 @@ const WEEKS = {
     sub: 'Week 4 · Listening Part 4 & Part 5',
     title: 'Tick, colour & write',
     book: 'Mini Trainer tr.13–16, Track 11–14',
+    // sửa bài trên lớp (?sua=): khoá câu → [giây đầu, giây cuối] trong track (lần nghe đầu), nút "▶ This question"
+    cue: {'1-1':[0, 24.6], '1-2':[30, 52.4], '1-3':[57.4, 84.9], '1-4':[89.7, 113.5], '1-5':[118.6, 145.3],
+      '2-1':[0, 32.9], '2-2':[37.8, 62.2], '2-3':[67.1, 86.8],
+      '3-rockR':[0, 17.9], '3-leafB':[22.5, 44.1], '3-fishP':[48.9, 70.8], '3-w':[75.6, 95], '3-scarfB':[99.6, 125.3],
+      '4-cloudS':[0, 13.2], '4-ballP':[28, 46.5], '4-skateF':[61.4, 81.5], '4-blanket':[96.2, 116.7], '4-w':[131.6, 152.5]},
     // copy:true = màn 📒 riêng "Copy the words" (thẻ hình + 🔊 ElevenLabs), bấm Next mới vào Level 1 (nghe từ chọn hình) – cô chọn 8/12
     copy:true,
     newWords: ['moustache', 'beard', 'clown', 'balcony', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'popstar', 'lake'],
@@ -1704,6 +1743,7 @@ const OPEN_WEEK = IS_TESTER ? Math.max(OPEN_WEEK_SET, ...Object.keys(WEEKS).map(
 const QP = new URLSearchParams(location.search);
 const qW = parseInt(QP.get('w'), 10);
 const IN_LESSON = QP.has('w') || QP.has('lamlai');
+const SUA = QP.get('sua'); // ≠ null = chế độ SỬA BÀI TRÊN LỚP của cô (xem suaStart ở cuối file)
 const WEEK_NO = WEEKS[qW] && qW <= OPEN_WEEK ? qW : OPEN_WEEK;
 const WEEK = WEEKS[WEEK_NO];
 const storeKey = w => 'btvn-listening-trainer-a1-w' + w;
@@ -1892,11 +1932,11 @@ function yaHome(){
 // → nộp lần 2 → hiện đáp án. lv = màn đang mở, final = điểm cuối (cho sao trên bản đồ).
 const blankState = () => ({name:'', cls:'', t:{}, tag:{}, submitted:false, sent:false, submittedAt:null, startedAt:null, leaves:0,
   sid:null, r1:null, done:false, sent2:false, submittedAt2:null, leaves2:0, retrying:false, retryAt:null, lv:'w', final:null});
-let S = Object.assign(blankState(), lsGet(STORE_KEY) || {});
+let S = Object.assign(blankState(), (SUA === null && lsGet(STORE_KEY)) || {});
 if (!S.tag || typeof S.tag !== 'object') S.tag = {};
 if (!S.t || typeof S.t !== 'object') S.t = {};
 if (S.submitted && !S.r1) S.done = true; // bài đã nộp theo kiểu cũ (1 lần)
-function save(){ lsSet(STORE_KEY, S); }
+function save(){ if (SUA === null) lsSet(STORE_KEY, S); } // chế độ sửa bài không đụng bài đã lưu trên máy
 
 /* ============ LINK LÀM LẠI CỦA CÔ (?lamlai=MÃ) ============ */
 // Xoá bài đã nộp của tuần đang xem (giữ tên, lớp), mỗi mã chỉ dùng 1 lần trên mỗi máy.
@@ -1981,7 +2021,8 @@ const selName = {}; // tên đang chọn ở mỗi bài nối tên
 /* ============ NỘP 2 LẦN ============ */
 const fixing = () => S.submitted && !S.done;          // đã nộp lần 1, chưa xong
 const retrying = () => fixing() && !!S.retrying;       // đang làm lại câu sai
-const r1ok = k => S.r1 ? S.r1.ok[k] : undefined;
+const suaK = [], suaSeen = new Set(); // chế độ sửa bài: khoá các câu cần sửa · các câu đã hiện đáp án
+const r1ok = k => suaSeen.has(k) ? true : S.r1 ? S.r1.ok[k] : undefined;
 const tagKey = (e, n) => e.id + ':' + n;
 const nameLocked = (e, n) => S.submitted && (!retrying() || r1ok(tagKey(e, n)) === true);
 const markLocked = (e, m) => S.submitted && (!retrying() || (!!m.key && S.r1.tag[e.id + '-' + m.k] === m.key));
@@ -1997,6 +2038,7 @@ function focusWrong(on){
   if (!on) return;
   const els = wrongEls();
   $$('section.card.ex').forEach(sec => {
+    if (SUA !== null && (WEEK.ex.find(e => e.id === sec.dataset.s) || {}).gap) return; // sửa bài: truyện điền từ giữ nguyên cả truyện
     sec.querySelectorAll(ITEM_SEL).forEach(c => { if (!els.some(el => c.contains(el))) c.classList.add('rt-hide'); });
   });
 }
@@ -2016,6 +2058,7 @@ function renderTop(){
   try { return renderTop0(tb); } finally { setStick(); }
 }
 function renderTop0(tb){
+  if (SUA !== null) return suaTop(tb);
   if (!fixing()){ tb.hidden = true; return; }
   const w = wrongKeys().length;
   tb.hidden = false;
@@ -2044,6 +2087,7 @@ function changedCount(sec){
   }).length;
 }
 function topProgress(){
+  if (SUA !== null) return;
   const el = $('#topT'); if (!el) return;
   const changed = changedCount();
   el.textContent = `✏️ Fixed ${changed}/${wrongKeys().length}`;
@@ -2573,6 +2617,7 @@ function lvState(id){
   if (id === 'w') return '';
   if (S.done && RES){ const s = RES.sections.find(x => x.id === id); return s && s.score === s.total ? 'ok' : 'bad'; }
   if (fixing()){
+    if (SUA !== null) return suaOf(id).every(k => suaSeen.has(k)) ? 'ok' : '';
     const w = wrongKeys().filter(k => secOf(k) === id).length;
     if (!w) return 'ok';
     return retrying() && changedCount(id) >= w ? 'full' : 'bad';
@@ -2593,7 +2638,7 @@ function renderLvls(){
 function showLevel(id, scroll){
   const ids = stepIds(); if (!ids.length) return;
   if (!ids.includes(id)) id = ids[0];
-  if (S.lv !== id){ S.lv = id; save(); }
+  if (S.lv !== id){ S.lv = id; suaMsg = ''; save(); }
   $$('#exList > section.card').forEach(sec => sec.classList.toggle('lvoff', sec.dataset.s !== id));
   // màn 📒 (từ mới): ẩn thanh Submit để nút "Let's start" là nút nổi bật nhất
   document.body.classList.toggle('submitted', !!S.submitted); document.body.classList.toggle('fixing', fixing());
@@ -2604,12 +2649,13 @@ function showLevel(id, scroll){
   if (nav){
     let end = '';
     if (!next && !S.submitted) end = '<div class="lvend">🏁 Last level! Check your answers, then press <b>Submit ✔</b> at the bottom.</div>';
-    else if (!next && retrying()) end = '<div class="lvend">🏁 All fixed? Press <b>Submit again ✔</b> at the top.</div>';
+    else if (!next && retrying() && SUA === null) end = '<div class="lvend">🏁 All fixed? Press <b>Submit again ✔</b> at the top.</div>';
     nav.hidden = id === 'w' && !S.submitted && !WEEK.copy; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
     nav.innerHTML = (prev ? `<button class="btn lite" type="button" data-go="${prev}">◀ Back</button>` : '<span></span>') + end +
       (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? (S.submitted ? 'Level 1 ▶' : WEEK.copy ? '✍️ I copied them! Next ▶' : 'Let’s start! ▶') : 'Next level ▶'}</button>` : '');
   }
-  renderLvls(); setStick();
+  renderLvls(); if (SUA !== null) renderTop(); setStick();
+  if (SUA !== null){ if (scroll) window.scrollTo(0, 0); return; }
   if (scroll) $('#lvls').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
@@ -2674,6 +2720,7 @@ function grade(){
 /* ============ HIỂN THỊ KẾT QUẢ ============ */
 // Sau lần 1: câu đúng xanh, câu sai đỏ (khoá hết). Khi bấm "Fix": câu sai mở ra + 💡 gợi ý. Chưa hiện đáp án.
 function paintFixInput(el){
+  if (SUA !== null) return suaPaint(el);
   const k = el.dataset.k, ok = r1ok(k), fix = $('#fix-' + k);
   el.classList.remove('ok', 'bad');
   if (ok === true){ el.classList.add('ok'); el.disabled = true; if (fix){ fix.className = 'fix'; fix.textContent = ''; } return; }
@@ -3661,8 +3708,97 @@ window.addEventListener('focus', comeBack);
 
 /* ============ KHỞI ĐỘNG ============ */
 paintSnd();
+/* ============ SỬA BÀI TRÊN LỚP (cô 27/12) ============ */
+// Link trong mail tổng kết + Mia: ./?w=4&sua=1.2,3.4 (số bài.số câu, như cột "Câu" trong file Word). Không cần đăng nhập, không lưu, không gửi gì.
+// Chỉ hiện các câu trong link (link trống / không khớp câu nào → cả bài); câu khác của tranh tô màu, nối tên, truyện điền từ thì điền sẵn đáp án.
+// Mỗi lần 1 câu: ▶ Listen = phát đúng đoạn của câu đó (WEEKS[n].cue = {khoá câu: [giây đầu, giây cuối]}; không có cue thì ẩn nút) → 👁 Answer → Next question.
+// Phím → / PageDown = nút chính (Answer, Next), ← / PageUp = câu trước (dùng được bút chiếu).
+const suaOf = id => suaK.filter(k => secOf(k) === id);
+const suaI = {}; // màn → đang ở câu thứ mấy
+const suaCur = () => suaOf(curStep())[suaI[curStep()] || 0];
+let suaMsg = '', suaStop = null;
+function suaMark(k){ // khoá câu → {e, m}: dấu trên tranh / câu nối (dạng colour, picTag, match); dạng khác m = undefined
+  const e = WEEK.ex.find(x => x.id === secOf(k));
+  return {e, m:!e.marks ? undefined : k.includes(':') ? e.marks.find(m => m.key === k.slice(e.id.length + 1)) : e.marks.find(m => e.id + '-' + m.k === k)};
+}
+function suaPlay(k){
+  const {e} = suaMark(k), row = e.type === 'choose' && e.rows[+k.split('-')[1] - 1];
+  if (row && row.say){ const b = $(`input.txt[data-k="${k}"]`).closest('.cell').querySelector('.sayw'); if (b) b.click(); return; }
+  const c = (WEEK.cue || {})[k], a = $(`#ex${e.id} audio.player`); if (!c || !a) return;
+  if (suaStop) a.removeEventListener('timeupdate', suaStop);
+  suaStop = () => { if (a.currentTime >= c[1]){ a.pause(); a.removeEventListener('timeupdate', suaStop); suaStop = null; } };
+  const go = () => { a.currentTime = c[0]; a.play().catch(() => {}); a.addEventListener('timeupdate', suaStop); };
+  if (a.readyState >= 1) go(); else { a.addEventListener('loadedmetadata', go, {once:true}); a.load(); }
+}
+const suaCanPlay = k => { const {e} = suaMark(k); return !!((WEEK.cue || {})[k] || (e.type === 'choose' && (e.rows[+k.split('-')[1] - 1] || {}).say)); };
+function suaGo(d){ const id = curStep(); suaI[id] = (suaI[id] || 0) + d; suaMsg = ''; $$('audio').forEach(a => a.pause()); renderTop(); }
+function suaTop(tb){
+  const id = curStep(), ks = suaOf(id), i = suaI[id] || 0, k = ks[i], ids = stepIds(), nx = ids[ids.indexOf(id) + 1];
+  tb.hidden = false;
+  tb.innerHTML = (i ? '<button class="btn lite" type="button" id="suaB" aria-label="Previous question">◀</button>' : '') +
+    `<div class="tt">${suaMsg || `Question ${i + 1} / ${ks.length}`}</div>` +
+    (suaCanPlay(k) ? '<button class="btn lite" type="button" id="suaP">▶ Listen</button>' : '') +
+    (!suaSeen.has(k) ? '<button class="btn orange" type="button" id="suaA">👁 Answer</button>'
+      : i < ks.length - 1 ? '<button class="btn green" type="button" id="suaN">Next question ▶</button>'
+      : nx ? '<button class="btn green" type="button" id="suaL">Next level ▶</button>' : '<b class="tdone">🎉 All done!</b>');
+  const on = (s, f) => { const b = $(s); if (b) b.onclick = f; };
+  on('#suaB', () => suaGo(-1)); on('#suaP', () => suaPlay(k)); on('#suaA', suaReveal); on('#suaN', () => suaGo(1)); on('#suaL', () => showLevel(nx, true));
+  $$('.suanow').forEach(x => x.classList.remove('suanow'));
+  const el = !k.includes(':') && $(`input.txt[data-k="${k}"]`), c = el && el.closest(ITEM_SEL); // câu đang sửa
+  if (c){ c.classList.add('suanow'); if (!c.classList.contains('ch')) c.scrollIntoView({block:'center'}); }
+}
+function suaReveal(){
+  const k = suaCur(); if (!k || suaSeen.has(k)) return;
+  const it = grade().items.find(i => i.key === k), {e, m} = suaMark(k), el = $(`input.txt[data-k="${k}"]`);
+  const tried = !!it.ans && it.ans !== '(chưa nối)';
+  suaSeen.add(k); suaMsg = '';
+  if (isTag(e)){
+    Object.keys(S.tag).forEach(x => { if (x.startsWith(e.id + '-') && S.tag[x] === m.key) delete S.tag[x]; });
+    S.tag[e.id + '-' + m.k] = S.r1.tag[e.id + '-' + m.k] = m.key; renderTags(e);
+  } else {
+    if (el && el.type === 'hidden' && tried && !it.ok){ const b = el.closest('.cell').querySelector(`.tb button[data-v="${it.ans}"]`); if (b) b.classList.add('suabad'); }
+    S.t[k] = it.correct;
+    if (el){ el.value = it.correct; suaPaint(el); paintTick(el); }
+    if (e.type === 'colour'){ renderColour(e); suaMsg = `✓ ${esc(unv(m.q))} → <b>${esc(it.correct)}</b>`; }
+  }
+  sfx(tried && !it.ok ? 'bad' : 'ok');
+  $$('.bank[data-bank] .bchip').forEach(c => { if (squash(c.dataset.w) === squash(it.correct)) c.classList.add('used'); });
+  renderLvls(); renderTop();
+}
+function suaPaint(el){
+  const k = el.dataset.k, mine = suaK.includes(k), ok = !mine || suaSeen.has(k), tb = el.type === 'hidden' && el.nextElementSibling;
+  el.disabled = ok; el.classList.toggle('ok', ok); el.classList.remove('bad');
+  const fix = $('#fix-' + k); if (fix) fix.textContent = '';
+  if (tb) $$('button', tb).forEach(b => { b.disabled = ok; b.classList.toggle('suaok', ok && b.dataset.v === el.value); });
+}
+function suaStart(){
+  document.body.classList.add('sua');
+  const hd = document.createElement('div'); hd.className = 'suahead'; $('#topbar').before(hd); hd.append($('#lvls'), $('#topbar')); // thanh màn + nút chung 1 hàng
+  setHero(true); ['start', 'home'].forEach(id => { $('#' + id).hidden = true; }); $('#work').hidden = false;
+  build();
+  const all = grade().items, want = SUA.split(',').map(x => x.trim()), hit = all.filter(i => want.includes(i.sec + '.' + i.n));
+  suaK.push(...(hit.length ? hit : all).map(i => i.key));
+  const ok = {}, ans = {};
+  all.forEach(i => {
+    ok[i.key] = !suaK.includes(i.key); ans[i.key] = null; if (!ok[i.key]) return;
+    if (i.tagId){ const {e, m} = suaMark(i.key); S.tag[e.id + '-' + m.k] = m.key; } else S.t[i.key] = i.correct;
+  });
+  S.r1 = {score:0, total:all.length, ok, ans, hint:{}, tag:Object.assign({}, S.tag), sections:[], items:all.map(i => ({sec:i.sec, n:i.n, q:i.q, ans:'', correct:i.correct, ok:ok[i.key]}))};
+  S.submitted = S.sent = S.retrying = true; S.lv = secOf(suaK[0]);
+  $$('input.txt').forEach(el => { el.value = S.t[el.dataset.k] || ''; paintTick(el); });
+  $$('.listen .aplay').forEach(p => { // sửa bài: thêm nút tới 5 giây
+    const a = $('audio', p.parentElement), b = document.createElement('button'); b.type = 'button'; b.className = 'ab ab5'; b.textContent = '5s ⏩'; b.setAttribute('aria-label', 'Forward 5 seconds');
+    b.onclick = () => { a.currentTime = Math.min(a.duration || 0, a.currentTime + 5); }; $('[data-a="back"]', p).after(b); });
+  document.addEventListener('keydown', ev => {
+    if (ev.target.matches('input') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    const f = ev.key === 'ArrowRight' || ev.key === 'PageDown' ? '#suaA,#suaN,#suaL' : ev.key === 'ArrowLeft' || ev.key === 'PageUp' ? '#suaB' : '';
+    const b = f && $(f); if (b){ ev.preventDefault(); b.click(); }
+  });
+  render(); showLevel(S.lv, false); setStick();
+}
 function boot(){
   if (window.IN_ZALO) return;
+  if (SUA !== null && WEEK){ suaStart(); return; } // cô mở link sửa bài: không đăng nhập
   if (YA && !YA.me()){ YA.require(YA_OPTS).then(() => { yaSync(); boot(); }); return; } // bắt đăng nhập trước
   yaSync();
   if (!ME.name || needAv()) showStart();
