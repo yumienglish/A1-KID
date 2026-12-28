@@ -1735,7 +1735,8 @@ const WEEKS = {
 const TESTERS_OPEN_ALL = ['thedukeofgamers'];
 const IS_TESTER = (() => { try { return ['yumi-auth-a1', 'yumi-auth'].some(k => { const a = JSON.parse(localStorage.getItem(k) || 'null'); return !!(a && a.me && TESTERS_OPEN_ALL.includes(String(a.me.user || '').toLowerCase())); }); } catch (e) { return false; } })();
 // 🌾 My Farm: 3/12/2026 chỉ bật cho tài khoản thử – cô duyệt xong thì đổi thành: const FARM_ON = !!window.YumiFarm;
-const FARM_ON = !!window.YumiFarm && IS_TESTER;
+// cô 28/12/2026: dừng nông trại, ẩn cả với tài khoản thử. Mở lại = bỏ "false && "
+const FARM_ON = false && !!window.YumiFarm && IS_TESTER;
 const OPEN_WEEK = IS_TESTER ? Math.max(OPEN_WEEK_SET, ...Object.keys(WEEKS).map(Number).filter(n => n > 0)) : Object.keys(OPEN_DATES).reduce((w, k) => (+k > w && WEEKS[k] && Date.parse(OPEN_DATES[k] + 'T00:00:00+07:00') <= Date.now() ? +k : w), OPEN_WEEK_SET);
 
 /* ============ ĐANG XEM TRANG NÀO ============ */
