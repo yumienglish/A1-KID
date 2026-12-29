@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A1 KID Trainer 🌟</title>
+<title>A1 KID Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -825,6 +825,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
   .topbar .tt{font-size:20px}
 }
 </style>
+<link rel="stylesheet" href="/home-clean.css?v=1">
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
 <script>window.YUMI_AV_V = 4; // tăng khi sửa hình nhân vật A1 → tải lại catalog + vẽ lại đầu nhân vật đã nhớ trên máy</script>
@@ -835,7 +836,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 <header class="hero">
   <a class="home" id="homeBtn" href="../">⬅️ Home</a>
   <button class="snd" id="sndBtn" type="button">🔊</button>
-  <h1>🌟 A1 KID Trainer</h1>
+  <h1>A1 KID Trainer</h1>
   <p id="weekSub">Listen · Write · Level up ✨</p>
 </header>
 
@@ -3151,7 +3152,7 @@ const earnedBadges = d => BADGES.filter(b => b.test(d)).map(b => b.id);
 // huy hiệu gọn: 1 hàng icon, chạm 1 icon → hiện tên + mô tả ngắn bên dưới
 function badgesHtml(d){
   const got = earnedBadges(d);
-  return `<section class="card badges mini" id="badgeCard"><h2>🏅 Badges <span class="bcount">${got.length}/${BADGES.length}</span></h2>
+  return `<section class="card badges mini" id="badgeCard"><h2>Badges <span class="bcount">${got.length}/${BADGES.length}</span></h2>
     <div class="brow">${BADGES.map(b => { const on = got.includes(b.id);
       return `<button type="button" class="bico${on ? ' on' : ''}" data-b="${b.id}" aria-label="${esc(b.name)}">${badgeImg(b)}${on ? '' : '<i class="block">🔒</i>'}</button>`; }).join('')}</div>
     <div class="bdet" id="bdet"></div></section>`;
@@ -3188,19 +3189,19 @@ function mapHtml(d){
   const rows = d.states.map(x => ({x}));
   rows.push({lock:OPEN_WEEK + 1});
   rows.push({exam:true});
-  return `<section class="map" id="map"><h2 class="maph">🗺️ Your adventure map</h2><svg class="mpath" id="mpath" aria-hidden="true"></svg>
+  return `<section class="map" id="map"><h2 class="maph">My homework</h2><svg class="mpath" id="mpath" aria-hidden="true"></svg>
     ${rows.map((r, i) => {
       const X = XS[i % XS.length], deco = `<img class="deco" src="img/ui/isle-${(i % 8) + 1}.webp" alt="" style="left:${X === 50 ? (i % 4 === 0 ? 82 : 18) : 100 - X}%">`;
       if (r.exam) return `<div class="mrow">${deco}<div class="st lock" style="left:${X}%"><span class="node"><img src="img/ui/node-4.webp" alt=""></span><span class="slab"><b>Final stop</b><span>A1 Movers exam 🎓</span></span></div></div>`;
       if (r.lock) return `<div class="mrow">${deco}<div class="st lock" style="left:${X}%"><span class="node"><img src="img/ui/node-3.webp" alt=""></span><span class="slab"><b>Week ${r.lock}</b><span>Coming soon!</span></span></div></div>`;
       const {w, W, s} = r.x, res = s.final || s.r1;
-      const tag = isDone(s) ? `<span class="sst">${'⭐'.repeat(starsOf(s))}${res ? ' ' + res.score + '/' + res.total : ''}</span>`
-        : s.submitted ? '<span class="sst warn">✏️ Fix wrong answers</span>'
-        : w < OPEN_WEEK ? '<span class="sst miss">Missed</span>'
-        : s.startedAt ? '<span class="sst">⏳ In progress</span>' : '<span class="sst new">🆕 New</span>';
-      return `<div class="mrow">${deco}<a class="st${isDone(s) ? ' done' : ''}${cur === r.x ? ' cur' : ''}" style="left:${X}%" href="?w=${w}">
-        ${here === r.x ? `<span class="me">${avHTML()}</span>` : ''}
-        <span class="node"><img src="img/ui/node-${w % 2 ? 2 : 1}.webp" alt="">${cur === r.x ? '<em class="go">▶ Play</em>' : ''}</span>
+      const tag = isDone(s) ? `<span class="sst">${res ? res.score + '/' + res.total : 'Done'}</span>`
+        : s.submitted ? '<span class="sst warn">Fix wrong answers</span>'
+        : s.startedAt ? '<span class="sst warn">In progress</span>' : '';
+      const now = w === OPEN_WEEK; // tuần này: nhãn THIS WEEK cạnh nút (home-clean.css)
+      return `<div class="mrow">${deco}<a class="st${isDone(s) ? ' done' : ''}${cur === r.x ? ' cur' : ''}${now ? ' now' : ''}" style="left:${X}%" href="?w=${w}">
+        ${now ? `<span class="wkb${X > 50 ? ' l' : ''}">This week</span>` : ''}
+        <span class="node"><img src="img/ui/node-${w % 2 ? 2 : 1}.webp" alt=""></span>
         <span class="slab"><b>Week ${w} · ${W.skill || 'Listening'}</b><span>${esc(W.title || W.sub)}</span>${tag}</span></a></div>`;
     }).join('')}</section>`;
 }
@@ -3251,7 +3252,7 @@ function feedPet(gid, score, total){
 function petHtml(d){
   const p = d.pet;
   if (!p.egg) return `<section class="card pet" id="petCard"><div class="petinfo" style="text-align:center">
-      <h2>🥚 Choose your magic egg!</h2>
+      <h2>Choose your magic egg!</h2>
       <div class="petsay">Play games to feed it 🍎<span class="vn">Chọn 1 quả trứng, chơi trò ôn bài để ấp trứng nha.</span></div>
       <div class="eggs">${Object.keys(PETS).map(id => `<button class="egg" type="button" data-egg="${id}">${petPic(id, 0)}<span>${PETS[id].name} egg</span></button>`).join('')}</div>
     </div></section>`;
@@ -3319,7 +3320,7 @@ const GAMES = [
 function gamesHtml(d){
   const g = lsGet(GKEY) || {};
   if (!GAMES.some(x => x.ok(d))) return '';
-  return `<section class="card games" id="games"><h2>🎮 Games${FARM_ON ? '' : ': feed your pet!'}</h2>
+  return `<section class="card games" id="games"><h2>Games${FARM_ON ? '' : ': feed your pet!'}</h2>
     <p class="gsub">${FARM_ON ? 'Win ⭐ = 🌽 for your farm' : 'Win ⭐ = 🍎 for your pet'}${useChar() ? ' · 5+ right = 🪙 +5' : ''}</p>
     <div class="ggrid">${GAMES.filter(x => x.ok(d)).map(x => { // trò còn khoá thì ẩn hẳn
       const r = x.id === 'review' ? d.rev : g[x.id];
@@ -3637,26 +3638,21 @@ function farmCard(d){
   // giữ lại thú cưng nếu HS đã chọn trứng trước đó, đồng thời hiện nông trại bên dưới
   return (d.pet && d.pet.egg ? petHtml(d) : '') + YumiFarm.card();
 }
+// Bỏ nút "This week" to (cô 29/12) → mở trang mà tuần này nằm dưới màn hình thì cuộn tới đó 1 lần
+let WK_SEEN = false;
+function showThisWeek(){
+  if (WK_SEEN) return; WK_SEEN = true;
+  const st = document.querySelector('#map .st.now:not(.done)') || document.querySelector('#map .st.now'); if (!st || scrollY > 0) return;
+  if (st.getBoundingClientRect().bottom > innerHeight - 12) scrollTo(0, st.getBoundingClientRect().top + scrollY - innerHeight / 3);
+}
 function renderHome(){
   const first = (typeof YA !== 'undefined' && YA && YA.me()) ? YA.me().name : String(ME.name || '').trim().split(/\s+/).pop(); // đăng nhập → nguyên nickname
   const d = gameData(), lv = 1 + Math.floor(d.stars / 6), xp = d.stars % 6;
-  // 1 nút TO: bài của tuần đang mở (không phải tuần cũ nhất chưa xong)
-  const open = openState(d), missed = d.states.filter(x => x.w < OPEN_WEEK && !isDone(x.s));
-  let hw = '';
-  if (open){
-    const s = open.s, href = `?w=${open.w}`;
-    hw = isDone(s) ? `<a class="btn green hwgo" href="${href}">✅ This week done – Review</a>`
-      : s.submitted ? `<a class="btn orange hwgo" href="${href}">✏️ This week: ${s.retrying ? 'submit again' : 'fix wrong answers'} ▶</a>`
-      : `<a class="btn orange hwgo" href="${href}">▶ This week: Week ${open.w} · ${esc(open.W.title || '')}</a>`;
-    if (missed.length) hw += `<a class="linkbtn hwmiss" href="?w=${missed[0].w}">📒 Missed: Week ${missed[0].w} ▸</a>`;
-  }
-  $('#home').innerHTML = `<section class="card hi">
-      <img class="hmas" src="img/ui/mascot-1.webp" alt="">
+  document.documentElement.classList.add('hc-home'); // thẻ chào 1 hàng, bài tập nằm ngay bản đồ bên dưới – cô 29/12
+  $('#home').innerHTML = `<section class="card hi hc">
       <div class="hiav">${avHTML('av big')}</div>
-      <h2>Hi ${first ? esc(first) : 'superstar'}! 🌟</h2>
-      ${hw}
-      <p class="hiline">${hiLine()}</p>
-      <div class="lvl"><span class="lvn">🏆 Level ${lv}</span><div class="lvbar"><i style="width:${Math.round(xp / 6 * 100)}%"></i></div><span class="lvx">⭐ ${xp}/6</span></div>
+      <div class="hc-id"><h2>Hi ${first ? esc(first) : 'there'}!</h2>
+        <div class="lvl"><span class="lvn">Level ${lv}</span><div class="lvbar"><i style="width:${Math.round(xp / 6 * 100)}%"></i></div><span class="lvx">${xp}/6 stars</span></div></div>
       ${useChar() ? '' : `<div class="hiedit"><button class="linkbtn" type="button" id="hiEdit">✏️ ${YA ? 'Change avatar' : 'Change name / avatar'}</button></div>`}
     </section>
     ${mapHtml(d)}
@@ -3672,7 +3668,7 @@ function renderHome(){
   });
   $$('#games [data-g]').forEach(b => b.onclick = () => { sfx('tick'); GAMES.find(x => x.id === b.dataset.g).run(); });
   if (FARM_ON) YumiFarm.bind();
-  drawMap(); setTimeout(drawMap, 300); // vẽ lại khi font / ảnh tải xong
+  drawMap(); setTimeout(() => { drawMap(); showThisWeek(); }, 300); // vẽ lại khi font / ảnh tải xong
   $$('#map img').forEach(im => { if (!im.complete) im.addEventListener('load', drawMap, {once:true}); });
   yaHome();
 }
