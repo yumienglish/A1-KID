@@ -1938,7 +1938,7 @@ let S = Object.assign(blankState(), (SUA === null && lsGet(STORE_KEY)) || {});
 if (!S.tag || typeof S.tag !== 'object') S.tag = {};
 if (!S.t || typeof S.t !== 'object') S.t = {};
 if (S.submitted && !S.r1) S.done = true; // bài đã nộp theo kiểu cũ (1 lần)
-function save(){ if (SUA === null) lsSet(STORE_KEY, S); } // chế độ sửa bài không đụng bài đã lưu trên máy
+function save(){ if (SUA === null && !window.T_VIEW) lsSet(STORE_KEY, S); } // chế độ sửa bài không đụng bài đã lưu trên máy
 
 /* ============ LINK LÀM LẠI CỦA CÔ (?lamlai=MÃ) ============ */
 // Xoá bài đã nộp của tuần đang xem (giữ tên, lớp), mỗi mã chỉ dùng 1 lần trên mỗi máy.
@@ -2637,14 +2637,15 @@ function renderLvls(){
       `<button type="button" class="lv${st ? ' ' + st : ''}${id === cur ? ' cur' : ''}" data-s="${id}" aria-label="${id === 'w' ? 'New words' : 'Level ' + n}">${n}${st ? `<i>${MARK[st]}</i>` : ''}</button>`;
   }).join('');
 }
+const T_ALL = IS_TESTER && SUA === null; // tester: mọi level nằm trên 1 trang, bấm số level = cuộn tới
 function showLevel(id, scroll){
   const ids = stepIds(); if (!ids.length) return;
   if (!ids.includes(id)) id = ids[0];
   if (S.lv !== id){ S.lv = id; suaMsg = ''; save(); }
-  $$('#exList > section.card').forEach(sec => sec.classList.toggle('lvoff', sec.dataset.s !== id));
+  $$('#exList > section.card').forEach(sec => sec.classList.toggle('lvoff', !T_ALL && sec.dataset.s !== id));
   // màn 📒 (từ mới): ẩn thanh Submit để nút "Let's start" là nút nổi bật nhất
   document.body.classList.toggle('submitted', !!S.submitted); document.body.classList.toggle('fixing', fixing());
-  $('#bar').hidden = !WEEK || fixing() || id === 'w';
+  $('#bar').hidden = !WEEK || fixing() || (id === 'w' && !T_ALL);
   $$('audio').forEach(a => a.pause());
   hidePop();
   const i = ids.indexOf(id), prev = ids[i - 1], next = ids[i + 1], nav = $(`#exList > section[data-s="${id}"] .lvnav`);
@@ -2652,13 +2653,13 @@ function showLevel(id, scroll){
     let end = '';
     if (!next && !S.submitted) end = '<div class="lvend">🏁 Last level! Check your answers, then press <b>Submit ✔</b> at the bottom.</div>';
     else if (!next && retrying() && SUA === null) end = '<div class="lvend">🏁 All fixed? Press <b>Submit again ✔</b> at the top.</div>';
-    nav.hidden = id === 'w' && !S.submitted && !WEEK.copy; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
+    nav.hidden = T_ALL || id === 'w' && !S.submitted && !WEEK.copy; // màn 📒: nút "Let's start" đã ở trên, không lặp lại
     nav.innerHTML = (prev ? `<button class="btn lite" type="button" data-go="${prev}">◀ Back</button>` : '<span></span>') + end +
       (next ? `<button class="btn green next" type="button" data-go="${next}">${id === 'w' ? (S.submitted ? 'Level 1 ▶' : WEEK.copy ? '✍️ I copied them! Next ▶' : 'Let’s start! ▶') : 'Next level ▶'}</button>` : '');
   }
   renderLvls(); if (SUA !== null) renderTop(); setStick();
   if (SUA !== null){ if (scroll) window.scrollTo(0, 0); return; }
-  if (scroll) $('#lvls').scrollIntoView({behavior:'smooth', block:'start'});
+  if (scroll) (T_ALL && $(`#exList > section[data-s="${id}"]`) || $('#lvls')).scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 /* ============ TIẾN ĐỘ ============ */
@@ -2930,13 +2931,13 @@ function afterSubmit(){
 $('#submitBtn').addEventListener('click', async () => {
   if (S.submitted || !WEEK || !$('#modal').hidden) return;
   const a = answeredList(), done = a.filter(Boolean).length, left = a.length - done;
-  if (left > a.length * MAX_EMPTY){
+  if (!IS_TESTER && left > a.length * MAX_EMPTY){
     await modal(`📝 ${tease('empty', {x:done, n:a.length, e:left})}`, '', 'OK, I’ll finish ✏️');
     const f = firstIncomplete(); if (f) showLevel(f.id, true); // đưa em tới màn còn thiếu
     return;
   }
   const mins = S.startedAt ? (Date.now() - new Date(S.startedAt)) / 60000 : MIN_MINUTES;
-  if (mins < MIN_MINUTES){
+  if (!IS_TESTER && mins < MIN_MINUTES){
     await modal(`⏱️ ${tease('early', {r:Math.ceil(MIN_MINUTES - mins)})}`, '', 'OK, I’ll check 🧐');
     return;
   }
@@ -2958,7 +2959,7 @@ $('#submitBtn').addEventListener('click', async () => {
 async function submit2(){
   if (!retrying() || !$('#modal').hidden) return;
   const w = wrongKeys().length, c = changedCount();
-  if (!c){ await modal(`✏️ ${tease('nofix')}`, '', 'OK, I’ll fix ✏️'); return; }
+  if (!c && !IS_TESTER){ await modal(`✏️ ${tease('nofix')}`, '', 'OK, I’ll fix ✏️'); return; }
   const go = await modal(ev(`You fixed <b>${c}/${w}</b>. Send Try 2? Then you will see the answers.`, `Em đã sửa ${c}/${w} câu sai. Nộp lần 2 xong sẽ hiện đáp án, không sửa được nữa.`), 'Submit again ✔', 'Keep fixing ✏️');
   if (!go || !retrying()) return;
   $$('audio').forEach(x => x.pause());
@@ -3794,11 +3795,18 @@ function suaStart(){
   });
   render(); showLevel(S.lv, false); setStick();
 }
+/* 👁 tester (cô 30/12): thấy mọi câu từ đầu đến cuối, không từng câu, không khoá, có nút Show answers (/tester.js) */
+function testerBoot(){
+  const m = YA && YA.me(); if (!m || !TESTERS_OPEN_ALL.includes(String(m.user || '').toLowerCase())) return false;
+  if (!IS_TESTER && !sessionStorage.getItem('t-reload')){ sessionStorage.setItem('t-reload', '1'); location.reload(); return true; } // vừa đăng nhập: nạp lại để mở hết tuần
+  setTimeout(() => { const s = document.createElement('script'); s.src = '/tester.js?v=1'; document.body.appendChild(s); }, 0);
+  return false;
+}
 function boot(){
   if (window.IN_ZALO) return;
   if (SUA !== null && WEEK){ suaStart(); return; } // cô mở link sửa bài: không đăng nhập
   if (YA && !YA.me()){ YA.require(YA_OPTS).then(() => { yaSync(); boot(); }); return; } // bắt đăng nhập trước
-  yaSync();
+  yaSync(); if (testerBoot()) return;
   if (!ME.name || needAv()) showStart();
   else if (IN_LESSON) showWork();
   else showHome();
