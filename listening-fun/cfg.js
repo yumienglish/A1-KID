@@ -5,7 +5,7 @@ window.A1FUN = (function () {
   var WHO = ["1oikd1g","1p1csy5"];
   var TESTERS = ['thedukeofgamers'];
   var LESSONS = [{ id: 1, title: 'Seven guitars', min: 6, live: true },
-    { id: 2, title: 'Max and the ball', min: 5, href: 'story.html?n=2', live: false }];
+    { id: 2, title: 'Max and the ball', min: 5, href: 'story.html?n=2', live: true }];
   function code(s) { s = 'a1fun:' + String(s || '').toLowerCase(); var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
