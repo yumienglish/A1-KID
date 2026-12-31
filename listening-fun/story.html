@@ -42,22 +42,10 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .cast{position:absolute;inset:0}.act{position:absolute;width:0;height:0;z-index:3}.act.back{z-index:1}.act[data-w=ball]{z-index:4}.act.back[data-w=ball]{z-index:1}
 .fig{position:absolute;bottom:0}.fig img{position:absolute;inset:0;width:100%;height:100%}.fig .b2{opacity:0}
 .act.open:not(.one) .b1{opacity:0}.act.open:not(.one) .b2{opacity:1}
-.stage:not(.live) .cast *{animation-play-state:paused!important}
-.flapL{animation:flL .42s ease-in-out infinite alternate}@keyframes flL{from{transform:rotate(16deg)}to{transform:rotate(-46deg)}}
-.flapR{animation:flR .42s ease-in-out infinite alternate}@keyframes flR{from{transform:rotate(-16deg)}to{transform:rotate(46deg)}}
-.runF{animation:rnF .2s ease-in-out infinite alternate}@keyframes rnF{from{transform:rotate(-4deg)}to{transform:rotate(38deg)}}
-.runB,.runB2{animation:rnB .2s ease-in-out infinite alternate}@keyframes rnB{from{transform:rotate(4deg)}to{transform:rotate(-36deg)}}
-.act.go .stepA{animation:stp .36s ease-in-out infinite}.act.go .stepB{animation:stp .36s -.18s ease-in-out infinite}@keyframes stp{0%,50%,100%{transform:none}25%{transform:translateY(-4.5%) rotate(-5deg)}}
-.tail{animation:tl 1.5s ease-in-out infinite alternate}@keyframes tl{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}
-.wag{animation:wg .2s ease-in-out infinite alternate}@keyframes wg{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}
-.lid{opacity:0;animation:ld 3.7s infinite}.act[data-w=bird] .lid{animation-delay:-1.4s}.act[data-w=dog] .lid{animation-delay:-2.5s}@keyframes ld{0%,95%{opacity:0}95.5%,99.4%{opacity:1}100%{opacity:0}}
+.fig canvas{position:absolute;display:none}.stage.live .fig.gl canvas{display:block}.stage.live .fig.gl img{visibility:hidden}
+.act.one.open .fig:not(.gl){transform:scale(1.04);transform-origin:50% 100%}
+.act.go[data-w=ball] .fig{animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .stage.hear .opt{opacity:.75}
-.bob{animation:br 2.4s ease-in-out infinite}@keyframes br{50%{transform:scale(1.015,.985)}}
-.act.go .bob{animation:gal .4s ease-in-out infinite}@keyframes gal{50%{transform:translateY(calc(var(--u)*-1.3))}}
-.act[data-p=fly] .bob{animation:fl .84s ease-in-out infinite}.act[data-p=swim] .bob{animation:fl 1s ease-in-out infinite}@keyframes fl{50%{transform:translateY(calc(var(--u)*-1.6))}}
-.act[data-p=laugh] .bob,.act[data-p=shake] .bob{animation:lf .22s linear infinite}@keyframes lf{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-.act[data-w=ball] .bob{animation:none}
-.act.one.open .bob{animation:none;transform:scale(1.04)}
 .over{position:absolute;inset:0;z-index:5;pointer-events:none}.over .opt{pointer-events:auto}
 .opt{position:absolute;border:4px dashed #fff;outline:2px dashed rgba(43,45,66,.55);background:rgba(255,255,255,.12);border-radius:18px;padding:0;animation:pin .3s backwards}
 @keyframes pin{from{transform:scale(.6);opacity:0}}
@@ -85,7 +73,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
 <script src="cfg.js?v=3"></script>
-<script src="2/data.js?v=3"></script>
+<script src="2/data.js?v=4"></script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
@@ -108,7 +96,7 @@ A.onplay = A.onpause = () => label();
 function label(){ const b = $('#pp'); if (b){ const on = !A.paused && !A.ended; b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
 function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại khi sai, e = cảnh vui sau khi trả lời
   MODE = k; SEG = L.scenes[i].t[k]; CUE = from ? 1e9 : 0; onEnd = end || null; STOP = to || 0;
-  A.src = L.dir + (i + 1) + k + '.mp3?v=3'; if (from) A.currentTime = from;
+  A.src = L.dir + (i + 1) + k + '.mp3?v=4'; if (from) A.currentTime = from;
   const st = ST, p = A.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError' && ST === st && $('#big') && (k === 'p' || k === 'e')) $('#big').hidden = false; }); requestAnimationFrame(loop);
 }
 function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; SEG = null; }
@@ -127,6 +115,74 @@ function talk(on, t){
 }
 function pauseAll(p){ ST.getAnimations && ST.getAnimations({subtree:true}).forEach(a => { try { if (p) a.pause(); else a.play(); } catch (e) {} }); }
 function toggle(){ if (A.ended || !A.src) return; if (A.paused){ pauseAll(false); A.play(); requestAnimationFrame(loop); } else { A.pause(); pauseAll(true); } }
+/* ===== rối mềm: mỗi dáng là tấm lưới uốn quanh khớp (rig.py), vẽ bằng 1 khung WebGL chung. Máy không có WebGL → hiện hình tĩnh ===== */
+const PUP = (() => {
+  const PAD = .3, RES = .95, TEX = {}, GEO = {}, D = Math.PI / 180; let cv = null, gl = null, pr, uM, uA, bP, bI, dead = false;
+  function init(){
+    if (gl || dead) return !!gl; cv = document.createElement('canvas');
+    gl = cv.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:false}); if (!gl){ dead = true; return false; }
+    cv.addEventListener('webglcontextlost', () => { gl = null; dead = true; document.querySelectorAll('.fig.gl').forEach(f => f.classList.remove('gl')); });
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec4 p;uniform vec4 m;varying vec2 u;void main(){u=p.zw;gl_Position=vec4(p.xy*m.xy+m.zw,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float a;void main(){gl_FragColor=texture2D(t,u)*a;}'));
+    gl.linkProgram(pr); gl.useProgram(pr); uM = gl.getUniformLocation(pr, 'm'); uA = gl.getUniformLocation(pr, 'a'); bP = gl.createBuffer(); bI = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bP); const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); return true;
+  }
+  function tex(n){
+    const e = TEX[n]; if (!e){ const i = new Image(); TEX[n] = {i, x:null}; i.src = pic(n); return null; }
+    if (e.x) return e.x; if (!e.i.complete || !e.i.naturalWidth) return null;
+    e.x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, e.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e.i);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return e.x;
+  }
+  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  function inside(g, x, y, f){ // 1 trong đa giác, 0 ngoài, mềm ở mép
+    let c = false, d = 1e9; for (let i = 0, j = g.length - 1; i < g.length; j = i++){ const [x1, y1] = g[i], [x2, y2] = g[j]; if (y1 > y !== y2 > y && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) c = !c; const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(x - x1 - t * dx, y - y1 - t * dy)); }
+    return sm(.5 + (c ? d : -d) / f);
+  }
+  function weight(b, x, y){ let w = 1; if (b.a){ const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1]; w = sm(((x - b.a[0]) * dx + (y - b.a[1]) * dy) / (dx * dx + dy * dy)); } return w && b.g ? w * inside(b.g, x, y, b.f || 12) : w; }
+  function geo(m, l){ // lưới + trọng số, tính 1 lần cho mỗi dáng
+    const nx = Math.ceil(m.W / 11), ny = Math.ceil(m.H / 11), V = [], n = (nx + 1) * (ny + 1), B = l.b.filter(b => b.k !== 's'), Wt = B.map(() => new Float32Array(n)), Z = new Float32Array(n);
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++){ const k = V.length / 2, x = i / nx * m.W, y = j / ny * m.H; V.push(x, y); let top = .35; B.forEach((b, q) => { const w = Wt[q][k] = weight(b, x, y); if (b.z && w > top){ top = w; Z[k] = b.z; } }); }
+    const C = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const a = j * (nx + 1) + i, z = [Z[a], Z[a + 1], Z[a + nx + 1], Z[a + nx + 2]]; const lo = Math.min(...z), hi = Math.max(...z); C.push([hi > 0 ? hi : lo, a]); }
+    C.sort((p, q) => p[0] - q[0]); const I = new Uint16Array(C.length * 6); C.forEach(([, a], i) => I.set([a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1], i * 6));
+    return {V, n, B, Wt, I, S:l.b.filter(b => b.k === 's'), out:new Float32Array(n * 4)};
+  }
+  function deform(m, g, t, s){
+    const o = g.out, J = g.B.map((b, i) => { let v = Math.sin((t * b.q + (b.ph || 0)) * 2 * Math.PI); if (b.fn) v = Math.max(0, v); v = (b.c || 0) + v * ((b.s || 0) + (b.tk || 0) * s.talk + (b.go || 0) * s.go); return {b, w:g.Wt[i], v:b.k === 'r' ? v * D : v}; }).filter(j => Math.abs(j.v) > 1e-4);
+    let sy = 1; for (const b of g.S) sy += b.s * Math.sin(t * b.q * 2 * Math.PI); const pop = s.pop > 0 ? Math.sin(s.pop * Math.PI * 2) * s.pop * .11 : 0; sy *= 1 - pop; const sx = 2 - sy, fx = m.W * m.ax, fy = m.H;
+    for (let k = 0; k < g.n; k++){
+      const x0 = g.V[k * 2], y0 = g.V[k * 2 + 1]; let x = x0, y = y0;
+      for (const j of J){ const w = j.w[k]; if (!w) continue; const b = j.b; if (b.k === 't'){ x += b.d[0] * j.v * w; y += b.d[1] * j.v * w; } else { const a = j.v * w, c = Math.cos(a), q = Math.sin(a), dx = x - b.p[0], dy = y - b.p[1]; x = b.p[0] + dx * c - dy * q; y = b.p[1] + dx * q + dy * c; } }
+      o[k * 4] = fx + (x - fx) * sx; o[k * 4 + 1] = fy + (y - fy) * sy; o[k * 4 + 2] = x0 / m.W; o[k * 4 + 3] = y0 / m.H;
+    }
+    return o;
+  }
+  // s = {talk 0-1, go 0-1, open, blink, pop}
+  function draw(c2, m, t, s){
+    if (!m.rig || !init()) return false;
+    const T = m.rig.map(l => tex(l.t[s.open && l.t[1] ? 1 : 0])); if (T.some(x => !x)) return false;
+    const P = PAD * m.H, w = Math.round((m.W + 2 * P) * RES), h = Math.round((m.H + 2 * P) * RES); if (cv.width < w) cv.width = w; if (cv.height < h) cv.height = h; if (c2.width !== w || c2.height !== h){ c2.width = w; c2.height = h; }
+    gl.viewport(0, cv.height - h, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); const ex = 2 / (m.W + 2 * P), ey = 2 / (m.H + 2 * P); gl.uniform4f(uM, ex, -ey, P * ex - 1, 1 - P * ey);
+    const G = GEO[m.base[0]] || (GEO[m.base[0]] = m.rig.map(l => geo(m, l)));
+    m.rig.forEach((l, i) => { if (l.lid && !s.blink) return; const g = G[i]; gl.bindTexture(gl.TEXTURE_2D, T[i]); gl.uniform1f(uA, 1); gl.bufferData(gl.ARRAY_BUFFER, deform(m, g, t, s), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.I, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, g.I.length, gl.UNSIGNED_SHORT, 0); });
+    const x = c2.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(cv, 0, 0, w, h, 0, 0, w, h); return true;
+  }
+  let last = 0, clock = 0; const SHIFT = {cat:0, bird:1.7, dog:3.1};
+  function tick(now){ // 30 hình / giây, chỉ khung đang phát; bấm ⏸ thì đứng yên
+    requestAnimationFrame(tick); if (now - last < 30) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (dead || !ST || !ST.classList.contains('live') || document.hidden || (A.paused && !A.ended && A.getAttribute('src'))) return; clock += dt;
+    ST.querySelectorAll('.act').forEach(a => one(a, dt, now));
+  }
+  function one(a, dt, now){ // vẽ 1 con vật
+      if (a.hidden || dead) return; const f = a.querySelector('.fig:not([hidden])'), m = f && L.poses[a.dataset.w][a.dataset.p]; if (!m || !m.rig) return;
+      const s = a._s || (a._s = {talk:0, go:0, pop:0}), k = Math.min(1, dt * 9), has = c => a.classList.contains(c) ? 1 : 0;
+      s.talk += (has('talk') - s.talk) * k; s.go += (has('go') - s.go) * k; s.open = has('open'); s.pop = Math.max(0, (a._pop || 0) - now) / 320; const b = (clock + (SHIFT[a.dataset.w] || 0)) % 3.6; s.blink = b < .15;
+      if (draw(f.querySelector('canvas'), m, clock + (SHIFT[a.dataset.w] || 0), s)) f.classList.add('gl');
+  }
+  requestAnimationFrame(tick);
+  return {draw, now:a => one(a, 0, performance.now()), tex:n => { if (init()) tex(n); }, PAD};
+})();
 /* ===== khung phim ===== */
 const save = () => { if (!TEST) F.set(KEY, S); };
 const fresh = run => ({run, step:0, at:new Date().toISOString(), q:L.scenes.map(() => ({p:0, s:0, t:0, picks:[]}))});
@@ -137,7 +193,7 @@ function classHw(){
   return {w:n.w, title:n.title, done, st:s.submitted ? 'Fix wrong answers' : s.startedAt ? 'In progress' : 'Not done yet'};
 }
 function dots(){ $('#dots').innerHTML = S && S.step < L.scenes.length ? L.scenes.map((q, i) => { const r = S.q[i]; return `<i class="${r.res ? (r.res === 1 ? 'ok' : 'no') : S.step === i ? 'on' : ''}"></i>`; }).join('') : ''; }
-const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => L.dir + n + '.webp';
+const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => L.dir + n + '.webp?v=4';
 function stageHtml(q){
   return `<div class="stage"><div class="world" style="background-image:url(${pic(q.bg)})">
     ${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" hidden data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])}">`).join('') : ''}
@@ -151,12 +207,14 @@ function actor(st, w){ // con vật: neo ở chân
   return a;
 }
 function pose(a, p){
+  a._land = false; // vẹt đang bay xuống: vỗ cánh tới lúc chạm đất mới đứng
+  if (p === 'n' && a.dataset.p === 'fly' && a.classList.contains('go') && !INST){ a._land = true; return; }
   const w = a.dataset.w; if (p === 'back'){ a.classList.add('back'); p = 'n'; } if (p === 'peek') a.classList.add('back');
   const m = L.poses[w][p], bob = a.querySelector('.bob'); a.dataset.p = p;
-  let f = bob.querySelector(`.fig[data-p="${p}"]`); // mỗi dáng = thân (khép / há miệng) + các mảnh cánh, chân, đuôi, mí mắt quay quanh khớp
-  if (!f){ const part = z => m.parts.filter(x => x[4] === z).map(x => `<img class="pt ${x[3]}" src="${pic(x[0])}" alt="" style="transform-origin:${x[1]}% ${x[2]}%">`).join('');
-    bob.insertAdjacentHTML('beforeend', `<div class="fig" data-p="${p}" style="height:calc(var(--u)*${m.h});width:calc(var(--u)*${(m.h * m.r).toFixed(2)});left:calc(var(--u)*${(-m.h * m.r * m.ax).toFixed(2)})">${part(0)}<img class="b1" src="${pic(m.base[0])}" alt=""><img class="b2" src="${pic(m.base[1])}" alt="">${part(1)}</div>`); f = bob.lastElementChild; }
-  bob.querySelectorAll('.fig').forEach(e => { e.hidden = e !== f; }); a.classList.toggle('one', m.base[0] === m.base[1]);
+  let f = bob.querySelector(`.fig[data-p="${p}"]`); // hình tĩnh (khép / há miệng) + khung vẽ rối mềm, xem puppet.js
+  if (!f){ const P = PUP.PAD * 100;
+    bob.insertAdjacentHTML('beforeend', `<div class="fig" data-p="${p}" style="height:calc(var(--u)*${m.h});width:calc(var(--u)*${(m.h * m.r).toFixed(2)});left:calc(var(--u)*${(-m.h * m.r * m.ax).toFixed(2)})"><img class="b1" src="${pic(m.base[0])}" alt=""><img class="b2" src="${pic(m.base[1])}" alt="">${m.rig ? `<canvas style="left:${(-P / m.r).toFixed(1)}%;top:${-P}%;width:${(100 + 2 * P / m.r).toFixed(1)}%;height:${100 + 2 * P}%"></canvas>` : ''}</div>`); f = bob.lastElementChild; }
+  bob.querySelectorAll('.fig').forEach(e => { e.hidden = e !== f; }); if (!INST) a._pop = performance.now() + 320; a.classList.toggle('one', m.base[0] === m.base[1]); if (!INST) PUP.now(a); // vẽ ngay để đổi dáng không nháy
 }
 let INST = false; // tua nhanh tới cuối khúc (tài khoản thử xem riêng cảnh sau)
 function act(st, c){
@@ -171,10 +229,10 @@ function act(st, c){
   if (n === 'front') return void a.classList.remove('back');
   if (n === 'flip') return void (a.querySelector('.fl').style.transform = `scaleX(${c[2]})`);
   if (n === 'pose') return pose(a, c[2]);
-  if (n === 'put'){ a.hidden = false; a.classList.remove('back'); a.getAnimations && a.getAnimations().forEach(x => x.cancel()); pose(a, c[4]); a._x = c[2]; a._y = c[3]; a.style.left = c[2] + '%'; a.style.top = c[3] + '%'; return; }
+  if (n === 'put'){ a.hidden = false; a.classList.remove('back', 'go'); clearTimeout(a._t); a.getAnimations && a.getAnimations().forEach(x => x.cancel()); pose(a, c[4]); a._x = c[2]; a._y = c[3]; a.style.left = c[2] + '%'; a.style.top = c[3] + '%'; return; }
   if (n === 'to'){
     const [, , x, y, ms, up] = c, x0 = a._x, y0 = a._y, K = []; for (let i = 0; i <= 12; i++){ const p = i / 12; K.push({left:x0 + (x - x0) * p + '%', top:y0 + (y - y0) * p - (up || 0) * 4 * p * (1 - p) + '%'}); }
-    a._x = x; a._y = y; a.style.left = x + '%'; a.style.top = y + '%'; a.classList.add('go'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('go'), ms); if (!INST && a.animate) a.animate(K, {duration:ms, easing:up ? 'linear' : 'ease-in-out'});
+    a._x = x; a._y = y; a.style.left = x + '%'; a.style.top = y + '%'; a.classList.add('go'); clearTimeout(a._t); a._t = setTimeout(() => { a.classList.remove('go'); if (a._land) pose(a, 'n'); }, INST ? 0 : ms); if (!INST && a.animate) a.animate(K, {duration:ms, easing:up ? 'linear' : 'ease-in-out'});
   }
 }
 function options(st, q, r, tap){ // chỗ để chạm, chỉ hiện sau khi nghe xong
@@ -257,7 +315,7 @@ function boot(){
   ME = YA && YA.me();
   if (!F.allowed(ME) || !F.list(ME).some(l => l.id === L.id)){ location.replace(HOME); return; }
   TEST = F.tester(ME); KEY = F.key(ME, L.id);
-  Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of [...m.base, ...m.parts.map(x => x[0])]) new Image().src = pic(n); })); // tải trước mọi dáng để không chớp
+  Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of m.base) new Image().src = pic(n); (m.rig || []).forEach(l => l.t.forEach(PUP.tex)); })); // tải trước mọi dáng để không chớp
   if (TEST) return overview();
   const old = F.get(KEY); S = old && old.q && old.q.length === L.scenes.length ? old : fresh(1);
   show(); if (S.sent === false) send();
