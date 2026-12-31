@@ -31,9 +31,6 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .say{font-size:24px;line-height:1.35;font-weight:800}.say b{color:var(--acc);font-weight:900}
 .mid{max-width:620px;margin:3vh auto 0;text-align:center}.mid .side{padding:24px}
 .vn{display:block;font-size:16px;font-weight:600;color:var(--sub)}
-.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.faces button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px;font-size:20px;font-weight:900}.faces span{display:block;font-size:48px;line-height:1.2}
-.faces button:hover{border-color:var(--acc)}
 .hw{border:3px solid #e8490f;border-radius:14px;padding:14px;text-align:left}
 .hw b{display:block;font-size:22px}
 .hw .btn{background:#e8490f;margin-top:10px}
@@ -43,14 +40,24 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .world img{-webkit-user-drag:none;pointer-events:none}
 .sofa,.girl{position:absolute;object-fit:contain;object-position:50% 100%}.sofa{z-index:2}
 .cast{position:absolute;inset:0}.act{position:absolute;width:0;height:0;z-index:3}.act.back{z-index:1}.act[data-w=ball]{z-index:4}.act.back[data-w=ball]{z-index:1}
-.act img{position:absolute;left:0;top:0;width:auto;max-width:none}.act img+img{opacity:0}
-.act.open:not(.one) img{opacity:0}.act.open:not(.one) img+img{opacity:1}
+.fig{position:absolute;bottom:0}.fig img{position:absolute;inset:0;width:100%;height:100%}.fig .b2{opacity:0}
+.act.open:not(.one) .b1{opacity:0}.act.open:not(.one) .b2{opacity:1}
+.stage:not(.live) .cast *{animation-play-state:paused!important}
+.flapL{animation:flL .42s ease-in-out infinite alternate}@keyframes flL{from{transform:rotate(16deg)}to{transform:rotate(-46deg)}}
+.flapR{animation:flR .42s ease-in-out infinite alternate}@keyframes flR{from{transform:rotate(-16deg)}to{transform:rotate(46deg)}}
+.runF{animation:rnF .2s ease-in-out infinite alternate}@keyframes rnF{from{transform:rotate(-4deg)}to{transform:rotate(38deg)}}
+.runB,.runB2{animation:rnB .2s ease-in-out infinite alternate}@keyframes rnB{from{transform:rotate(4deg)}to{transform:rotate(-36deg)}}
+.act.go .stepA{animation:stp .36s ease-in-out infinite}.act.go .stepB{animation:stp .36s -.18s ease-in-out infinite}@keyframes stp{0%,50%,100%{transform:none}25%{transform:translateY(-4.5%) rotate(-5deg)}}
+.tail{animation:tl 1.5s ease-in-out infinite alternate}@keyframes tl{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}
+.wag{animation:wg .2s ease-in-out infinite alternate}@keyframes wg{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}
+.lid{opacity:0;animation:ld 3.7s infinite}.act[data-w=bird] .lid{animation-delay:-1.4s}.act[data-w=dog] .lid{animation-delay:-2.5s}@keyframes ld{0%,95%{opacity:0}95.5%,99.4%{opacity:1}100%{opacity:0}}
+.stage.hear .opt{opacity:.75}
 .bob{animation:br 2.4s ease-in-out infinite}@keyframes br{50%{transform:scale(1.015,.985)}}
-.act.go .bob{animation:gal .3s ease-in-out infinite}@keyframes gal{50%{transform:translateY(calc(var(--u)*-2)) rotate(-3deg)}}
-.act[data-p=fly] .bob,.act[data-p=swim] .bob{animation:fl .5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(calc(var(--u)*-1.6))}}
+.act.go .bob{animation:gal .4s ease-in-out infinite}@keyframes gal{50%{transform:translateY(calc(var(--u)*-1.3))}}
+.act[data-p=fly] .bob{animation:fl .84s ease-in-out infinite}.act[data-p=swim] .bob{animation:fl 1s ease-in-out infinite}@keyframes fl{50%{transform:translateY(calc(var(--u)*-1.6))}}
 .act[data-p=laugh] .bob,.act[data-p=shake] .bob{animation:lf .22s linear infinite}@keyframes lf{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 .act[data-w=ball] .bob{animation:none}
-.act.talk .fl{filter:drop-shadow(0 0 calc(var(--u)*1.2) #fff)}.act.one.open .bob{animation:none;transform:scale(1.04)}
+.act.one.open .bob{animation:none;transform:scale(1.04)}
 .over{position:absolute;inset:0;z-index:5;pointer-events:none}.over .opt{pointer-events:auto}
 .opt{position:absolute;border:4px dashed #fff;outline:2px dashed rgba(43,45,66,.55);background:rgba(255,255,255,.12);border-radius:18px;padding:0;animation:pin .3s backwards}
 @keyframes pin{from{transform:scale(.6);opacity:0}}
@@ -78,7 +85,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
 <script src="cfg.js?v=3"></script>
-<script src="2/data.js?v=2"></script>
+<script src="2/data.js?v=3"></script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
@@ -96,12 +103,12 @@ const L = window.STORY;
 let ME = null, KEY = '', S = null, TEST = false;
 const app = $('#app'), A = new Audio(); A.preload = 'auto';
 let onEnd = null, SEG = null, CUE = 0, ST = null, STOP = 0, LOCK = false, MODE = '';
-A.onended = () => { flush(); talk(null); const f = onEnd; onEnd = null; label(); if (f) f(); };
+A.onended = () => { flush(); talk(null); if (TEST && !$('.cine')) document.querySelectorAll('.stage.live').forEach(e => e.classList.remove('live')); const f = onEnd; onEnd = null; label(); if (f) f(); };
 A.onplay = A.onpause = () => label();
 function label(){ const b = $('#pp'); if (b){ const on = !A.paused && !A.ended; b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
 function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại khi sai, e = cảnh vui sau khi trả lời
   MODE = k; SEG = L.scenes[i].t[k]; CUE = from ? 1e9 : 0; onEnd = end || null; STOP = to || 0;
-  A.src = L.dir + (i + 1) + k + '.mp3?v=2'; if (from) A.currentTime = from;
+  A.src = L.dir + (i + 1) + k + '.mp3?v=3'; if (from) A.currentTime = from;
   const st = ST, p = A.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError' && ST === st && $('#big') && (k === 'p' || k === 'e')) $('#big').hidden = false; }); requestAnimationFrame(loop);
 }
 function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; SEG = null; }
@@ -111,6 +118,7 @@ function loop(){
   while (CUE < SEG.cues.length && SEG.cues[CUE][0] <= t) act(ST, SEG.cues[CUE++].slice(1));
   if (STOP && t >= STOP){ A.pause(); STOP = 0; }
   const on = !A.paused && !A.ended ? SEG.lines.find(l => t >= l[1] && t <= l[2]) : null;
+  if (ST && !ST.classList.contains('live')){ document.querySelectorAll('.stage.live').forEach(e => e.classList.remove('live')); ST.classList.add('live'); }
   talk(on, t); if (!A.paused && !A.ended) requestAnimationFrame(loop);
 }
 function talk(on, t){
@@ -139,14 +147,16 @@ function size(){ document.querySelectorAll('.stage').forEach(s => s.style.setPro
 addEventListener('resize', size);
 function actor(st, w){ // con vật: neo ở chân
   let a = st.querySelector(`.act[data-w="${w}"]`);
-  if (!a){ a = document.createElement('div'); a.className = 'act'; a.dataset.w = w; a.innerHTML = '<div class="fl"><div class="bob"><img alt=""><img alt=""></div></div>'; a._x = 50; a._y = 97; st.querySelector('.cast').append(a); }
+  if (!a){ a = document.createElement('div'); a.className = 'act'; a.dataset.w = w; a.innerHTML = '<div class="fl"><div class="bob"></div></div>'; a._x = 50; a._y = 97; st.querySelector('.cast').append(a); }
   return a;
 }
 function pose(a, p){
   const w = a.dataset.w; if (p === 'back'){ a.classList.add('back'); p = 'n'; } if (p === 'peek') a.classList.add('back');
-  const m = L.poses[w][p]; a.dataset.p = p; const im = a.querySelectorAll('img');
-  im.forEach((e, i) => { const s = pic(m[i]); if (e.getAttribute('src') !== s) e.src = s; e.style.height = `calc(var(--u)*${m[2]})`; e.style.transform = `translate(${-m[3] * 100}%,-100%)`; });
-  a.classList.toggle('one', m[0] === m[1]);
+  const m = L.poses[w][p], bob = a.querySelector('.bob'); a.dataset.p = p;
+  let f = bob.querySelector(`.fig[data-p="${p}"]`); // mỗi dáng = thân (khép / há miệng) + các mảnh cánh, chân, đuôi, mí mắt quay quanh khớp
+  if (!f){ const part = z => m.parts.filter(x => x[4] === z).map(x => `<img class="pt ${x[3]}" src="${pic(x[0])}" alt="" style="transform-origin:${x[1]}% ${x[2]}%">`).join('');
+    bob.insertAdjacentHTML('beforeend', `<div class="fig" data-p="${p}" style="height:calc(var(--u)*${m.h});width:calc(var(--u)*${(m.h * m.r).toFixed(2)});left:calc(var(--u)*${(-m.h * m.r * m.ax).toFixed(2)})">${part(0)}<img class="b1" src="${pic(m.base[0])}" alt=""><img class="b2" src="${pic(m.base[1])}" alt="">${part(1)}</div>`); f = bob.lastElementChild; }
+  bob.querySelectorAll('.fig').forEach(e => { e.hidden = e !== f; }); a.classList.toggle('one', m.base[0] === m.base[1]);
 }
 let INST = false; // tua nhanh tới cuối khúc (tài khoản thử xem riêng cảnh sau)
 function act(st, c){
@@ -173,7 +183,7 @@ function options(st, q, r, tap){ // chỗ để chạm, chỉ hiện sau khi ngh
 }
 function wrong(b, still){ b.classList.add('bad'); if (!still) b.classList.add('shk'); b.disabled = true; if (!b.querySelector('.x')) b.insertAdjacentHTML('beforeend', '<span class="x">✗</span>'); }
 /* ===== các màn ===== */
-function show(auto){ stop(); dots(); scrollTo(0, 0); const n = L.scenes.length; return S.step < n ? scene(S.step, auto) : S.step === n ? feel() : finish(); }
+function show(auto){ stop(); dots(); scrollTo(0, 0); const n = L.scenes.length; return S.step < n ? scene(S.step, auto) : over(); }
 const go = (k, auto) => { S.step = k; save(); show(auto); };
 function scene(i, auto){
   const q = L.scenes[i], r = S.q[i]; if (r.res && !TEST) return go(i + 1); // đã trả lời mà tắt giữa chừng → qua khúc sau
@@ -182,7 +192,7 @@ function scene(i, auto){
   st.insertAdjacentHTML('beforeend', `<button type="button" class="big" id="big" aria-label="Play">▶</button>`);
   const alive = () => ST === st && S.step === i;
   const start = () => { st.querySelector('.cast').innerHTML = ''; act(st, ['cam', 50, 50, 1, 0]); $('#big').hidden = true; $('#ag').hidden = true; $('#pp').hidden = false; st.querySelector('.over').innerHTML = ''; r.p++; save(); cap(i ? 'Listen.' : 'Watch and listen.<small>Truyện sẽ dừng lại để hỏi em.</small>'); play(i, 'p', ask); };
-  const ask = () => { if (!alive()) return; LOCK = false; t0 = Date.now(); $('#pp').hidden = true; $('#ag').hidden = false; cap(q.ask + '<small>Tap the picture.</small>', 'q'); options(st, q, r, tap); play(i, 'q'); };
+  const ask = () => { if (!alive()) return; LOCK = false; t0 = Date.now(); $('#pp').hidden = true; $('#ag').hidden = false; cap(q.ask + '<small>Tap the picture.</small>', 'q'); options(st, q, r, tap); LOCK = true; st.classList.add('hear'); let ok = false; const open = () => { if (ok || !alive()) return; ok = true; LOCK = false; t0 = Date.now(); st.classList.remove('hear'); }; play(i, 'q', open); setTimeout(open, 3500); }; // nghe hết câu hỏi mới chạm được
   const tap = b => {
     if (LOCK || !alive()) return; LOCK = true; const k = b.dataset.k; r.t++; r.picks.push(k); r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); save();
     if (k === q.ans) return right(r.t === 1 ? 1 : 2);
@@ -196,17 +206,12 @@ function scene(i, auto){
     const fun = () => { if (!alive()) return; setTimeout(() => { if (alive()) st.querySelector('.over').innerHTML = ''; }, 500); play(i, 'e', () => { if (alive()) setTimeout(() => { if (alive()) go(i + 1, true); }, 500); }); };
     if (res === 3) setTimeout(fun, 1600); else fun();
   };
-  $('#pp').onclick = toggle; $('#ag').onclick = () => { if (!LOCK) start(); };
+  $('#pp').onclick = toggle; $('#ag').onclick = () => { if (!LOCK || st.classList.contains('hear')) start(); };
   $('#big').onclick = () => { if (A.src && A.paused && MODE === 'e'){ $('#big').hidden = true; toggle(); } else start(); };
   if (auto) start(); else { cap('Tap ▶ to ' + (i ? 'go on.' : 'start.')); $('#pp').hidden = true; preview(st, q); }
 }
 function preview(st, q){ INST = true; q.t.p.cues.filter(c => c[0] < .2).forEach(c => act(st, c.slice(1))); if (q === L.scenes[0]) [['put', 'cat', 24, 97, 'jump'], ['put', 'bird', 76, 92, 'fly'], ['put', 'dog', 50, 97, 'n']].forEach(c => act(st, c)); INST = false; }
-const FACES = [['easy','😀','Easy'],['ok','🙂','OK'],['hard','😓','Hard']];
-function feel(){
-  app.innerHTML = `<div class="mid"><div class="side"><h2>How was it?</h2><div class="faces">${FACES.map(f => `<button type="button" data-v="${f[0]}"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div>
-    <div class="tip">Tell the truth 😊<span class="vn">Em chọn thật nha, để cô chọn bài tiếp theo vừa sức em.</span></div></div></div>`;
-  document.querySelectorAll('.faces button').forEach(b => b.onclick = () => { S.feel = b.dataset.v; S.end = new Date().toISOString(); S.sent = false; go(S.step + 1); send(); });
-}
+function over(){ if (!S.end && !TEST){ S.end = new Date().toISOString(); S.sent = false; save(); send(); } finish(); } // xong là gửi, không hỏi khó dễ nữa (cô 31/12)
 function finish(){
   const h = classHw();
   app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2><div class="tip" id="st"></div>
@@ -225,7 +230,7 @@ function state(){ const e = $('#st'); if (e) e.innerHTML = TEST ? 'Test account:
 async function send(n){
   if (TEST || sending || S.sent !== false) return; sending = true; sst = '';
   try {
-    const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({app:'a1fun', token:YA ? YA.token() : '', lesson:L.id, title:L.title, run:S.run, feel:S.feel, startedAt:S.at, endedAt:S.end,
+    const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({app:'a1fun', token:YA ? YA.token() : '', lesson:L.id, title:L.title, run:S.run, startedAt:S.at, endedAt:S.end,
       items:L.scenes.map((q, i) => ({at:L.vi[q.ans], col:'', res:S.q[i].res || 0, plays:S.q[i].p, sec:S.q[i].s, picks:S.q[i].picks.map(k => [L.vi[k] || k, ''])}))})});
     const j = await r.json();
     if (!j.ok && j.auth && YA && !n){ sending = false; await YA.authFailed(OPTS); return send(1); }
@@ -238,7 +243,7 @@ async function send(n){
 function overview(){
   stop(); $('#dots').innerHTML = ''; S = fresh(1);
   app.innerHTML = `<button class="btn" id="st1" style="max-width:420px;margin-bottom:16px">▶ Try it like a student</button>${L.scenes.map((q, i) => `<div class="tq" data-i="${i}">${stageHtml(q)}<div class="side"><h2>${i + 1}. ${esc(q.ask)}</h2><div class="say">${q.say}</div><div class="two"><button class="btn play" data-a="p">▶ Story</button><button class="btn alt" data-a="e">▶ Ending</button></div>
-    <div class="lines">${[...q.t.p.lines, ...q.t.e.lines].map((l, n) => `<button type="button" class="ln" data-n="${n}" data-t="${esc(l[3])}"><i class="${l[0]}"></i>${esc(l[3])}</button>`).join('')}</div></div></div>`).join('')}<button class="btn alt" id="fe" style="max-width:420px">Last screens</button>`; size();
+    <div class="lines">${[...q.t.p.lines, ...q.t.e.lines].map((l, n) => `<button type="button" class="ln" data-n="${n}" data-t="${esc(l[3])}"><i class="${l[0]}"></i>${esc(l[3])}</button>`).join('')}</div></div></div>`).join('')}<button class="btn alt" id="fe" style="max-width:420px">Last screen</button>`; size();
   document.querySelectorAll('.tq').forEach(g => { const i = +g.dataset.i, q = L.scenes[i], st = g.querySelector('.stage');
     const all = k => { INST = true; q.t[k].cues.forEach(c => act(st, c.slice(1))); INST = false; }, ans = () => { options(st, q, null, null); st.querySelector(`.opt[data-k="${q.ans}"]`).classList.add('right'); };
     all('p'); act(st, ['title', '']); ans();
@@ -252,7 +257,7 @@ function boot(){
   ME = YA && YA.me();
   if (!F.allowed(ME) || !F.list(ME).some(l => l.id === L.id)){ location.replace(HOME); return; }
   TEST = F.tester(ME); KEY = F.key(ME, L.id);
-  Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of new Set([m[0], m[1]])) new Image().src = pic(n); })); // tải trước mọi dáng để không chớp
+  Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of [...m.base, ...m.parts.map(x => x[0])]) new Image().src = pic(n); })); // tải trước mọi dáng để không chớp
   if (TEST) return overview();
   const old = F.get(KEY); S = old && old.q && old.q.length === L.scenes.length ? old : fresh(1);
   show(); if (S.sent === false) send();

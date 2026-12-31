@@ -46,9 +46,6 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .say{font-size:24px;line-height:1.35;font-weight:800}.say b{color:var(--acc);font-weight:900}
 .mid{max-width:620px;margin:3vh auto 0;text-align:center}.mid .side{padding:24px}
 .vn{display:block;font-size:16px;font-weight:600;color:var(--sub)}
-.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.faces button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px;font-size:20px;font-weight:900}.faces span{display:block;font-size:48px;line-height:1.2}
-.faces button:hover{border-color:var(--acc)}
 .hw{border:3px solid #e8490f;border-radius:14px;padding:14px;text-align:left}
 .hw b{display:block;font-size:22px}
 .hw .btn{background:#e8490f;margin-top:10px}
@@ -128,8 +125,7 @@ function show(){ stop(); dots(); scrollTo(0, 0);
   const n = L.qs.length;
   if (S.step === 0) return example();
   if (S.step <= n) return question(S.step - 1);
-  if (S.step === n + 1) return feel();
-  return finish();
+  return over();
 }
 const go = k => { S.step = k; save(); show(); };
 function example(){
@@ -196,12 +192,7 @@ function question(i){
   };
   if (r.res) done(r.res); else { if (r.t){ r.t = 1; } ui(); label(); }
 }
-const FACES = [['easy','😀','Easy'],['ok','🙂','OK'],['hard','😓','Hard']];
-function feel(){
-  app.innerHTML = `<div class="mid"><div class="side"><h2>How was it?</h2><div class="faces">${FACES.map(f => `<button type="button" data-v="${f[0]}"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div>
-    <div class="tip">Tell the truth 😊<span class="vn">Em chọn thật nha, để cô chọn bài tiếp theo vừa sức em.</span></div></div></div>`;
-  document.querySelectorAll('.faces button').forEach(b => b.onclick = () => { S.feel = b.dataset.v; S.end = new Date().toISOString(); S.sent = false; go(S.step + 1); send(); });
-}
+function over(){ if (!S.end && !TEST){ S.end = new Date().toISOString(); S.sent = false; save(); send(); } finish(); } // xong là gửi, không hỏi khó dễ nữa (cô 31/12)
 function finish(){
   const h = classHw();
   app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2><div class="tip" id="st"></div>
@@ -220,7 +211,7 @@ function state(){ const e = $('#st'); if (e) e.innerHTML = TEST ? 'Test account:
 async function send(n){
   if (TEST || sending || S.sent !== false) return; sending = true; sst = '';
   try {
-    const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({app:'a1fun', token:YA ? YA.token() : '', lesson:L.id, title:L.title, run:S.run, feel:S.feel, startedAt:S.at, endedAt:S.end,
+    const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({app:'a1fun', token:YA ? YA.token() : '', lesson:L.id, title:L.title, run:S.run, startedAt:S.at, endedAt:S.end,
       items:L.qs.map((q, i) => ({at:L.vi[q.at], col:q.col, res:S.q[i].res || 0, plays:S.q[i].p, sec:S.q[i].s, picks:S.q[i].picks.map(p => [L.vi[p[0]] || p[0], p[1]])}))})});
     const j = await r.json();
     if (!j.ok && j.auth && YA && !n){ sending = false; await YA.authFailed(OPTS); return send(1); }
@@ -234,7 +225,7 @@ function overview(){
   stop(); $('#dots').innerHTML = ''; S = fresh(1); S.q.forEach(r => r.res = 1);
   app.innerHTML = `<button class="btn" id="st1" style="max-width:420px">▶ Try it like a student</button><div class="game all">${roomHtml()}<div class="side"><h2>All 5 questions</h2>
     <table>${L.qs.map((q, i) => `<tr><td>${i + 1}. ${q.say}<br><button class="btn play" data-a="${q.a}.mp3">🔊 Full</button><button class="btn alt" data-a="${q.a}a.mp3">Place</button><button class="btn alt" data-a="${q.a}b.mp3">Colour</button></td></tr>`).join('')}</table>
-    <button class="btn alt" id="fe">Last screens</button></div></div>`;
+    <button class="btn alt" id="fe">Last screen</button></div></div>`;
   paint(); document.querySelectorAll('.hit').forEach(b => b.disabled = true);
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => play(b.dataset.a));
   $('#st1').onclick = () => { S = fresh(1); show(); }; $('#fe').onclick = () => { S.step = 6; show(); };
