@@ -837,7 +837,7 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 .mylist .first .go{background:#e8490f;color:#fff}.mylist a.ok{opacity:.75}</style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
-<script src="../listening-fun/cfg.js?v=4"></script>
+<script src="../listening-fun/cfg.js?v=5"></script>
 <script>window.YUMI_AV_V = 4; // tăng khi sửa hình nhân vật A1 → tải lại catalog + vẽ lại đầu nhân vật đã nhớ trên máy</script>
 <script src="/avatar/avatar.js?v=2"></script>
 <script src="/farm/farm.js?v=2"></script>
@@ -3660,10 +3660,10 @@ function funHtml(d){
   const done = isDone(x.s), st = done ? 'Done' : x.s.submitted ? 'Fix wrong answers' : x.s.startedAt ? 'In progress' : 'Do this first';
   const old = d.states.filter(y => y.w < x.w && !y.s.submitted).map(y => y.w);
   const me = YA.me(), all = A1FUN.list(me).map(L => ({L, f:A1FUN.get(A1FUN.key(me, L.id)) || {}}));
-  const rows = A1FUN.tester(me) ? all : [all.find(r => !r.f.done) || all[all.length - 1]]; // học sinh: 1 bài kế tiếp; tài khoản thử: mọi bài
+  const nx = all.find(r => !r.f.done), wait = !!nx && !A1FUN.ready(me, nx.L.id), rows = A1FUN.tester(me) ? all : [wait ? all[all.indexOf(nx) - 1] : nx || all[all.length - 1]]; // xong bài này thì hôm sau bài kế mới mở // học sinh: 1 bài kế tiếp; tài khoản thử: mọi bài
   return `<section class="card mylist" id="myList"><h2>My list</h2>
     <a class="${done ? 'ok' : 'first'}" href="?w=${x.w}"><span class="no">${done ? '✓' : 1}</span><span class="tx"><b>Week ${x.w} · Class homework</b><small>${st}${old.length ? ` · Week ${old.join(', ')} not done` : ''}</small></span><span class="go">${done ? 'See' : 'Go'}</span></a>
-    ${rows.map(({L, f}, i) => `<a class="${f.done ? 'ok' : done ? 'first' : ''}" href="../listening-fun/${L.href || ''}"><span class="no">${f.done ? '✓' : i + 2}</span><span class="tx"><b>${rows.length > 1 ? L.title : 'Listening Fun'} · Just for you</b><small>${f.done ? 'Done · Play again any time' : f.step ? 'In progress' : `Extra · ${L.min} minutes`}</small></span><span class="go">${f.done ? 'Play' : 'Go'}</span></a>`).join('')}</section>`;
+    ${rows.map(({L, f}, i) => `<a class="${f.done ? 'ok' : done ? 'first' : ''}" href="../listening-fun/${L.href || ''}"><span class="no">${f.done ? '✓' : i + 2}</span><span class="tx"><b>${rows.length > 1 ? L.title : 'Listening Fun'} · Just for you</b><small>${f.done ? (wait && !A1FUN.tester(me) ? 'Done · New video tomorrow 🎬' : 'Done · Play again any time') : f.step ? 'In progress' : `Extra · ${L.min} minutes`}</small></span><span class="go">${f.done ? 'Play' : 'Go'}</span></a>`).join('')}</section>`;
 }
 function showThisWeek(){
   if (WK_SEEN) return; WK_SEEN = true;

@@ -39,7 +39,8 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .world{position:absolute;inset:0;background-size:cover;transform-origin:0 0;transition:transform .5s ease-in-out}
 .world img{-webkit-user-drag:none;pointer-events:none}
 .sofa,.girl{position:absolute;object-fit:contain;object-position:50% 100%}.sofa{z-index:2}
-.cast{position:absolute;inset:0}.act{position:absolute;width:0;height:0;z-index:3}.act.back{z-index:1}.act[data-w=ball]{z-index:4}.act.back[data-w=ball]{z-index:1}
+.cast{position:absolute;inset:0}.act{position:absolute;width:0;height:0;z-index:3}.act.back{z-index:1}.act[data-w=ball]{z-index:4}.act.back[data-w=ball]{z-index:1}.act[data-w=easel],.act[data-w=doors]{z-index:2}
+.stage.live .act.dance .bob{animation:dnc .52s ease-in-out infinite}.stage.live .act.dance:nth-child(odd) .bob{animation-delay:-.26s}@keyframes dnc{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-14%) rotate(0)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-14%) rotate(0)}}
 .fig{position:absolute;bottom:0}.fig img{position:absolute;inset:0;width:100%;height:100%}.fig .b2{opacity:0}
 .act.open:not(.one) .b1{opacity:0}.act.open:not(.one) .b2{opacity:1}
 .fig canvas{position:absolute;display:none}.stage.live .fig.gl canvas{display:block}.stage.live .fig.gl img{visibility:hidden}
@@ -65,15 +66,15 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .rd{flex:none;min-width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:800}.rd.wide{padding:0 16px}
 .tq{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start;margin-bottom:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lines{display:flex;flex-direction:column;gap:4px}.ln{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:#f3f6fb;border-radius:10px;padding:5px 10px;font-size:16px;font-weight:700;min-height:36px;width:100%;line-height:1.25}.ln.now{background:#ffe89a}
-.ln i{flex:none;width:12px;height:12px;border-radius:50%}.ln .cat{background:#f08a24}.ln .bird{background:#2fa84f}.ln .dog{background:#8a5a34}
+.ln i{flex:none;width:12px;height:12px;border-radius:50%}.ln .cat{background:#f08a24}.ln .bird{background:#2fa84f}.ln .dog{background:#8a5a34}.ln .girl{position:static;background:#e0609f}.ln .mon{background:#4fae34}.ln .mon2{background:#2f7fd6}
 @media (max-width:860px){header{padding:6px 12px}header h1{font-size:18px}main{padding:8px 8px 14px}.stage{border-radius:12px}.opt{border-width:3px;border-radius:12px}.big{width:84px;height:84px;font-size:34px}.ctl{gap:8px;padding:8px 10px}.cap{font-size:21px}.cap small{font-size:15px}.rd.wide{padding:0 10px;font-size:17px}.tq{grid-template-columns:1fr}.btn{min-height:50px;font-size:19px}}
 @media (max-width:420px){.extra{display:none}}
 @media (max-height:480px) and (orientation:landscape){header{display:none}main{padding:6px}.cine{max-width:calc((100vh - 74px)*1.5)}.ctl{margin-top:5px;min-height:54px;padding:3px 10px}.rd{height:44px}.cap{font-size:19px}.cap small{display:inline;margin-left:8px}}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
-<script src="cfg.js?v=4"></script>
-<script src="2/data.js?v=4"></script>
+<script src="cfg.js?v=5"></script>
+<script>document.write('<script src="' + ((location.search.match(/[?&]n=(\d+)/) || [])[1] || 2) + '/data.js?v=5"><\/script>')</script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
@@ -109,8 +110,9 @@ function loop(){
   if (ST && !ST.classList.contains('live')){ document.querySelectorAll('.stage.live').forEach(e => e.classList.remove('live')); ST.classList.add('live'); }
   talk(on, t); if (!A.paused && !A.ended) requestAnimationFrame(loop);
 }
+const voice = v => { const q = L.scenes[+(ST && ST.dataset.i)] || {}; return (q.who || {})[v] || v; }; // giọng nào do diễn viên nào nói
 function talk(on, t){
-  if (ST) ST.querySelectorAll('.act').forEach(a => { const me = !!on && a.dataset.w === on[0], o = me && on[4][Math.floor((t - on[1]) / .09)] === '1'; a.classList.toggle('talk', me); a.classList.toggle('open', o); });
+  if (ST) ST.querySelectorAll('.act').forEach(a => { const me = !!on && a.dataset.w === voice(on[0]), o = me && on[4][Math.floor((t - on[1]) / .09)] === '1'; a.classList.toggle('talk', me); a.classList.toggle('open', o); });
   document.querySelectorAll('.ln').forEach(e => e.classList.toggle('now', !!on && MODE === 'line' && e.dataset.t === on[3]));
 }
 function pauseAll(p){ ST.getAnimations && ST.getAnimations({subtree:true}).forEach(a => { try { if (p) a.pause(); else a.play(); } catch (e) {} }); }
@@ -177,7 +179,7 @@ const PUP = (() => {
   function one(a, dt, now){ // vẽ 1 con vật
       if (a.hidden || dead) return; const f = a.querySelector('.fig:not([hidden])'), m = f && L.poses[a.dataset.w][a.dataset.p]; if (!m || !m.rig) return;
       const s = a._s || (a._s = {talk:0, go:0, pop:0}), k = Math.min(1, dt * 9), has = c => a.classList.contains(c) ? 1 : 0;
-      s.talk += (has('talk') - s.talk) * k; s.go += (has('go') - s.go) * k; s.open = has('open'); s.pop = Math.max(0, (a._pop || 0) - now) / 320; const b = (clock + (SHIFT[a.dataset.w] || 0)) % 3.6; s.blink = b < .15;
+      s.talk += (has('talk') - s.talk) * k; s.go += ((has('go') || has('dance')) - s.go) * k; s.open = has('open'); s.pop = Math.max(0, (a._pop || 0) - now) / 320; const b = (clock + (SHIFT[a.dataset.w] || 0)) % 3.6; s.blink = !!m.shut || b < .15;
       if (draw(f.querySelector('canvas'), m, clock + (SHIFT[a.dataset.w] || 0), s)) f.classList.add('gl');
   }
   requestAnimationFrame(tick);
@@ -193,11 +195,11 @@ function classHw(){
   return {w:n.w, title:n.title, done, st:s.submitted ? 'Fix wrong answers' : s.startedAt ? 'In progress' : 'Not done yet'};
 }
 function dots(){ $('#dots').innerHTML = S && S.step < L.scenes.length ? L.scenes.map((q, i) => { const r = S.q[i]; return `<i class="${r.res ? (r.res === 1 ? 'ok' : 'no') : S.step === i ? 'on' : ''}"></i>`; }).join('') : ''; }
-const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => L.dir + n + '.webp?v=4';
+const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => { n = (L.im || {})[n] || n; return (n.includes('/') ? '' : '2/') + n + '.webp?v=4'; };
 function stageHtml(q){
-  return `<div class="stage"><div class="world" style="background-image:url(${pic(q.bg)})">
+  return `<div class="stage" data-i="${L.scenes.indexOf(q)}"><div class="world" style="background-image:url(${pic(q.bg)})">
     ${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" hidden data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])}">`).join('') : ''}
-    ${q.bg === 'room' ? `<img class="sofa" src="${pic('sofa')}" alt="" style="${box(L.sofa)}">` : ''}<div class="cast"></div><div class="over"></div></div><div class="ttl" hidden></div></div>`;
+    ${(q.fr || []).map(f => `<img class="sofa" src="${pic(f[0])}" alt="" style="${box(f[1])}">`).join('')}<div class="cast"></div><div class="over"></div></div><div class="ttl" hidden></div></div>`;
 }
 function size(){ document.querySelectorAll('.stage').forEach(s => s.style.setProperty('--u', s.clientHeight / 100 + 'px')); }
 addEventListener('resize', size);
@@ -227,9 +229,11 @@ function act(st, c){
   const a = actor(st, w);
   if (n === 'hide') return void (a.hidden = true);
   if (n === 'front') return void a.classList.remove('back');
+  if (n === 'back') return void a.classList.add('back');
+  if (n === 'dance') return void a.classList.add('dance');
   if (n === 'flip') return void (a.querySelector('.fl').style.transform = `scaleX(${c[2]})`);
   if (n === 'pose') return pose(a, c[2]);
-  if (n === 'put'){ a.hidden = false; a.classList.remove('back', 'go'); clearTimeout(a._t); a.getAnimations && a.getAnimations().forEach(x => x.cancel()); pose(a, c[4]); a._x = c[2]; a._y = c[3]; a.style.left = c[2] + '%'; a.style.top = c[3] + '%'; return; }
+  if (n === 'put'){ a.hidden = false; a.classList.remove('back', 'go', 'dance'); clearTimeout(a._t); a.getAnimations && a.getAnimations().forEach(x => x.cancel()); pose(a, c[4]); a._x = c[2]; a._y = c[3]; a.style.left = c[2] + '%'; a.style.top = c[3] + '%'; return; }
   if (n === 'to'){
     const [, , x, y, ms, up] = c, x0 = a._x, y0 = a._y, K = []; for (let i = 0; i <= 12; i++){ const p = i / 12; K.push({left:x0 + (x - x0) * p + '%', top:y0 + (y - y0) * p - (up || 0) * 4 * p * (1 - p) + '%'}); }
     a._x = x; a._y = y; a.style.left = x + '%'; a.style.top = y + '%'; a.classList.add('go'); clearTimeout(a._t); a._t = setTimeout(() => { a.classList.remove('go'); if (a._land) pose(a, 'n'); }, INST ? 0 : ms); if (!INST && a.animate) a.animate(K, {duration:ms, easing:up ? 'linear' : 'ease-in-out'});
@@ -268,11 +272,12 @@ function scene(i, auto){
   $('#big').onclick = () => { if (A.src && A.paused && MODE === 'e'){ $('#big').hidden = true; toggle(); } else start(); };
   if (auto) start(); else { cap('Tap ▶ to ' + (i ? 'go on.' : 'start.')); $('#pp').hidden = true; preview(st, q); }
 }
-function preview(st, q){ INST = true; q.t.p.cues.filter(c => c[0] < .2).forEach(c => act(st, c.slice(1))); if (q === L.scenes[0]) [['put', 'cat', 24, 97, 'jump'], ['put', 'bird', 76, 92, 'fly'], ['put', 'dog', 50, 97, 'n']].forEach(c => act(st, c)); INST = false; }
+function preview(st, q){ INST = true; q.t.p.cues.filter(c => c[0] < .2).forEach(c => act(st, c.slice(1))); if (q === L.scenes[0]) L.cover.forEach(c => act(st, c)); INST = false; }
 function over(){ if (!S.end && !TEST){ S.end = new Date().toISOString(); S.sent = false; save(); send(); } finish(); } // xong là gửi, không hỏi khó dễ nữa (cô 31/12)
+const NX = () => { const n = F.next(ME, L.id); return n && !TEST && !(F.get(F.key(ME, n.id)) || {}).done && !(S.done && F.ready(ME, n.id)); }; // có bài kế và hôm sau mới mở
 function finish(){
   const h = classHw();
-  app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2><div class="tip" id="st"></div>
+  app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2>${NX() ? `<div class="hw new"><b>🎬 New video tomorrow!</b></div>` : ''}<div class="tip" id="st"></div>
     ${h && !h.done ? `<div class="hw"><b>Now: Week ${h.w} · Class homework</b>${esc(h.st)}<span class="vn">Bài chung của lớp tuần này em chưa xong. Em làm nốt nha.</span><button class="btn" id="hw">Go to Week ${h.w}</button></div>` : ''}
     <button class="btn alt" id="again">Play again</button><button class="btn ${h && !h.done ? 'alt' : ''}" id="map">Back to map</button></div></div>`;
   if ($('#hw')) $('#hw').onclick = () => location.href = HOME + '?w=' + h.w;
@@ -313,7 +318,7 @@ function boot(){
   if (window.IN_ZALO) return;
   if (YA && !YA.me()){ YA.require(OPTS).then(boot); return; }
   ME = YA && YA.me();
-  if (!F.allowed(ME) || !F.list(ME).some(l => l.id === L.id)){ location.replace(HOME); return; }
+  if (!L || !F.allowed(ME) || !F.ready(ME, L.id)){ location.replace(HOME); return; }
   TEST = F.tester(ME); KEY = F.key(ME, L.id);
   Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of m.base) new Image().src = pic(n); (m.rig || []).forEach(l => l.t.forEach(PUP.tex)); })); // tải trước mọi dáng để không chớp
   if (TEST) return overview();
