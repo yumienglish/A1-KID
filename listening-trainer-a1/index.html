@@ -826,8 +826,18 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 }
 </style>
 <link rel="stylesheet" href="/home-clean.css?v=1">
+<style>/* 🎧 danh sách "My list": chỉ em có bài nghe thêm mới thấy (cô 31/12): bài chung luôn ở số 1, nổi nhất */
+.mylist{padding:14px 16px;text-align:left}.mylist h2{margin:0 0 8px;font-size:20px;font-weight:800;color:#2b3350}
+.mylist a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#2b3350;border:2px solid #d5dbea;border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff}
+.mylist a.first{border-color:#e8490f;background:#fff6f0}
+.mylist .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:900;background:#e9edf6;color:#2b3350}
+.mylist .first .no{background:#e8490f;color:#fff}.mylist .ok .no{background:#1d9d4c;color:#fff}
+.mylist .tx{flex:1;min-width:0}.mylist b{display:block;font-size:18px;font-weight:900;line-height:1.25}.mylist small{display:block;font-size:15px;font-weight:700;color:#5f6880}
+.mylist .go{flex:none;font-size:15px;font-weight:900;border-radius:10px;padding:8px 14px;background:#eef1f8;color:#2b3350}
+.mylist .first .go{background:#e8490f;color:#fff}.mylist a.ok{opacity:.75}</style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
+<script src="../listening-fun/cfg.js?v=1"></script>
 <script>window.YUMI_AV_V = 4; // tăng khi sửa hình nhân vật A1 → tải lại catalog + vẽ lại đầu nhân vật đã nhớ trên máy</script>
 <script src="/avatar/avatar.js?v=2"></script>
 <script src="/farm/farm.js?v=2"></script>
@@ -3641,8 +3651,22 @@ function farmCard(d){
 }
 // Bỏ nút "This week" to (cô 29/12) → mở trang mà tuần này nằm dưới màn hình thì cuộn tới đó 1 lần
 let WK_SEEN = false;
+/* 🎧 Listening Fun (cô 31/12/2026): bài nghe thêm chỉ vài em thấy → thẻ "My list" 2 dòng, bài CHUNG của tuần luôn đứng trước. Ai được thấy: ../listening-fun/cfg.js */
+const funOn = () => !!(window.A1FUN && YA && A1FUN.allowed(YA.me()));
+function funHtml(d){
+  const x = openState(d); if (!x) return '';
+  lsSet('a1kid-now', {w:x.w, title:x.W.title || ''}); // trang nghe thêm đọc để nhắc bài chung
+  if (!funOn()) return '';
+  const done = isDone(x.s), st = done ? 'Done' : x.s.submitted ? 'Fix wrong answers' : x.s.startedAt ? 'In progress' : 'Do this first';
+  const old = d.states.filter(y => y.w < x.w && !y.s.submitted).map(y => y.w);
+  const L = A1FUN.LESSONS[A1FUN.LESSONS.length - 1], f = A1FUN.get(A1FUN.key(YA.me(), L.id)) || {};
+  return `<section class="card mylist" id="myList"><h2>My list</h2>
+    <a class="${done ? 'ok' : 'first'}" href="?w=${x.w}"><span class="no">${done ? '✓' : 1}</span><span class="tx"><b>Week ${x.w} · Class homework</b><small>${st}${old.length ? ` · Week ${old.join(', ')} not done` : ''}</small></span><span class="go">${done ? 'See' : 'Go'}</span></a>
+    <a class="${f.done ? 'ok' : done ? 'first' : ''}" href="../listening-fun/"><span class="no">${f.done ? '✓' : 2}</span><span class="tx"><b>Listening Fun · Just for you</b><small>${f.done ? 'Done · Play again any time' : f.step ? 'In progress' : `Extra · ${L.min} minutes`}</small></span><span class="go">${f.done ? 'Play' : 'Go'}</span></a></section>`;
+}
 function showThisWeek(){
   if (WK_SEEN) return; WK_SEEN = true;
+  if (funOn()) return; // đã có thẻ My list ở đầu trang chỉ tới bài tuần này
   const st = document.querySelector('#map .st.now:not(.done)') || document.querySelector('#map .st.now'); if (!st || scrollY > 0) return;
   if (st.getBoundingClientRect().bottom > innerHeight - 12) scrollTo(0, st.getBoundingClientRect().top + scrollY - innerHeight / 3);
 }
@@ -3656,6 +3680,7 @@ function renderHome(){
         <div class="lvl"><span class="lvn">Level ${lv}</span><div class="lvbar"><i style="width:${Math.round(xp / 6 * 100)}%"></i></div><span class="lvx">${xp}/6 stars</span></div></div>
       ${useChar() ? '' : `<div class="hiedit"><button class="linkbtn" type="button" id="hiEdit">✏️ ${YA ? 'Change avatar' : 'Change name / avatar'}</button></div>`}
     </section>
+    ${funHtml(d)}
     ${mapHtml(d)}
     ${farmCard(d)}
     ${gamesHtml(d)}
