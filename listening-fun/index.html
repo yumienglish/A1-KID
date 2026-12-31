@@ -26,6 +26,10 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .fill{position:absolute;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:multiply;transition:background .15s}
 .hit{position:absolute;border:0;background:none;padding:0;border-radius:14px}
 .hit:not(:disabled):hover,.hit:focus-visible{outline:3px dashed #9fb4d8;outline-offset:-2px}
+.hit.shk{animation:shk .5s;outline:4px solid #e0321c!important;outline-offset:-2px;background:rgba(224,50,28,.14)}
+.hit.shk::after{content:'✗';position:absolute;inset:0;display:grid;place-items:center;font-size:64px;line-height:1;color:#e0321c;-webkit-text-stroke:10px #fff;paint-order:stroke fill;font-weight:900}
+.col.shk{animation:shk .5s;border-color:#e0321c;background:#fdeceb}
+@keyframes shk{0%,100%{transform:none}15%,55%{transform:translateX(-8px) rotate(-2deg)}35%,75%{transform:translateX(8px) rotate(2deg)}}
 .side{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(30,60,110,.14);display:flex;flex-direction:column;gap:12px}
 .side h2{font-size:26px;font-weight:900;margin:0;line-height:1.2}
 .btn{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;font-size:21px;min-height:56px;padding:10px 18px;width:100%}
@@ -150,39 +154,43 @@ function question(i){
     <div id="msg" class="msg" hidden></div>
     <div id="work"><div class="cols">${Object.keys(L.cols).map(c => `<button type="button" class="col" data-c="${c}" style="--c:${L.cols[c]}"><i></i>${c}</button>`).join('')}</div></div>
     <div class="tip" id="tip"></div>
-    <button class="btn" id="check" disabled>Check</button></div></div>`;
+    <button class="btn" id="check" hidden>Next</button></div></div>`;
+  let lock = false; // đang báo sai: chờ nghe xong câu ngắn mới chọn lại được
   const used = paint();
   const ui = () => {
     document.querySelectorAll('.col').forEach(b => b.classList.toggle('sel', b.dataset.c === col));
-    document.querySelectorAll('.hit').forEach(b => { b.disabled = !!r.res || !!used[b.dataset.k]; });
+    document.querySelectorAll('.hit').forEach(b => { b.disabled = lock || !heard || !!r.res || !!used[b.dataset.k]; });
+    document.querySelectorAll('.col').forEach(b => b.disabled = lock || !heard);
     if (r.res) return paint();
     paint(spot ? {k:spot, c:col || 'x'} : null);
     if (spot && !col) document.querySelector(`.fill[data-f="${spot}"]`).style.background = '#d9dee8';
-    $('#tip').textContent = !heard ? 'Listen first.' : !col ? 'Tap a colour.' : !spot ? 'Now tap a guitar.' : 'Ready? Tap Check.';
-    $('#check').disabled = !(heard && col && spot);
+    $('#tip').textContent = lock ? '' : !heard ? 'Listen first.' : !col ? 'Tap a colour.' : 'Now tap a guitar.';
   };
   const time = () => { r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); t0 = Date.now(); };
   $('#play').onclick = () => { if (toggle(q.a + '.mp3')){ r.p++; heard = true; save(); ui(); } };
-  document.querySelectorAll('.col').forEach(b => b.onclick = () => { if (r.res) return; col = b.dataset.c; ui(); });
-  document.querySelectorAll('.hit').forEach(b => b.onclick = () => { if (r.res) return; spot = b.dataset.k; ui(); });
+  document.querySelectorAll('.col').forEach(b => b.onclick = () => { if (r.res) return; col = b.dataset.c; ui(); check(); });
+  document.querySelectorAll('.hit').forEach(b => b.onclick = () => { if (r.res) return; spot = b.dataset.k; ui(); check(); });
   const done = res => { r.res = res; save(); dots(); paint(); ui();
     const m = $('#msg'); m.hidden = false; m.className = 'msg' + (res < 3 ? ' ok' : '');
     m.innerHTML = `${res === 1 ? 'Yes!' : res === 2 ? 'Yes! You got it.' : 'Look at the answer.'}<div class="say">${q.say}</div>`;
     $('#work').hidden = true; $('#tip').textContent = '';
-    const c = $('#check'); c.disabled = false; c.textContent = i + 1 < L.qs.length ? 'Next' : 'Finish'; c.onclick = () => go(S.step + 1);
+    const c = $('#check'); c.hidden = false; c.textContent = i + 1 < L.qs.length ? 'Next' : 'Finish'; c.onclick = () => go(S.step + 1);
     const b = $('#play'); b.dataset.n = 1; b.onclick = () => toggle(q.a + 'a.mp3', () => { b.dataset.src = ''; play(q.a + 'b.mp3'); });
     label();
   };
-  $('#check').onclick = () => {
-    if (r.res || !col || !spot) return;
+  const check = () => {
+    if (lock || r.res || !heard || !col || !spot) return;
     time(); const okP = spot === q.at, okC = col === q.col; r.t++; r.picks.push([spot, col]); save();
     if (okP && okC) return done(r.t === 1 ? 1 : 2);
     if (r.t >= 2){ done(3); return $('#play').click(); }
     const m = $('#msg'); m.hidden = false; m.className = 'msg'; // sai lần 1: nghe đúng câu ngắn rồi thử lại
     m.textContent = !okP && !okC ? 'Not this one. Listen to the short part.' : !okP ? 'The colour is right. Which guitar? Listen.' : 'The guitar is right. What colour? Listen.';
-    const keepC = okC, keepP = okP; if (!keepC) col = null; if (!keepP) spot = null; ui();
+    const badG = document.querySelector(`.hit[data-k="${spot}"]`), badC = document.querySelector(`.col[data-c="${col}"]`);
+    lock = true; ui(); if (!okP) badG.classList.add('shk'); if (!okC) badC.classList.add('shk'); let ok = false;
+    const again = () => { if (ok) return; ok = true; lock = false; badG.classList.remove('shk'); badC.classList.remove('shk'); if (!okC) col = null; if (!okP) spot = null; if (document.body.contains(m) && !r.res) ui(); };
+    setTimeout(again, 9000);
     const b = $('#play'); b.dataset.src = ''; b.dataset.n = 1;
-    const short = () => { b.dataset.src = 'short'; if (!okP) play(q.a + 'a.mp3', okC ? null : () => play(q.a + 'b.mp3')); else play(q.a + 'b.mp3'); };
+    const short = () => { b.dataset.src = 'short'; if (!okP) play(q.a + 'a.mp3', okC ? again : () => play(q.a + 'b.mp3', again)); else play(q.a + 'b.mp3', again); };
     b.onclick = () => { if (A.src && !A.ended && A.currentTime > 0 && b.dataset.src === 'short'){ if (A.paused) A.play(); else A.pause(); } else { r.p++; save(); short(); } };
     short();
   };

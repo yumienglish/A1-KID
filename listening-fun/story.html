@@ -20,7 +20,7 @@ header a{color:var(--acc);font-weight:800;text-decoration:none;padding:8px 4px}
 .extra{font-size:15px;font-weight:800;background:#efe7ff;color:#5b35b5;border-radius:8px;padding:3px 9px;margin-left:8px}
 .dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:#dfe5f0}.dots i.on{background:var(--acc)}.dots i.ok{background:#34c759}.dots i.no{background:#ffb020}
 main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
-.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+@keyframes shk{0%,100%{transform:none}15%,55%{transform:translateX(-8px) rotate(-2deg)}35%,75%{transform:translateX(8px) rotate(2deg)}}
 .side{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(30,60,110,.14);display:flex;flex-direction:column;gap:12px}
 .side h2{font-size:26px;font-weight:900;margin:0;line-height:1.2}
 .btn{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;font-size:21px;min-height:56px;padding:10px 18px;width:100%}
@@ -28,8 +28,6 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .btn:disabled{background:#dfe5f0;color:#77809a}
 .bar{height:8px;border-radius:9px;background:#dfe5f0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
 .tip{color:var(--sub);min-height:25px}
-.msg{border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;background:#fff3e2;color:#7a3c00}
-.msg.ok{background:#e6f8ec;color:#0f5c2b}
 .say{font-size:24px;line-height:1.35;font-weight:800}.say b{color:var(--acc);font-weight:900}
 .mid{max-width:620px;margin:3vh auto 0;text-align:center}.mid .side{padding:24px}
 .vn{display:block;font-size:16px;font-weight:600;color:var(--sub)}
@@ -39,80 +37,89 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .hw{border:3px solid #e8490f;border-radius:14px;padding:14px;text-align:left}
 .hw b{display:block;font-size:22px}
 .hw .btn{background:#e8490f;margin-top:10px}
-@media (max-width:860px){
-  header{padding:6px 12px}header h1{font-size:18px}
-  main{padding:8px 10px 16px}
-  .game{grid-template-columns:1fr;gap:10px}
-  .side{padding:12px;gap:9px}.side h2{font-size:21px}
-  .btn{min-height:50px;font-size:19px}.say{font-size:21px}
-  .side:has(.msg:not([hidden])) h2,.side:has(.msg:not([hidden])) .tip{display:none}.msg{padding:8px 12px;font-size:17px}
-}
-@media (max-width:420px){.extra{display:none}}
-.stage{position:relative;width:100%;max-width:calc((100vh - 96px)*1.5);aspect-ratio:3/2;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(30,60,110,.14);background-size:cover;touch-action:manipulation;user-select:none}
-.stage img{position:absolute;-webkit-user-drag:none;pointer-events:none}
-.an{position:absolute;height:37%;aspect-ratio:var(--r);transform-origin:50% 100%;transition:transform .18s;pointer-events:none}.an img{inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.an img+img{opacity:0}
-[data-w=cat]{--r:.686}[data-w=bird]{--r:.698}[data-w=dog]{--r:.776}
-.an.open img{opacity:0}.an.open img+img{opacity:1}.an.talk{transform:scale(1.13)}
-.opt{position:absolute;border:4px dashed rgba(255,255,255,.95);outline:2px dashed rgba(43,45,66,.55);outline-offset:0;background:rgba(255,255,255,.12);border-radius:18px;padding:0}
+.cine{max-width:min(100%,calc((100vh - 196px)*1.5));margin:0 auto}
+.stage{position:relative;width:100%;aspect-ratio:3/2;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(30,60,110,.22);background:#cfe6f5;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.world{position:absolute;inset:0;background-size:cover;transform-origin:0 0;transition:transform .5s ease-in-out}
+.world img{-webkit-user-drag:none;pointer-events:none}
+.sofa,.girl{position:absolute;object-fit:contain;object-position:50% 100%}.sofa{z-index:2}
+.cast{position:absolute;inset:0}.act{position:absolute;width:0;height:0;z-index:3}.act.back{z-index:1}.act[data-w=ball]{z-index:4}.act.back[data-w=ball]{z-index:1}
+.act img{position:absolute;left:0;top:0;width:auto;max-width:none}.act img+img{opacity:0}
+.act.open:not(.one) img{opacity:0}.act.open:not(.one) img+img{opacity:1}
+.bob{animation:br 2.4s ease-in-out infinite}@keyframes br{50%{transform:scale(1.015,.985)}}
+.act.go .bob{animation:gal .3s ease-in-out infinite}@keyframes gal{50%{transform:translateY(calc(var(--u)*-2)) rotate(-3deg)}}
+.act[data-p=fly] .bob,.act[data-p=swim] .bob{animation:fl .5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(calc(var(--u)*-1.6))}}
+.act[data-p=laugh] .bob,.act[data-p=shake] .bob{animation:lf .22s linear infinite}@keyframes lf{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.act[data-w=ball] .bob{animation:none}
+.act.talk .fl{filter:drop-shadow(0 0 calc(var(--u)*1.2) #fff)}.act.one.open .bob{animation:none;transform:scale(1.04)}
+.over{position:absolute;inset:0;z-index:5;pointer-events:none}.over .opt{pointer-events:auto}
+.opt{position:absolute;border:4px dashed #fff;outline:2px dashed rgba(43,45,66,.55);background:rgba(255,255,255,.12);border-radius:18px;padding:0;animation:pin .3s backwards}
+@keyframes pin{from{transform:scale(.6);opacity:0}}
 .opt:not(:disabled):hover{background:rgba(255,255,255,.35)}
-.opt.sel{border:5px solid var(--acc);outline:3px solid #fff;background:rgba(11,127,199,.14)}
-.opt.right{border:5px solid #1fa24a;outline:3px solid #fff;background:none}
-.opt.gone{opacity:0}
-.opt.card{background:#fff;border:4px solid #fff;outline:2px solid #b9c5de;overflow:hidden}.opt.card.sel{border-color:var(--acc)}.opt.card.right{border-color:#1fa24a}
-.opt img{inset:5%;width:90%;height:90%;object-fit:contain}
-.girl{transition:opacity .3s}.girl.dim{opacity:.35}.girl.hop{animation:hop .5s 3}
-@keyframes hop{50%{transform:translateY(-7%)}}
-.ball{width:7.5%;transition:none}
-.clip{position:absolute;left:0;top:0;width:100%;height:35.2%;overflow:hidden;pointer-events:none}
-.clip .ball{left:14%;bottom:-32%;animation:up .8s .1s forwards cubic-bezier(.3,1.6,.6,1)}
-@keyframes up{to{bottom:-6%}}
-.ball.fly{left:68%;top:6.6%;animation:fly .9s cubic-bezier(.3,.8,.5,1)}
-@keyframes fly{from{left:40%;top:78%}50%{top:-4%}}
-.pop{animation:pop .35s}@keyframes pop{from{transform:scale(0)}}
-.lines{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow:auto}
-.ln{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:#f3f6fb;border-radius:10px;padding:6px 10px;font-size:17px;font-weight:700;min-height:42px;width:100%;line-height:1.25}
-.ln:hover{background:#e4edfa}.ln.now{background:#ffe89a}.ln i{flex:none;width:12px;height:12px;border-radius:50%}
-.ln .cat{background:#f08a24}.ln .bird{background:#2fa84f}.ln .dog{background:#8a5a34}
-.tq{margin-bottom:22px}
-@media (max-width:860px){.stage{max-width:min(100%,72vh)}.opt{border-width:3px;border-radius:12px}.lines{max-height:none}}
+.opt.right{border:6px solid #1fa24a;outline:3px solid #fff;background:none}.opt.gone{opacity:0}
+.opt.bad{border:5px solid #e0321c;outline:3px solid #fff;background:rgba(224,50,28,.16)}
+.opt.shk{animation:shk .5s}@keyframes shk{0%,100%{transform:none}15%,55%{transform:translateX(-9px) rotate(-1.5deg)}35%,75%{transform:translateX(9px) rotate(1.5deg)}}
+.opt .x{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--u)*17);line-height:1;color:#e0321c;-webkit-text-stroke:calc(var(--u)*2.4) #fff;paint-order:stroke fill;font-weight:900;pointer-events:none}
+.stage.wait .opt:not(.bad){opacity:.45}
+.opt.card{background:#fff;border:4px solid #fff;outline:2px solid #b9c5de;overflow:hidden}.opt.card.right{border-color:#1fa24a}.opt.card.bad{border-color:#e0321c;background:#fdeceb}
+.opt img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+.girl{transition:opacity .3s}.girl.dim{opacity:.3}.girl.hop{animation:hop .45s 4}@keyframes hop{50%{transform:translateY(-7%)}}
+.ttl{position:absolute;left:0;right:0;top:9%;z-index:6;text-align:center;font-size:calc(var(--u)*11);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*2.2) #2b2d42;paint-order:stroke fill;animation:pin .4s backwards;pointer-events:none}
+.big{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:6px solid #fff;background:var(--acc);color:#fff;font-size:46px;z-index:8;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:0 0 0 8px}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(30,60,110,.14);min-height:78px}
+.cap{flex:1;font-size:27px;font-weight:900;line-height:1.2;text-align:center}.cap small{display:block;font-size:17px;font-weight:700;color:var(--sub);margin-top:2px}.cap b{color:var(--acc)}.cap.ok{color:#0f5c2b}.cap.no{color:#a33208}
+.rd{flex:none;min-width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:800}.rd.wide{padding:0 16px}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start;margin-bottom:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lines{display:flex;flex-direction:column;gap:4px}.ln{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:#f3f6fb;border-radius:10px;padding:5px 10px;font-size:16px;font-weight:700;min-height:36px;width:100%;line-height:1.25}.ln.now{background:#ffe89a}
+.ln i{flex:none;width:12px;height:12px;border-radius:50%}.ln .cat{background:#f08a24}.ln .bird{background:#2fa84f}.ln .dog{background:#8a5a34}
+@media (max-width:860px){header{padding:6px 12px}header h1{font-size:18px}main{padding:8px 8px 14px}.stage{border-radius:12px}.opt{border-width:3px;border-radius:12px}.big{width:84px;height:84px;font-size:34px}.ctl{gap:8px;padding:8px 10px}.cap{font-size:21px}.cap small{font-size:15px}.rd.wide{padding:0 10px;font-size:17px}.tq{grid-template-columns:1fr}.btn{min-height:50px;font-size:19px}}
+@media (max-width:420px){.extra{display:none}}
+@media (max-height:480px) and (orientation:landscape){header{display:none}main{padding:6px}.cine{max-width:calc((100vh - 74px)*1.5)}.ctl{margin-top:5px;min-height:54px;padding:3px 10px}.rd{height:44px}.cap{font-size:19px}.cap small{display:inline;margin-left:8px}}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
 <script src="cfg.js?v=3"></script>
-<script src="2/data.js?v=1"></script>
+<script src="2/data.js?v=2"></script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
 <main id="app"></main>
 <script>
 'use strict';
-/* 🎬 Truyện nghe: xem 1 khúc → tự dừng → hỏi hiểu → chạm hình (cô 31/12/2026). Dữ liệu mỗi tập: <số>/data.js. Tập mới = thư mục mới + 1 dòng trong cfg.js */
+/* 🎬 Phim nghe: xem 1 khúc → tự dừng → hỏi hiểu → chạm hình (cô 31/12/2026). Tạo bằng _ya_work/listening-fun-src/2/assemble.py, sửa ở engine.js */
 const $ = q => document.querySelector(q), F = window.A1FUN;
 const YA = window.YumiAuth && YumiAuth.ready() ? YumiAuth : null;
 const OPTS = {mascot:'../listening-trainer-a1/img/ui/mascot-1.webp', title:'A1 KID 🎧', sub:'Log in to start your listening adventure 🌟'};
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
 const HOME = '../listening-trainer-a1/';
 const L = window.STORY;
+/* ===== âm thanh: mỗi khúc 1 file, động tác (cues) chạy theo giờ của file nên dừng / nghe lại luôn khớp ===== */
 let ME = null, KEY = '', S = null, TEST = false;
 const app = $('#app'), A = new Audio(); A.preload = 'auto';
-let onTick = null, onEnd = null;
-A.ontimeupdate = () => { const i = $('.bar i'); if (i && A.duration) i.style.width = A.currentTime / A.duration * 100 + '%'; if (onTick) onTick(A.currentTime); };
-A.onended = () => { const f = onEnd; onEnd = null; if (f) f(); label(); };
+let onEnd = null, SEG = null, CUE = 0, ST = null, STOP = 0, LOCK = false, MODE = '';
+A.onended = () => { flush(); talk(null); const f = onEnd; onEnd = null; label(); if (f) f(); };
 A.onplay = A.onpause = () => label();
-function label(){ const b = $('#play'); if (!b) return; b.textContent = MODE === 'p' && !A.paused && !A.ended ? '⏸ Pause' : MODE === 'p' && A.currentTime > 0 && !A.ended ? '▶ Go on' : b.dataset.n > 0 ? '🔊 Listen again' : '▶ Play'; }
-let MODE = '', TL = null, ST = null, STOP = 0; // MODE: khúc đang phát; TL: giờ từng câu; ST: khung tranh con vật đang ở
-function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại, e = đoạn sau
-  MODE = k; TL = L.scenes[i].t[{p:'play', q:'ask', k:'key', e:'after'}[k]]; onEnd = end || null; STOP = to || 0;
-  A.src = L.dir + (i + 1) + k + '.mp3'; if (from) A.currentTime = from; const p = A.play(); if (p) p.catch(() => label()); requestAnimationFrame(mouth);
+function label(){ const b = $('#pp'); if (b){ const on = !A.paused && !A.ended; b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
+function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại khi sai, e = cảnh vui sau khi trả lời
+  MODE = k; SEG = L.scenes[i].t[k]; CUE = from ? 1e9 : 0; onEnd = end || null; STOP = to || 0;
+  A.src = L.dir + (i + 1) + k + '.mp3?v=2'; if (from) A.currentTime = from;
+  const st = ST, p = A.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError' && ST === st && $('#big') && (k === 'p' || k === 'e')) $('#big').hidden = false; }); requestAnimationFrame(loop);
 }
-function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; }
-function mouth(){ // con nào đang nói thì nhún + mở miệng theo tiếng
-  const t = A.currentTime, on = !A.paused && !A.ended && TL ? TL.find(l => t >= l[1] && t <= l[2]) : null;
+function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; SEG = null; }
+function flush(){ if (SEG) while (CUE < SEG.cues.length) act(ST, SEG.cues[CUE++].slice(1)); }
+function loop(){
+  if (!SEG) return; const t = A.currentTime;
+  while (CUE < SEG.cues.length && SEG.cues[CUE][0] <= t) act(ST, SEG.cues[CUE++].slice(1));
   if (STOP && t >= STOP){ A.pause(); STOP = 0; }
-  if (ST) ST.querySelectorAll('.an').forEach(a => { const me = !!on && a.dataset.w === on[0]; a.classList.toggle('talk', me); a.classList.toggle('open', me && on[4][Math.floor((t - on[1]) / .09)] === '1'); });
-  document.querySelectorAll('.ln').forEach(e => e.classList.toggle('now', !!on && MODE !== 'q' && e.dataset.t === on[3]));
-  if (!A.paused && !A.ended) requestAnimationFrame(mouth);
+  const on = !A.paused && !A.ended ? SEG.lines.find(l => t >= l[1] && t <= l[2]) : null;
+  talk(on, t); if (!A.paused && !A.ended) requestAnimationFrame(loop);
 }
+function talk(on, t){
+  if (ST) ST.querySelectorAll('.act').forEach(a => { const me = !!on && a.dataset.w === on[0], o = me && on[4][Math.floor((t - on[1]) / .09)] === '1'; a.classList.toggle('talk', me); a.classList.toggle('open', o); });
+  document.querySelectorAll('.ln').forEach(e => e.classList.toggle('now', !!on && MODE === 'line' && e.dataset.t === on[3]));
+}
+function pauseAll(p){ ST.getAnimations && ST.getAnimations({subtree:true}).forEach(a => { try { if (p) a.pause(); else a.play(); } catch (e) {} }); }
+function toggle(){ if (A.ended || !A.src) return; if (A.paused){ pauseAll(false); A.play(); requestAnimationFrame(loop); } else { A.pause(); pauseAll(true); } }
+/* ===== khung phim ===== */
 const save = () => { if (!TEST) F.set(KEY, S); };
 const fresh = run => ({run, step:0, at:new Date().toISOString(), q:L.scenes.map(() => ({p:0, s:0, t:0, picks:[]}))});
 /* ===== bài chung của tuần: đọc từ trang chủ (cùng địa chỉ) ===== */
@@ -122,65 +129,78 @@ function classHw(){
   return {w:n.w, title:n.title, done, st:s.submitted ? 'Fix wrong answers' : s.startedAt ? 'In progress' : 'Not done yet'};
 }
 function dots(){ $('#dots').innerHTML = S && S.step < L.scenes.length ? L.scenes.map((q, i) => { const r = S.q[i]; return `<i class="${r.res ? (r.res === 1 ? 'ok' : 'no') : S.step === i ? 'on' : ''}"></i>`; }).join('') : ''; }
-/* ===== tranh ===== */
 const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => L.dir + n + '.webp';
-const an = (w, x, y) => `<div class="an" data-w="${w}" style="left:${x}%;top:${y}%"><img src="${pic(w + '1')}" alt="${w}"><img src="${pic(w + '2')}" alt=""></div>`;
 function stageHtml(q){
-  return `<div class="stage" style="background-image:url(${pic(q.bg)})">${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])};object-fit:contain;object-position:50% 100%">`).join('') : ''}
-    ${an('cat', ...q.cat)}${an('bird', ...q.bird)}<div class="over"></div></div>`;
+  return `<div class="stage"><div class="world" style="background-image:url(${pic(q.bg)})">
+    ${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" hidden data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])}">`).join('') : ''}
+    ${q.bg === 'room' ? `<img class="sofa" src="${pic('sofa')}" alt="" style="${box(L.sofa)}">` : ''}<div class="cast"></div><div class="over"></div></div><div class="ttl" hidden></div></div>`;
 }
-function choices(st, q, tap){ // chỉ hiện sau khi nghe xong khúc
+function size(){ document.querySelectorAll('.stage').forEach(s => s.style.setProperty('--u', s.clientHeight / 100 + 'px')); }
+addEventListener('resize', size);
+function actor(st, w){ // con vật: neo ở chân
+  let a = st.querySelector(`.act[data-w="${w}"]`);
+  if (!a){ a = document.createElement('div'); a.className = 'act'; a.dataset.w = w; a.innerHTML = '<div class="fl"><div class="bob"><img alt=""><img alt=""></div></div>'; a._x = 50; a._y = 97; st.querySelector('.cast').append(a); }
+  return a;
+}
+function pose(a, p){
+  const w = a.dataset.w; if (p === 'back'){ a.classList.add('back'); p = 'n'; } if (p === 'peek') a.classList.add('back');
+  const m = L.poses[w][p]; a.dataset.p = p; const im = a.querySelectorAll('img');
+  im.forEach((e, i) => { const s = pic(m[i]); if (e.getAttribute('src') !== s) e.src = s; e.style.height = `calc(var(--u)*${m[2]})`; e.style.transform = `translate(${-m[3] * 100}%,-100%)`; });
+  a.classList.toggle('one', m[0] === m[1]);
+}
+let INST = false; // tua nhanh tới cuối khúc (tài khoản thử xem riêng cảnh sau)
+function act(st, c){
+  if (!st) return; const [n, w] = c, world = st.querySelector('.world');
+  if (n === 'title'){ const t = st.querySelector('.ttl'); t.hidden = !w; t.textContent = w; return; }
+  if (n === 'cam'){ const [, x, y, z, ms] = c, tx = Math.min(0, Math.max(100 - 100 * z, 50 - x * z)), ty = Math.min(0, Math.max(100 - 100 * z, 50 - y * z)); world.style.transitionDuration = (INST ? 0 : ms) + 'ms'; world.style.transform = `translate(${tx}%,${ty}%) scale(${z})`; return; }
+  if (n === 'quake'){ if (!INST && st.animate) st.querySelector('.cast').parentNode.animate([{marginLeft:0},{marginLeft:'-1.2%'},{marginLeft:'1.2%'},{marginLeft:'-1%'},{marginLeft:0}], {duration:160, iterations:4}); return; }
+  if (n === 'flash'){ if (!INST && st.animate) st.animate([{opacity:1},{opacity:.1},{opacity:1}], {duration:800}); return; }
+  if (n === 'girls'){ st.querySelectorAll('.girl').forEach(g => { g.hidden = false; if (w === 'hop') g.classList.add(g.dataset.g === 'g3' ? 'hop' : 'dim'); }); return; }
+  const a = actor(st, w);
+  if (n === 'hide') return void (a.hidden = true);
+  if (n === 'front') return void a.classList.remove('back');
+  if (n === 'flip') return void (a.querySelector('.fl').style.transform = `scaleX(${c[2]})`);
+  if (n === 'pose') return pose(a, c[2]);
+  if (n === 'put'){ a.hidden = false; a.classList.remove('back'); a.getAnimations && a.getAnimations().forEach(x => x.cancel()); pose(a, c[4]); a._x = c[2]; a._y = c[3]; a.style.left = c[2] + '%'; a.style.top = c[3] + '%'; return; }
+  if (n === 'to'){
+    const [, , x, y, ms, up] = c, x0 = a._x, y0 = a._y, K = []; for (let i = 0; i <= 12; i++){ const p = i / 12; K.push({left:x0 + (x - x0) * p + '%', top:y0 + (y - y0) * p - (up || 0) * 4 * p * (1 - p) + '%'}); }
+    a._x = x; a._y = y; a.style.left = x + '%'; a.style.top = y + '%'; a.classList.add('go'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('go'), ms); if (!INST && a.animate) a.animate(K, {duration:ms, easing:up ? 'linear' : 'ease-in-out'});
+  }
+}
+function options(st, q, r, tap){ // chỗ để chạm, chỉ hiện sau khi nghe xong
   st.querySelector('.over').innerHTML = Object.keys(q.opts).map((k, i) => `<button type="button" class="opt${q.kind === 'cards' ? ' card' : ''}" data-k="${k}" style="${box(q.opts[k])}" aria-label="Picture ${i + 1}">${q.kind === 'cards' ? `<img src="${pic(k)}" alt="">` : ''}</button>`).join('');
-  st.querySelectorAll('.opt').forEach(b => { if (tap) b.onclick = () => tap(b.dataset.k); else b.disabled = true; });
+  st.querySelectorAll('.opt').forEach(b => { if (r && r.picks.includes(b.dataset.k)) wrong(b, true); if (tap) b.onclick = () => tap(b); else b.disabled = true; });
 }
-function reveal(st, q, keep){ // đáp án: bóng ló ra / Anna nhảy lên / Max trả bóng / bóng bay lên kệ
-  const o = st.querySelector('.over');
-  o.querySelectorAll('.opt').forEach(b => { b.disabled = true; b.classList.remove('sel'); b.classList.add(b.dataset.k === q.ans ? 'right' : 'gone'); });
-  if (q.fx === 'sofa') o.insertAdjacentHTML('beforeend', `<div class="clip"><img class="ball" src="${pic('ball')}" alt="ball"></div>`);
-  if (q.fx === 'girl') st.querySelectorAll('.girl').forEach(g => g.classList.add(g.dataset.g === q.ans ? 'hop' : 'dim'));
-  if (q.fx === 'shelf') o.insertAdjacentHTML('beforeend', `<img class="ball fly" src="${pic('ball')}" alt="ball">`);
-}
-function maxIn(st, q){ // Max bước ra nói đoạn cuối
-  if (!q.t.after.some(l => l[0] === 'dog') || st.querySelector('[data-w=dog]')) return; const o = st.querySelector('.over');
-  if (q.fx === 'dog') o.innerHTML = `<img class="ball pop" src="${pic('ball')}" alt="ball" style="left:33%;top:84%">`;
-  o.insertAdjacentHTML('beforeend', an('dog', 42, 60).replace('class="an"', 'class="an pop"'));
-}
-const lines = q => `<div class="lines">${[...q.t.play, ...q.t.after].map(l => `<button type="button" class="ln" data-t="${esc(l[3])}"><i class="${l[0]}"></i>${esc(l[3])}</button>`).join('')}</div>`;
-function wireLines(root, q, i){ root.querySelectorAll('.ln').forEach((b, n) => b.onclick = () => { const p = n < q.t.play.length, l = p ? q.t.play[n] : q.t.after[n - q.t.play.length]; play(i, p ? 'p' : 'e', null, Math.max(0, l[1] - .05), l[2] + .1); MODE = 'line'; }); }
+function wrong(b, still){ b.classList.add('bad'); if (!still) b.classList.add('shk'); b.disabled = true; if (!b.querySelector('.x')) b.insertAdjacentHTML('beforeend', '<span class="x">✗</span>'); }
 /* ===== các màn ===== */
-function show(){ stop(); dots(); scrollTo(0, 0); const n = L.scenes.length; return S.step < n ? scene(S.step) : S.step === n ? feel() : finish(); }
-const go = k => { S.step = k; save(); show(); };
+function show(auto){ stop(); dots(); scrollTo(0, 0); const n = L.scenes.length; return S.step < n ? scene(S.step, auto) : S.step === n ? feel() : finish(); }
+const go = (k, auto) => { S.step = k; save(); show(auto); };
 function scene(i, auto){
-  const q = L.scenes[i], r = S.q[i]; let pick = null, heard = r.p > 0 && !!r.h, t0 = Date.now();
-  app.innerHTML = `<div class="game">${stageHtml(q)}<div class="side"><h2 id="qt">Part ${i + 1}</h2>
-    <button class="btn play" id="play" data-n="${heard ? 1 : 0}">▶ Play</button><div class="bar"><i></i></div>
-    <div id="msg" class="msg" hidden></div><div class="tip" id="tip">Watch and listen.${i ? '' : '<span class="vn">Xem và nghe. Truyện sẽ dừng lại để hỏi em.</span>'}</div>
-    <button class="btn" id="check" hidden>Check</button><div id="more"></div></div></div>`;
-  const st = ST = document.querySelector('.stage'), chk = $('#check');
-  const time = () => { r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); t0 = Date.now(); };
-  const mark = () => { st.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', b.dataset.k === pick)); chk.disabled = !pick; };
-  const ask = say => { heard = true; r.h = 1; save(); $('#qt').textContent = q.t.ask[0][3]; $('#play').dataset.n = 1; $('#tip').textContent = 'Tap the picture. Then tap Check.'; chk.hidden = false;
-    if (!st.querySelector('.opt')) choices(st, q, k => { if (r.res) return; pick = k; mark(); }); mark(); if (say) play(i, 'q'); label(); };
-  $('#play').onclick = () => {
-    if (MODE === 'p' && A.src && !A.ended && A.currentTime > 0){ if (A.paused){ A.play(); requestAnimationFrame(mouth); } else A.pause(); return; }
-    r.p++; save(); play(i, 'p', () => { if (!r.res) ask(true); });
+  const q = L.scenes[i], r = S.q[i]; if (r.res && !TEST) return go(i + 1); // đã trả lời mà tắt giữa chừng → qua khúc sau
+  app.innerHTML = `<div class="cine">${stageHtml(q)}<div class="ctl"><button type="button" class="rd" id="pp" aria-label="Pause">⏸</button><div class="cap" id="cap"></div><button type="button" class="rd wide" id="ag" hidden>🔊 Again</button></div></div>`;
+  const st = ST = $('.stage'), cap = (h, c) => { const e = $('#cap'); e.innerHTML = h; e.className = 'cap ' + (c || ''); }; let t0 = 0; size();
+  st.insertAdjacentHTML('beforeend', `<button type="button" class="big" id="big" aria-label="Play">▶</button>`);
+  const alive = () => ST === st && S.step === i;
+  const start = () => { st.querySelector('.cast').innerHTML = ''; act(st, ['cam', 50, 50, 1, 0]); $('#big').hidden = true; $('#ag').hidden = true; $('#pp').hidden = false; st.querySelector('.over').innerHTML = ''; r.p++; save(); cap(i ? 'Listen.' : 'Watch and listen.<small>Truyện sẽ dừng lại để hỏi em.</small>'); play(i, 'p', ask); };
+  const ask = () => { if (!alive()) return; LOCK = false; t0 = Date.now(); $('#pp').hidden = true; $('#ag').hidden = false; cap(q.ask + '<small>Tap the picture.</small>', 'q'); options(st, q, r, tap); play(i, 'q'); };
+  const tap = b => {
+    if (LOCK || !alive()) return; LOCK = true; const k = b.dataset.k; r.t++; r.picks.push(k); r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); save();
+    if (k === q.ans) return right(r.t === 1 ? 1 : 2);
+    wrong(b); cap('Not this one. Listen…', 'no'); st.classList.add('wait'); $('#ag').hidden = true; let ok = false; // rung + ✗, nghe lại đúng câu đó rồi mới chọn tiếp
+    const again = () => { if (ok || !alive()) return; ok = true; st.classList.remove('wait'); if (r.t >= 2) return right(3); LOCK = false; t0 = Date.now(); $('#ag').hidden = false; cap(q.ask + '<small>Try again.</small>', 'q'); };
+    play(i, 'k', again); setTimeout(again, 7000);
   };
-  const done = (res, fresh) => { r.res = res; save(); dots(); if (!st.querySelector('.opt')) choices(st, q, null); reveal(st, q);
-    $('#qt').textContent = q.t.ask[0][3]; const m = $('#msg'); m.hidden = false; m.className = 'msg' + (res < 3 ? ' ok' : '');
-    m.innerHTML = `${res === 1 ? 'Yes!' : res === 2 ? 'Yes! You got it.' : 'Look at the answer.'}<div class="say">${q.say}</div>`; $('#tip').textContent = '';
-    chk.hidden = false; chk.disabled = false; chk.textContent = i + 1 < L.scenes.length ? 'Next part' : 'Finish'; chk.onclick = () => { go(i + 1); if (i + 1 < L.scenes.length) $('#play').click(); };
-    $('#more').innerHTML = lines(q); wireLines($('#more'), q, i); label();
-    const after = () => { maxIn(st, q); play(i, 'e'); };
-    if (fresh) res === 3 ? play(i, 'k', after) : setTimeout(() => { if (ST === st && S.step === i) after(); }, 900); else maxIn(st, q);
+  const right = res => {
+    r.res = res; save(); dots(); $('#ag').hidden = true; $('#pp').hidden = false; st.querySelectorAll('.opt').forEach(b => { b.disabled = true; b.classList.add(b.dataset.k === q.ans ? 'right' : 'gone'); });
+    cap((res === 3 ? 'Look! ' : 'Yes! ') + q.say, res === 3 ? 'no' : 'ok');
+    const fun = () => { if (!alive()) return; setTimeout(() => { if (alive()) st.querySelector('.over').innerHTML = ''; }, 500); play(i, 'e', () => { if (alive()) setTimeout(() => { if (alive()) go(i + 1, true); }, 500); }); };
+    if (res === 3) setTimeout(fun, 1600); else fun();
   };
-  chk.onclick = () => {
-    if (r.res || !pick) return; time(); r.t++; r.picks.push(pick); save();
-    if (pick === q.ans) return done(r.t === 1 ? 1 : 2, true);
-    if (r.t >= 2) return done(3, true);
-    const m = $('#msg'); m.hidden = false; m.textContent = 'Not this one. Listen again.'; pick = null; mark(); play(i, 'k'); label();
-  };
-  if (r.res) done(r.res); else if (heard) ask(false); else label();
+  $('#pp').onclick = toggle; $('#ag').onclick = () => { if (!LOCK) start(); };
+  $('#big').onclick = () => { if (A.src && A.paused && MODE === 'e'){ $('#big').hidden = true; toggle(); } else start(); };
+  if (auto) start(); else { cap('Tap ▶ to ' + (i ? 'go on.' : 'start.')); $('#pp').hidden = true; preview(st, q); }
 }
+function preview(st, q){ INST = true; q.t.p.cues.filter(c => c[0] < .2).forEach(c => act(st, c.slice(1))); if (q === L.scenes[0]) [['put', 'cat', 24, 97, 'jump'], ['put', 'bird', 76, 92, 'fly'], ['put', 'dog', 50, 97, 'n']].forEach(c => act(st, c)); INST = false; }
 const FACES = [['easy','😀','Easy'],['ok','🙂','OK'],['hard','😓','Hard']];
 function feel(){
   app.innerHTML = `<div class="mid"><div class="side"><h2>How was it?</h2><div class="faces">${FACES.map(f => `<button type="button" data-v="${f[0]}"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div>
@@ -217,10 +237,14 @@ async function send(n){
 /* ===== tài khoản thử của cô: thấy hết 4 khúc + đáp án trên 1 trang (cô 30/12) ===== */
 function overview(){
   stop(); $('#dots').innerHTML = ''; S = fresh(1);
-  app.innerHTML = `<button class="btn" id="st1" style="max-width:420px;margin-bottom:16px">▶ Try it like a student</button>${L.scenes.map((q, i) => `<div class="game tq" data-i="${i}">${stageHtml(q)}<div class="side"><h2>${i + 1}. ${esc(q.t.ask[0][3])}</h2><button class="btn play" data-a="p">▶ Play</button><div class="say">${q.say}</div>${lines(q)}</div></div>`).join('')}<button class="btn alt" id="fe" style="max-width:420px">Last screens</button>`;
-  document.querySelectorAll('.tq').forEach(g => { const i = +g.dataset.i, q = L.scenes[i], st = g.querySelector('.stage'); choices(st, q, null); st.querySelector(`.opt[data-k="${q.ans}"]`).classList.add('right');
-    g.querySelector('[data-a]').onclick = () => { ST = st; play(i, 'p'); }; wireLines(g, q, i); g.addEventListener('click', () => { ST = st; }, true); });
-  $('#st1').onclick = () => { S = fresh(1); show(); $('#play').click(); }; $('#fe').onclick = () => { S.step = L.scenes.length; show(); };
+  app.innerHTML = `<button class="btn" id="st1" style="max-width:420px;margin-bottom:16px">▶ Try it like a student</button>${L.scenes.map((q, i) => `<div class="tq" data-i="${i}">${stageHtml(q)}<div class="side"><h2>${i + 1}. ${esc(q.ask)}</h2><div class="say">${q.say}</div><div class="two"><button class="btn play" data-a="p">▶ Story</button><button class="btn alt" data-a="e">▶ Ending</button></div>
+    <div class="lines">${[...q.t.p.lines, ...q.t.e.lines].map((l, n) => `<button type="button" class="ln" data-n="${n}" data-t="${esc(l[3])}"><i class="${l[0]}"></i>${esc(l[3])}</button>`).join('')}</div></div></div>`).join('')}<button class="btn alt" id="fe" style="max-width:420px">Last screens</button>`; size();
+  document.querySelectorAll('.tq').forEach(g => { const i = +g.dataset.i, q = L.scenes[i], st = g.querySelector('.stage');
+    const all = k => { INST = true; q.t[k].cues.forEach(c => act(st, c.slice(1))); INST = false; }, ans = () => { options(st, q, null, null); st.querySelector(`.opt[data-k="${q.ans}"]`).classList.add('right'); };
+    all('p'); act(st, ['title', '']); ans();
+    g.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { ST = st; st.querySelector('.over').innerHTML = ''; act(st, ['title', '']); if (b.dataset.a === 'e') all('p'); play(i, b.dataset.a, b.dataset.a === 'p' ? ans : null); });
+    g.querySelectorAll('.ln').forEach((b, n) => b.onclick = () => { const p = q.t.p.lines, l = n < p.length ? p[n] : q.t.e.lines[n - p.length]; ST = st; play(i, n < p.length ? 'p' : 'e', null, Math.max(.01, l[1] - .05), l[2] + .1); MODE = 'line'; }); });
+  $('#st1').onclick = () => { S = fresh(1); show(true); }; $('#fe').onclick = () => { S.step = L.scenes.length; show(); };
 }
 function boot(){
   if (window.IN_ZALO) return;
@@ -228,6 +252,7 @@ function boot(){
   ME = YA && YA.me();
   if (!F.allowed(ME) || !F.list(ME).some(l => l.id === L.id)){ location.replace(HOME); return; }
   TEST = F.tester(ME); KEY = F.key(ME, L.id);
+  Object.values(L.poses).forEach(w => Object.values(w).forEach(m => { for (const n of new Set([m[0], m[1]])) new Image().src = pic(n); })); // tải trước mọi dáng để không chớp
   if (TEST) return overview();
   const old = F.get(KEY); S = old && old.q && old.q.length === L.scenes.length ? old : fresh(1);
   show(); if (S.sent === false) send();
