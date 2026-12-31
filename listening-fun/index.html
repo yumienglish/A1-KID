@@ -45,9 +45,6 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .faces button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px;font-size:20px;font-weight:900}.faces span{display:block;font-size:48px;line-height:1.2}
 .faces button:hover{border-color:var(--acc)}
-.song{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
-.song img{width:100%;border-radius:16px;display:block}
-.ly p{margin:0;padding:5px 12px;border-radius:10px;font-size:21px;font-weight:800;color:#5f6880}.ly p.gap{margin-top:12px}.ly p.now{background:#ffe89a;color:var(--ink)}
 .hw{border:3px solid #e8490f;border-radius:14px;padding:14px;text-align:left}
 .hw b{display:block;font-size:22px}
 .hw .btn{background:#e8490f;margin-top:10px}
@@ -60,13 +57,12 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
   .cols{gap:6px}.col{font-size:14px;min-height:52px;padding:4px 0}.col i{width:24px;height:24px}
   .btn{min-height:50px;font-size:19px}.say{font-size:21px}
   .side:has(.msg:not([hidden])) h2,.side:has(.msg:not([hidden])) .tip{display:none}.msg{padding:8px 12px;font-size:17px}.side:has(.msg:not([hidden])) .col{min-height:46px}.side:has(.msg:not([hidden])) .col i{width:20px;height:20px}
-  .song{grid-template-columns:1fr}.ly p{font-size:19px;padding:3px 10px}
 }
 @media (max-width:420px){.extra{display:none}}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
-<script src="cfg.js?v=1"></script>
+<script src="cfg.js?v=2"></script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
@@ -91,13 +87,7 @@ const L = {id:1, dir:'1/', title:'Seven guitars', room:'room.webp',
     {a:'q3', at:'bookcase', col:'brown', say:'The guitar <b>next to the bookcase</b> is <b>brown</b>.'},
     {a:'q4', at:'table', col:'orange', say:'The guitar <b>on the table, next to the radio</b>, is <b>orange</b>.'},
     {a:'q5', at:'window', col:'yellow', say:'The guitar <b>under the window</b> is <b>yellow</b>.'},
-  ],
-  song:{a:'song.mp3', pic:'ship.webp', title:'My spaceship home',
-    ly:[['I’m very happy,','In my spaceship home.'],['If I’m sad, I talk on','My special space phone.'],
-        ['In my bedroom there’s a bookcase,','Next to my bed.'],['When we fly into space,','Books fall on my head.'],
-        ['In the kitchen there’s a lot','Of food to eat,'],['And in the dining room,','I hold on to my seat.'],
-        ['The living room’s the place','Where I go to think.'],['I sit upside down','On a sofa that’s pink.']],
-    at:[[17.4,0],[21.4,1],[25.4,2],[29.4,3],[33.4,0],[37.4,1],[41.4,-1],[49.4,4],[53.4,5],[57.4,0],[61.4,1],[65.4,-1],[73.4,6],[77.4,7],[81.4,0],[85.4,1],[89.6,-1]]}};
+  ]};
 let ME = null, KEY = '', S = null, TEST = false;
 const app = $('#app'), A = new Audio(); A.preload = 'auto';
 let onTick = null, onEnd = null;
@@ -135,7 +125,6 @@ function show(){ stop(); dots(); scrollTo(0, 0);
   if (S.step === 0) return example();
   if (S.step <= n) return question(S.step - 1);
   if (S.step === n + 1) return feel();
-  if (S.step === n + 2) return song();
   return finish();
 }
 const go = k => { S.step = k; save(); show(); };
@@ -205,15 +194,6 @@ function feel(){
     <div class="tip">Tell the truth 😊<span class="vn">Em chọn thật nha, để cô chọn bài tiếp theo vừa sức em.</span></div></div></div>`;
   document.querySelectorAll('.faces button').forEach(b => b.onclick = () => { S.feel = b.dataset.v; S.end = new Date().toISOString(); S.sent = false; go(S.step + 1); send(); });
 }
-function song(){
-  const G = L.song;
-  app.innerHTML = `<div class="song"><img src="${L.dir + G.pic}" alt="A spaceship home"><div class="side"><h2>${G.title}</h2>
-    <button class="btn play" id="play" data-n="0">▶ Listen</button><div class="bar"><i></i></div>
-    <div class="ly">${G.ly.map((p, i) => `<p data-l="${i}"${i && i % 2 === 0 ? ' class="gap"' : ''}>${p[0]} ${/^I\b/.test(p[1]) ? p[1] : p[1][0].toLowerCase() + p[1].slice(1)}</p>`).join('')}</div>
-    <button class="btn" id="next">Finish</button></div></div>`;
-  $('#play').onclick = () => { if (toggle(G.a)) onTick = t => { let n = -1; G.at.forEach(x => { if (t >= x[0]) n = x[1]; }); document.querySelectorAll('.ly p').forEach(p => p.classList.toggle('now', +p.dataset.l === n)); }; };
-  $('#next').onclick = () => go(S.step + 1);
-}
 function finish(){
   const h = classHw();
   app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2><div class="tip" id="st"></div>
@@ -246,10 +226,10 @@ function overview(){
   stop(); $('#dots').innerHTML = ''; S = fresh(1); S.q.forEach(r => r.res = 1);
   app.innerHTML = `<button class="btn" id="st1" style="max-width:420px">▶ Try it like a student</button><div class="game all">${roomHtml()}<div class="side"><h2>All 5 questions</h2>
     <table>${L.qs.map((q, i) => `<tr><td>${i + 1}. ${q.say}<br><button class="btn play" data-a="${q.a}.mp3">🔊 Full</button><button class="btn alt" data-a="${q.a}a.mp3">Place</button><button class="btn alt" data-a="${q.a}b.mp3">Colour</button></td></tr>`).join('')}</table>
-    <button class="btn alt" id="sg">Song</button><button class="btn alt" id="fe">Last screens</button></div></div>`;
+    <button class="btn alt" id="fe">Last screens</button></div></div>`;
   paint(); document.querySelectorAll('.hit').forEach(b => b.disabled = true);
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => play(b.dataset.a));
-  $('#st1').onclick = () => { S = fresh(1); show(); }; $('#sg').onclick = () => { S.step = 7; show(); }; $('#fe').onclick = () => { S.step = 6; show(); };
+  $('#st1').onclick = () => { S = fresh(1); show(); }; $('#fe').onclick = () => { S.step = 6; show(); };
 }
 function boot(){
   if (window.IN_ZALO) return;
