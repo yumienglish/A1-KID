@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Listening Fun · A1 KID</title>
+<link rel="icon" href="../listening-trainer-a1/img/ui/mascot-1.webp">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2d42;--sub:#5f6880;--acc:#0b7fc7;--ok:#16803c;--bad:#c2310c;--line:#d5dbea}
+*{box-sizing:border-box}
+body{margin:0;font:700 18px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);background:#eaf7fd;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;font-weight:900;margin:0;flex:1;white-space:nowrap}
+header a{color:var(--acc);font-weight:800;text-decoration:none;padding:8px 4px}
+.extra{font-size:15px;font-weight:800;background:#efe7ff;color:#5b35b5;border-radius:8px;padding:3px 9px;margin-left:8px}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:#dfe5f0}.dots i.on{background:var(--acc)}.dots i.ok{background:#34c759}.dots i.no{background:#ffb020}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.side{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(30,60,110,.14);display:flex;flex-direction:column;gap:12px}
+.side h2{font-size:26px;font-weight:900;margin:0;line-height:1.2}
+.btn{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;font-size:21px;min-height:56px;padding:10px 18px;width:100%}
+.btn.play{background:#2b2d42}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{background:#dfe5f0;color:#77809a}
+.bar{height:8px;border-radius:9px;background:#dfe5f0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.tip{color:var(--sub);min-height:25px}
+.msg{border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;background:#fff3e2;color:#7a3c00}
+.msg.ok{background:#e6f8ec;color:#0f5c2b}
+.say{font-size:24px;line-height:1.35;font-weight:800}.say b{color:var(--acc);font-weight:900}
+.mid{max-width:620px;margin:3vh auto 0;text-align:center}.mid .side{padding:24px}
+.vn{display:block;font-size:16px;font-weight:600;color:var(--sub)}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.faces button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px;font-size:20px;font-weight:900}.faces span{display:block;font-size:48px;line-height:1.2}
+.faces button:hover{border-color:var(--acc)}
+.hw{border:3px solid #e8490f;border-radius:14px;padding:14px;text-align:left}
+.hw b{display:block;font-size:22px}
+.hw .btn{background:#e8490f;margin-top:10px}
+@media (max-width:860px){
+  header{padding:6px 12px}header h1{font-size:18px}
+  main{padding:8px 10px 16px}
+  .game{grid-template-columns:1fr;gap:10px}
+  .side{padding:12px;gap:9px}.side h2{font-size:21px}
+  .btn{min-height:50px;font-size:19px}.say{font-size:21px}
+  .side:has(.msg:not([hidden])) h2,.side:has(.msg:not([hidden])) .tip{display:none}.msg{padding:8px 12px;font-size:17px}
+}
+@media (max-width:420px){.extra{display:none}}
+.stage{position:relative;width:100%;max-width:calc((100vh - 96px)*1.5);aspect-ratio:3/2;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(30,60,110,.14);background-size:cover;touch-action:manipulation;user-select:none}
+.stage img{position:absolute;-webkit-user-drag:none;pointer-events:none}
+.an{position:absolute;height:37%;aspect-ratio:var(--r);transform-origin:50% 100%;transition:transform .18s;pointer-events:none}.an img{inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.an img+img{opacity:0}
+[data-w=cat]{--r:.686}[data-w=bird]{--r:.698}[data-w=dog]{--r:.776}
+.an.open img{opacity:0}.an.open img+img{opacity:1}.an.talk{transform:scale(1.13)}
+.opt{position:absolute;border:4px dashed rgba(255,255,255,.95);outline:2px dashed rgba(43,45,66,.55);outline-offset:0;background:rgba(255,255,255,.12);border-radius:18px;padding:0}
+.opt:not(:disabled):hover{background:rgba(255,255,255,.35)}
+.opt.sel{border:5px solid var(--acc);outline:3px solid #fff;background:rgba(11,127,199,.14)}
+.opt.right{border:5px solid #1fa24a;outline:3px solid #fff;background:none}
+.opt.gone{opacity:0}
+.opt.card{background:#fff;border:4px solid #fff;outline:2px solid #b9c5de;overflow:hidden}.opt.card.sel{border-color:var(--acc)}.opt.card.right{border-color:#1fa24a}
+.opt img{inset:5%;width:90%;height:90%;object-fit:contain}
+.girl{transition:opacity .3s}.girl.dim{opacity:.35}.girl.hop{animation:hop .5s 3}
+@keyframes hop{50%{transform:translateY(-7%)}}
+.ball{width:7.5%;transition:none}
+.clip{position:absolute;left:0;top:0;width:100%;height:35.2%;overflow:hidden;pointer-events:none}
+.clip .ball{left:14%;bottom:-32%;animation:up .8s .1s forwards cubic-bezier(.3,1.6,.6,1)}
+@keyframes up{to{bottom:-6%}}
+.ball.fly{left:68%;top:6.6%;animation:fly .9s cubic-bezier(.3,.8,.5,1)}
+@keyframes fly{from{left:40%;top:78%}50%{top:-4%}}
+.pop{animation:pop .35s}@keyframes pop{from{transform:scale(0)}}
+.lines{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow:auto}
+.ln{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:#f3f6fb;border-radius:10px;padding:6px 10px;font-size:17px;font-weight:700;min-height:42px;width:100%;line-height:1.25}
+.ln:hover{background:#e4edfa}.ln.now{background:#ffe89a}.ln i{flex:none;width:12px;height:12px;border-radius:50%}
+.ln .cat{background:#f08a24}.ln .bird{background:#2fa84f}.ln .dog{background:#8a5a34}
+.tq{margin-bottom:22px}
+@media (max-width:860px){.stage{max-width:min(100%,72vh)}.opt{border-width:3px;border-radius:12px}.lines{max-height:none}}
+</style>
+<script src="../zalo-guard.js?v=1"></script>
+<script src="/yumi-auth.js?v=1"></script>
+<script src="cfg.js?v=3"></script>
+<script src="2/data.js?v=1"></script>
+</head>
+<body>
+<header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
+<main id="app"></main>
+<script>
+'use strict';
+/* 🎬 Truyện nghe: xem 1 khúc → tự dừng → hỏi hiểu → chạm hình (cô 31/12/2026). Dữ liệu mỗi tập: <số>/data.js. Tập mới = thư mục mới + 1 dòng trong cfg.js */
+const $ = q => document.querySelector(q), F = window.A1FUN;
+const YA = window.YumiAuth && YumiAuth.ready() ? YumiAuth : null;
+const OPTS = {mascot:'../listening-trainer-a1/img/ui/mascot-1.webp', title:'A1 KID 🎧', sub:'Log in to start your listening adventure 🌟'};
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAom9bBpL0ms0VD7_bz5w691011llkFzttYSjKDyRyMCjLLeUZ4EZGGJLtLMFWuiV4sA/exec';
+const HOME = '../listening-trainer-a1/';
+const L = window.STORY;
+let ME = null, KEY = '', S = null, TEST = false;
+const app = $('#app'), A = new Audio(); A.preload = 'auto';
+let onTick = null, onEnd = null;
+A.ontimeupdate = () => { const i = $('.bar i'); if (i && A.duration) i.style.width = A.currentTime / A.duration * 100 + '%'; if (onTick) onTick(A.currentTime); };
+A.onended = () => { const f = onEnd; onEnd = null; if (f) f(); label(); };
+A.onplay = A.onpause = () => label();
+function label(){ const b = $('#play'); if (!b) return; b.textContent = MODE === 'p' && !A.paused && !A.ended ? '⏸ Pause' : MODE === 'p' && A.currentTime > 0 && !A.ended ? '▶ Go on' : b.dataset.n > 0 ? '🔊 Listen again' : '▶ Play'; }
+let MODE = '', TL = null, ST = null, STOP = 0; // MODE: khúc đang phát; TL: giờ từng câu; ST: khung tranh con vật đang ở
+function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại, e = đoạn sau
+  MODE = k; TL = L.scenes[i].t[{p:'play', q:'ask', k:'key', e:'after'}[k]]; onEnd = end || null; STOP = to || 0;
+  A.src = L.dir + (i + 1) + k + '.mp3'; if (from) A.currentTime = from; const p = A.play(); if (p) p.catch(() => label()); requestAnimationFrame(mouth);
+}
+function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; }
+function mouth(){ // con nào đang nói thì nhún + mở miệng theo tiếng
+  const t = A.currentTime, on = !A.paused && !A.ended && TL ? TL.find(l => t >= l[1] && t <= l[2]) : null;
+  if (STOP && t >= STOP){ A.pause(); STOP = 0; }
+  if (ST) ST.querySelectorAll('.an').forEach(a => { const me = !!on && a.dataset.w === on[0]; a.classList.toggle('talk', me); a.classList.toggle('open', me && on[4][Math.floor((t - on[1]) / .09)] === '1'); });
+  document.querySelectorAll('.ln').forEach(e => e.classList.toggle('now', !!on && MODE !== 'q' && e.dataset.t === on[3]));
+  if (!A.paused && !A.ended) requestAnimationFrame(mouth);
+}
+const save = () => { if (!TEST) F.set(KEY, S); };
+const fresh = run => ({run, step:0, at:new Date().toISOString(), q:L.scenes.map(() => ({p:0, s:0, t:0, picks:[]}))});
+/* ===== bài chung của tuần: đọc từ trang chủ (cùng địa chỉ) ===== */
+function classHw(){
+  const n = F.get('a1kid-now'); if (!n || !n.w) return null;
+  const s = F.get('btvn-listening-trainer-a1-w' + n.w) || {}, done = !!(s.done || (s.submitted && !s.r1));
+  return {w:n.w, title:n.title, done, st:s.submitted ? 'Fix wrong answers' : s.startedAt ? 'In progress' : 'Not done yet'};
+}
+function dots(){ $('#dots').innerHTML = S && S.step < L.scenes.length ? L.scenes.map((q, i) => { const r = S.q[i]; return `<i class="${r.res ? (r.res === 1 ? 'ok' : 'no') : S.step === i ? 'on' : ''}"></i>`; }).join('') : ''; }
+/* ===== tranh ===== */
+const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => L.dir + n + '.webp';
+const an = (w, x, y) => `<div class="an" data-w="${w}" style="left:${x}%;top:${y}%"><img src="${pic(w + '1')}" alt="${w}"><img src="${pic(w + '2')}" alt=""></div>`;
+function stageHtml(q){
+  return `<div class="stage" style="background-image:url(${pic(q.bg)})">${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])};object-fit:contain;object-position:50% 100%">`).join('') : ''}
+    ${an('cat', ...q.cat)}${an('bird', ...q.bird)}<div class="over"></div></div>`;
+}
+function choices(st, q, tap){ // chỉ hiện sau khi nghe xong khúc
+  st.querySelector('.over').innerHTML = Object.keys(q.opts).map((k, i) => `<button type="button" class="opt${q.kind === 'cards' ? ' card' : ''}" data-k="${k}" style="${box(q.opts[k])}" aria-label="Picture ${i + 1}">${q.kind === 'cards' ? `<img src="${pic(k)}" alt="">` : ''}</button>`).join('');
+  st.querySelectorAll('.opt').forEach(b => { if (tap) b.onclick = () => tap(b.dataset.k); else b.disabled = true; });
+}
+function reveal(st, q, keep){ // đáp án: bóng ló ra / Anna nhảy lên / Max trả bóng / bóng bay lên kệ
+  const o = st.querySelector('.over');
+  o.querySelectorAll('.opt').forEach(b => { b.disabled = true; b.classList.remove('sel'); b.classList.add(b.dataset.k === q.ans ? 'right' : 'gone'); });
+  if (q.fx === 'sofa') o.insertAdjacentHTML('beforeend', `<div class="clip"><img class="ball" src="${pic('ball')}" alt="ball"></div>`);
+  if (q.fx === 'girl') st.querySelectorAll('.girl').forEach(g => g.classList.add(g.dataset.g === q.ans ? 'hop' : 'dim'));
+  if (q.fx === 'shelf') o.insertAdjacentHTML('beforeend', `<img class="ball fly" src="${pic('ball')}" alt="ball">`);
+}
+function maxIn(st, q){ // Max bước ra nói đoạn cuối
+  if (!q.t.after.some(l => l[0] === 'dog') || st.querySelector('[data-w=dog]')) return; const o = st.querySelector('.over');
+  if (q.fx === 'dog') o.innerHTML = `<img class="ball pop" src="${pic('ball')}" alt="ball" style="left:33%;top:84%">`;
+  o.insertAdjacentHTML('beforeend', an('dog', 42, 60).replace('class="an"', 'class="an pop"'));
+}
+const lines = q => `<div class="lines">${[...q.t.play, ...q.t.after].map(l => `<button type="button" class="ln" data-t="${esc(l[3])}"><i class="${l[0]}"></i>${esc(l[3])}</button>`).join('')}</div>`;
+function wireLines(root, q, i){ root.querySelectorAll('.ln').forEach((b, n) => b.onclick = () => { const p = n < q.t.play.length, l = p ? q.t.play[n] : q.t.after[n - q.t.play.length]; play(i, p ? 'p' : 'e', null, Math.max(0, l[1] - .05), l[2] + .1); MODE = 'line'; }); }
+/* ===== các màn ===== */
+function show(){ stop(); dots(); scrollTo(0, 0); const n = L.scenes.length; return S.step < n ? scene(S.step) : S.step === n ? feel() : finish(); }
+const go = k => { S.step = k; save(); show(); };
+function scene(i, auto){
+  const q = L.scenes[i], r = S.q[i]; let pick = null, heard = r.p > 0 && !!r.h, t0 = Date.now();
+  app.innerHTML = `<div class="game">${stageHtml(q)}<div class="side"><h2 id="qt">Part ${i + 1}</h2>
+    <button class="btn play" id="play" data-n="${heard ? 1 : 0}">▶ Play</button><div class="bar"><i></i></div>
+    <div id="msg" class="msg" hidden></div><div class="tip" id="tip">Watch and listen.${i ? '' : '<span class="vn">Xem và nghe. Truyện sẽ dừng lại để hỏi em.</span>'}</div>
+    <button class="btn" id="check" hidden>Check</button><div id="more"></div></div></div>`;
+  const st = ST = document.querySelector('.stage'), chk = $('#check');
+  const time = () => { r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); t0 = Date.now(); };
+  const mark = () => { st.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', b.dataset.k === pick)); chk.disabled = !pick; };
+  const ask = say => { heard = true; r.h = 1; save(); $('#qt').textContent = q.t.ask[0][3]; $('#play').dataset.n = 1; $('#tip').textContent = 'Tap the picture. Then tap Check.'; chk.hidden = false;
+    if (!st.querySelector('.opt')) choices(st, q, k => { if (r.res) return; pick = k; mark(); }); mark(); if (say) play(i, 'q'); label(); };
+  $('#play').onclick = () => {
+    if (MODE === 'p' && A.src && !A.ended && A.currentTime > 0){ if (A.paused){ A.play(); requestAnimationFrame(mouth); } else A.pause(); return; }
+    r.p++; save(); play(i, 'p', () => { if (!r.res) ask(true); });
+  };
+  const done = (res, fresh) => { r.res = res; save(); dots(); if (!st.querySelector('.opt')) choices(st, q, null); reveal(st, q);
+    $('#qt').textContent = q.t.ask[0][3]; const m = $('#msg'); m.hidden = false; m.className = 'msg' + (res < 3 ? ' ok' : '');
+    m.innerHTML = `${res === 1 ? 'Yes!' : res === 2 ? 'Yes! You got it.' : 'Look at the answer.'}<div class="say">${q.say}</div>`; $('#tip').textContent = '';
+    chk.hidden = false; chk.disabled = false; chk.textContent = i + 1 < L.scenes.length ? 'Next part' : 'Finish'; chk.onclick = () => { go(i + 1); if (i + 1 < L.scenes.length) $('#play').click(); };
+    $('#more').innerHTML = lines(q); wireLines($('#more'), q, i); label();
+    const after = () => { maxIn(st, q); play(i, 'e'); };
+    if (fresh) res === 3 ? play(i, 'k', after) : setTimeout(() => { if (ST === st && S.step === i) after(); }, 900); else maxIn(st, q);
+  };
+  chk.onclick = () => {
+    if (r.res || !pick) return; time(); r.t++; r.picks.push(pick); save();
+    if (pick === q.ans) return done(r.t === 1 ? 1 : 2, true);
+    if (r.t >= 2) return done(3, true);
+    const m = $('#msg'); m.hidden = false; m.textContent = 'Not this one. Listen again.'; pick = null; mark(); play(i, 'k'); label();
+  };
+  if (r.res) done(r.res); else if (heard) ask(false); else label();
+}
+const FACES = [['easy','😀','Easy'],['ok','🙂','OK'],['hard','😓','Hard']];
+function feel(){
+  app.innerHTML = `<div class="mid"><div class="side"><h2>How was it?</h2><div class="faces">${FACES.map(f => `<button type="button" data-v="${f[0]}"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div>
+    <div class="tip">Tell the truth 😊<span class="vn">Em chọn thật nha, để cô chọn bài tiếp theo vừa sức em.</span></div></div></div>`;
+  document.querySelectorAll('.faces button').forEach(b => b.onclick = () => { S.feel = b.dataset.v; S.end = new Date().toISOString(); S.sent = false; go(S.step + 1); send(); });
+}
+function finish(){
+  const h = classHw();
+  app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2><div class="tip" id="st"></div>
+    ${h && !h.done ? `<div class="hw"><b>Now: Week ${h.w} · Class homework</b>${esc(h.st)}<span class="vn">Bài chung của lớp tuần này em chưa xong. Em làm nốt nha.</span><button class="btn" id="hw">Go to Week ${h.w}</button></div>` : ''}
+    <button class="btn alt" id="again">Play again</button><button class="btn ${h && !h.done ? 'alt' : ''}" id="map">Back to map</button></div></div>`;
+  if ($('#hw')) $('#hw').onclick = () => location.href = HOME + '?w=' + h.w;
+  $('#map').onclick = () => location.href = HOME;
+  $('#again').onclick = () => { S = Object.assign(fresh(S.run + 1), {done:S.done}); save(); show(); };
+  if (!S.done){ S.done = new Date().toISOString(); save(); }
+  state();
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ===== gửi cho cô: không điểm, không xu, không vào bài lớp ===== */
+let sending = false, sst = '';
+function state(){ const e = $('#st'); if (e) e.innerHTML = TEST ? 'Test account: nothing is sent.' : S.sent ? '✅ Your teacher got it.' : sst === 'err' ? '⚠️ Not sent yet. Check the internet, then open this page again.' : 'Sending…'; const g = $('#again'); if (g) g.hidden = !TEST && !S.sent; } // chưa gửi xong thì chưa cho chơi lại (mất kết quả)
+async function send(n){
+  if (TEST || sending || S.sent !== false) return; sending = true; sst = '';
+  try {
+    const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({app:'a1fun', token:YA ? YA.token() : '', lesson:L.id, title:L.title, run:S.run, feel:S.feel, startedAt:S.at, endedAt:S.end,
+      items:L.scenes.map((q, i) => ({at:L.vi[q.ans], col:'', res:S.q[i].res || 0, plays:S.q[i].p, sec:S.q[i].s, picks:S.q[i].picks.map(k => [L.vi[k] || k, ''])}))})});
+    const j = await r.json();
+    if (!j.ok && j.auth && YA && !n){ sending = false; await YA.authFailed(OPTS); return send(1); }
+    if (!j.ok) throw new Error(j.error || 'server');
+    S.sent = true; save();
+  } catch (e){ sst = 'err'; }
+  sending = false; state();
+}
+/* ===== tài khoản thử của cô: thấy hết 4 khúc + đáp án trên 1 trang (cô 30/12) ===== */
+function overview(){
+  stop(); $('#dots').innerHTML = ''; S = fresh(1);
+  app.innerHTML = `<button class="btn" id="st1" style="max-width:420px;margin-bottom:16px">▶ Try it like a student</button>${L.scenes.map((q, i) => `<div class="game tq" data-i="${i}">${stageHtml(q)}<div class="side"><h2>${i + 1}. ${esc(q.t.ask[0][3])}</h2><button class="btn play" data-a="p">▶ Play</button><div class="say">${q.say}</div>${lines(q)}</div></div>`).join('')}<button class="btn alt" id="fe" style="max-width:420px">Last screens</button>`;
+  document.querySelectorAll('.tq').forEach(g => { const i = +g.dataset.i, q = L.scenes[i], st = g.querySelector('.stage'); choices(st, q, null); st.querySelector(`.opt[data-k="${q.ans}"]`).classList.add('right');
+    g.querySelector('[data-a]').onclick = () => { ST = st; play(i, 'p'); }; wireLines(g, q, i); g.addEventListener('click', () => { ST = st; }, true); });
+  $('#st1').onclick = () => { S = fresh(1); show(); $('#play').click(); }; $('#fe').onclick = () => { S.step = L.scenes.length; show(); };
+}
+function boot(){
+  if (window.IN_ZALO) return;
+  if (YA && !YA.me()){ YA.require(OPTS).then(boot); return; }
+  ME = YA && YA.me();
+  if (!F.allowed(ME) || !F.list(ME).some(l => l.id === L.id)){ location.replace(HOME); return; }
+  TEST = F.tester(ME); KEY = F.key(ME, L.id);
+  if (TEST) return overview();
+  const old = F.get(KEY); S = old && old.q && old.q.length === L.scenes.length ? old : fresh(1);
+  show(); if (S.sent === false) send();
+}
+boot();
+</script>
+</body>
+</html>
