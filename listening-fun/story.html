@@ -62,7 +62,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 .ttl{position:absolute;left:0;right:0;top:9%;z-index:6;text-align:center;font-size:calc(var(--u)*11);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*2.2) #2b2d42;paint-order:stroke fill;animation:pin .4s backwards;pointer-events:none}
 .big{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:6px solid #fff;background:var(--acc);color:#fff;font-size:46px;z-index:8;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:0 0 0 8px}
 .ctl{display:flex;align-items:center;gap:14px;margin-top:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(30,60,110,.14);min-height:78px}
-.cap{flex:1;font-size:27px;font-weight:900;line-height:1.2;text-align:center}.cap small{display:block;font-size:17px;font-weight:700;color:var(--sub);margin-top:2px}.cap b{color:var(--acc)}.cap.ok{color:#0f5c2b}.cap.no{color:#a33208}
+.cap{flex:1;font-size:27px;font-weight:900;line-height:1.2;text-align:center}.cap small{display:block;font-size:17px;font-weight:700;color:var(--sub);margin-top:2px}.cap b{color:var(--acc)}.cap.sub{font-size:30px}.cap.ok{color:#0f5c2b}.cap.no{color:#a33208}
 .rd{flex:none;min-width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:800}.rd.wide{padding:0 16px}
 .tq{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start;margin-bottom:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lines{display:flex;flex-direction:column;gap:4px}.ln{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:#f3f6fb;border-radius:10px;padding:5px 10px;font-size:16px;font-weight:700;min-height:36px;width:100%;line-height:1.25}.ln.now{background:#ffe89a}
@@ -73,7 +73,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 </style>
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
-<script src="cfg.js?v=7"></script>
+<script src="cfg.js?v=8"></script>
 <script>document.write('<script src="' + ((location.search.match(/[?&]n=(\d+)/) || [])[1] || 2) + '/data.js?v=9"><\/script>')</script>
 </head>
 <body>
@@ -113,6 +113,7 @@ function loop(){
 const voice = v => { const q = L.scenes[+(ST && ST.dataset.i)] || {}; return (q.who || {})[v] || v; }; // giọng nào do diễn viên nào nói
 function talk(on, t){
   if (ST) ST.querySelectorAll('.act').forEach(a => { const me = !!on && a.dataset.w === voice(on[0]), o = me && on[4][Math.floor((t - on[1]) / .09)] === '1'; a.classList.toggle('talk', me); a.classList.toggle('open', o); });
+  const sb = on && $('#sub'); if (sb && sb.textContent !== on[3]) sb.textContent = on[3]; // chỉ có ở màn xem lại
   document.querySelectorAll('.ln').forEach(e => e.classList.toggle('now', !!on && MODE === 'line' && e.dataset.t === on[3]));
 }
 function pauseAll(p){ ST.getAnimations && ST.getAnimations({subtree:true}).forEach(a => { try { if (p) a.pause(); else a.play(); } catch (e) {} }); }
@@ -254,12 +255,12 @@ function scene(i, auto){
   st.insertAdjacentHTML('beforeend', `<button type="button" class="big" id="big" aria-label="Play">▶</button>`);
   const alive = () => ST === st && S.step === i;
   const start = () => { st.querySelector('.cast').innerHTML = ''; act(st, ['cam', 50, 50, 1, 0]); $('#big').hidden = true; $('#ag').hidden = true; $('#pp').hidden = false; st.querySelector('.over').innerHTML = ''; r.p++; save(); cap(i ? 'Listen.' : 'Watch and listen.<small>Truyện sẽ dừng lại để hỏi em.</small>'); play(i, 'p', ask); };
-  const ask = () => { if (!alive()) return; LOCK = false; t0 = Date.now(); $('#pp').hidden = true; $('#ag').hidden = false; cap(q.ask + '<small>Tap the picture.</small>', 'q'); options(st, q, r, tap); LOCK = true; st.classList.add('hear'); let ok = false; const open = () => { if (ok || !alive()) return; ok = true; LOCK = false; t0 = Date.now(); st.classList.remove('hear'); }; play(i, 'q', open); setTimeout(open, 3500); }; // nghe hết câu hỏi mới chạm được
+  const ask = () => { if (!alive()) return; LOCK = false; t0 = Date.now(); $('#pp').hidden = true; $('#ag').hidden = false; cap((q.cap || q.ask) + '<small>Tap the picture.</small>', 'q'); options(st, q, r, tap); LOCK = true; st.classList.add('hear'); let ok = false; const open = () => { if (ok || !alive()) return; ok = true; LOCK = false; t0 = Date.now(); st.classList.remove('hear'); }; play(i, 'q', open); setTimeout(open, 3500); }; // nghe hết câu hỏi mới chạm được
   const tap = b => {
     if (LOCK || !alive()) return; LOCK = true; const k = b.dataset.k; r.t++; r.picks.push(k); r.s += Math.min(300, Math.round((Date.now() - t0) / 1000)); save();
     if (k === q.ans) return right(r.t === 1 ? 1 : 2);
     wrong(b); cap('Not this one. Listen…', 'no'); st.classList.add('wait'); $('#ag').hidden = true; let ok = false; // rung + ✗, nghe lại đúng câu đó rồi mới chọn tiếp
-    const again = () => { if (ok || !alive()) return; ok = true; st.classList.remove('wait'); if (r.t >= 2) return right(3); LOCK = false; t0 = Date.now(); $('#ag').hidden = false; cap(q.ask + '<small>Try again.</small>', 'q'); };
+    const again = () => { if (ok || !alive()) return; ok = true; st.classList.remove('wait'); if (r.t >= 2) return right(3); LOCK = false; t0 = Date.now(); $('#ag').hidden = false; cap((q.cap || q.ask) + '<small>Try again.</small>', 'q'); };
     play(i, 'k', again); setTimeout(again, 7000);
   };
   const right = res => {
@@ -273,14 +274,23 @@ function scene(i, auto){
   if (auto) start(); else { cap('Tap ▶ to ' + (i ? 'go on.' : 'start.')); $('#pp').hidden = true; preview(st, q); }
 }
 function preview(st, q){ INST = true; q.t.p.cues.filter(c => c[0] < .2).forEach(c => act(st, c.slice(1))); if (q === L.scenes[0]) L.cover.forEach(c => act(st, c)); INST = false; }
+/* xem lại cả phim có phụ đề, không hỏi: chỉ mở được ở màn cuối */
+function words(i){
+  stop(); $('#dots').innerHTML = ''; scrollTo(0, 0); const q = L.scenes[i]; if (!q){ ST = null; return finish(); }
+  app.innerHTML = `<div class="cine">${stageHtml(q)}<div class="ctl"><button type="button" class="rd" id="pp" aria-label="Pause">⏸</button><div class="cap sub" id="sub"></div><button type="button" class="rd wide" id="wx">✕ Stop</button></div></div>`;
+  const st = ST = $('.stage'), on = () => ST === st && document.contains(st); size(); $('#pp').onclick = toggle; $('#wx').onclick = () => { ST = null; stop(); finish(); };
+  st.insertAdjacentHTML('beforeend', `<button type="button" class="big" id="big" aria-label="Play" hidden>▶</button>`); $('#big').onclick = () => { $('#big').hidden = true; toggle(); };
+  play(i, 'p', () => { if (on()) setTimeout(() => { if (on()) play(i, 'e', () => { if (on()) setTimeout(() => { if (on()) words(i + 1); }, 500); }); }, 300); });
+}
 function over(){ if (!S.end && !TEST){ S.end = new Date().toISOString(); S.sent = false; save(); send(); } finish(); } // xong là gửi, không hỏi khó dễ nữa (cô 31/12)
 const NX = () => { const n = F.next(ME, L.id); return n && !TEST && !(F.get(F.key(ME, n.id)) || {}).done && !(S.done && F.ready(ME, n.id)); }; // có bài kế và hôm sau mới mở
 function finish(){
   const h = classHw();
   app.innerHTML = `<div class="mid"><div class="side"><h2>Well done, ${esc(ME.name)}! 🎉</h2>${NX() ? `<div class="hw new"><b>🎬 New video tomorrow!</b></div>` : ''}<div class="tip" id="st"></div>
     ${h && !h.done ? `<div class="hw"><b>Now: Week ${h.w} · Class homework</b>${esc(h.st)}<span class="vn">Bài chung của lớp tuần này em chưa xong. Em làm nốt nha.</span><button class="btn" id="hw">Go to Week ${h.w}</button></div>` : ''}
-    <button class="btn alt" id="again">Play again</button><button class="btn ${h && !h.done ? 'alt' : ''}" id="map">Back to map</button></div></div>`;
+    <button class="btn alt" id="words">💬 Watch with words</button><button class="btn alt" id="again">Play again</button><button class="btn ${h && !h.done ? 'alt' : ''}" id="map">Back to map</button></div></div>`;
   if ($('#hw')) $('#hw').onclick = () => location.href = HOME + '?w=' + h.w;
+  $('#words').onclick = () => words(0);
   $('#map').onclick = () => location.href = HOME;
   $('#again').onclick = () => { S = Object.assign(fresh(S.run + 1), {done:S.done}); save(); show(); };
   if (!S.done){ S.done = new Date().toISOString(); save(); }
