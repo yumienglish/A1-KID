@@ -698,8 +698,14 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 .petpic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px rgba(0,0,0,.15));animation:wob 2.6s ease-in-out infinite}
 .pemo{font-size:110px;line-height:1;animation:wob 2.6s ease-in-out infinite}
 .pemo.s1{font-size:118px} .pemo.s2{font-size:84px} .pemo.s3{font-size:124px}
-.petpic.hungry img,.petpic.hungry .pemo{filter:grayscale(.45);animation:none}
-.petpic .zz{position:absolute;right:4px;top:0;font-size:30px;animation:hop 1.8s infinite}
+/* đói (≥ HUNGRY_DAYS ngày chưa ăn): hình mặt buồn p?-2s / p?-3s, thở chậm, bong bóng nghĩ tới 🍎 */
+.petpic.hungry img,.petpic.hungry .pemo{animation:petsad 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.petpic.hungry.egg0 img{filter:grayscale(.45)}
+.petpic .want{position:absolute;right:-6px;top:-6px;background:#fff;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:hop 1.8s infinite}
+.petpic .want::before,.petpic .want::after{content:'';position:absolute;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.petpic .want::before{width:12px;height:12px;left:-3px;bottom:-4px}
+.petpic .want::after{width:7px;height:7px;left:-11px;bottom:-11px}
+@keyframes petsad{50%{transform:scaleY(.965)}}
 @keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .petinfo{flex:1;min-width:230px}
 .petinfo h2{margin:0;color:#5a3fd6;font-size:25px;line-height:1.25}
@@ -3234,6 +3240,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 // Thức ăn 🍎 = sao kiếm được ở các trò ôn bài (ngoài bài cô giao). Mỗi ngày cho ăn tối đa FOOD_DAY.
 // Đủ CRACK: trứng nứt. Đủ HATCH: trứng nở → gửi mail báo cô. Đủ GROW: thú lớn.
 // HATCH 35 / 5 mỗi ngày = chơi đều khoảng 1 tuần thì nở.
+const HUNGRY_DAYS = 2; // từ 2 ngày không cho ăn: đói + buồn. Không mất 🍎 đã có, cho ăn 1 🍎 là vui lại
 const PET_KEY = 'a1kid-pet', FOOD_DAY = 5, CRACK = 18, HATCH = 35, GROW = 80;
 const PETS = {p1:{name:'Dragon', emo:'🐲'}, p2:{name:'Unicorn', emo:'🦄'}, p3:{name:'Dino', emo:'🦖'}};
 const PET_IMG = true;  // true khi đã có hình img/pet/<p1|p2|p3>-<0..3>.webp (0 trứng, 1 trứng nứt, 2 thú con, 3 thú lớn)
@@ -3246,9 +3253,10 @@ function petGet(){
 const petStage = p => p.food >= GROW ? 3 : p.food >= HATCH ? 2 : p.food >= CRACK ? 1 : 0;
 const petKind = p => PETS[p.egg] || PETS.p1;
 const petLabel = p => p.name || (petStage(p) >= 2 ? 'your ' + petKind(p).name.toLowerCase() : 'your egg');
-const petPic = (egg, st) => PET_IMG ? `<img src="img/pet/${egg || 'p1'}-${st}.webp" alt="">`
+const petPic = (egg, st, sad) => PET_IMG ? `<img src="img/pet/${egg || 'p1'}-${st}${sad && st >= 2 ? 's' : ''}.webp" alt="">`
   : `<span class="pemo s${st}">${st >= 2 ? (PETS[egg] || PETS.p1).emo : st === 1 ? '🐣' : '🥚'}</span>`;
 const daysSince = d => d ? Math.round((new Date(today()) - new Date(d)) / 864e5) : 99;
+const petHungry = p => p.food > 0 && !p.today && daysSince(p.lastFed) >= HUNGRY_DAYS;
 // cho thú cưng ăn sau mỗi lượt chơi: số sao (0–3) = số 🍎, mỗi ngày tối đa FOOD_DAY
 function feedPet(gid, score, total){
   const p = petGet(), t = today(), pct = total ? score / total : 0;
@@ -3269,8 +3277,9 @@ function petHtml(d){
       <div class="petsay">Play games to feed it 🍎<span class="vn">Chọn 1 quả trứng, chơi trò ôn bài để ấp trứng nha.</span></div>
       <div class="eggs">${Object.keys(PETS).map(id => `<button class="egg" type="button" data-egg="${id}">${petPic(id, 0)}<span>${PETS[id].name} egg</span></button>`).join('')}</div>
     </div></section>`;
-  const st = petStage(p), hungry = p.food > 0 && daysSince(p.lastFed) >= 2 && !p.today;
-  const line = hungry ? ['I’m hungry! 🥺 Play a game to feed me.', 'Lâu rồi em chưa cho ăn đó, chơi 1 trò nha!']
+  const st = petStage(p), hungry = petHungry(p);
+  const line = hungry ? (st < 2 ? ['Your egg is cold and hungry 🥺 Play a game to feed it.', 'Lâu rồi em chưa cho trứng ăn đó, chơi 1 trò nha!']
+      : ['I’m hungry and sad 😢 Please play a game to feed me!', 'Lâu rồi em chưa cho tớ ăn, tớ đói và buồn lắm. Chơi 1 trò nha!'])
     : p.today >= FOOD_DAY ? ['Yummy! I’m full today 😋 See you tomorrow!', 'Hôm nay ăn no rồi, mai quay lại cho ăn tiếp nha!']
     : st === 0 ? (p.food ? ['The egg is getting warm… 🔥', 'Trứng đang ấm dần lên, cho ăn tiếp nha!'] : ['Play a game to feed your egg! 🍎', 'Chơi trò ôn bài bên dưới để ấp trứng nha!'])
     : st === 1 ? ['Crack… crack! Something is moving inside! 👀', 'Trứng sắp nở rồi! Cho ăn tiếp nha!']
@@ -3280,7 +3289,7 @@ function petHtml(d){
   const goal = st < 2 ? HATCH : GROW, bar = st >= 3 ? 100 : Math.round(p.food / goal * 100);
   const num = st < 2 ? `🍎 ${p.food}/${HATCH} to hatch` : st < 3 ? `🍎 ${p.food}/${GROW} to grow big` : `🍎 ${p.food} food eaten`;
   return `<section class="card pet" id="petCard">
-      <div class="petpic${hungry ? ' hungry' : ''}">${petPic(p.egg, st)}${hungry ? '<span class="zz">💤</span>' : ''}</div>
+      <div class="petpic${hungry ? ' hungry' + (st < 2 ? ' egg0' : '') : ''}">${petPic(p.egg, st, hungry)}${hungry ? '<span class="want" aria-hidden="true">🍎</span>' : ''}</div>
       <div class="petinfo"><h2>${title}</h2>
         <div class="petsay">${line[0]}<span class="vn">${line[1]}</span></div>
         <div class="fbar"><i style="width:${bar}%"></i></div><div class="fnum">${num}</div>
