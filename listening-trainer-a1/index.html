@@ -1891,7 +1891,9 @@ const WORD_PICS = ['cook', 'glasses', 'drop', 'cry', 'curly', 'shorts', 'helmet'
   'shower', 'cupboard', 'wakeup', 'polarbear', 'surprised', 'feed', 'meatballs', 'laptop', 'camera', 'grapes', 'coffeemachine', 'mistake'];
 // Giọng ElevenLabs (Alice) cho từ: audio/words/<khoá>.mp3 – say() tự dùng file này thay cho máy đọc
 const WORD_AUDIO = ['moustache', 'beard', 'coat', 'kitten', 'clown', 'balcony', 'market', 'seat', 'blanket', 'rollerskate', 'swimsuit', 'bowl', 'popstar', 'lake', 'rainbow', 'thirsty',
-  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien'];
+  'dentist', 'basement', 'lift', 'supermarket', 'upstairs', 'downstairs', 'field', 'milkshake', 'cough', 'alien',
+  'forest', 'picnic', 'headache', 'climb', 'text', 'bat', 'jungle', 'roof', 'mountain', 'fly',
+  'shower', 'cupboard', 'wakeup', 'polarbear', 'surprised', 'feed', 'meatballs', 'laptop', 'camera', 'grapes'];
 const hasPic = k => !!VOCAB[k] && (WORD_PICS.includes(k) || !!VOCAB[k].e);
 const wpic = (k, cls = '') => !hasPic(k) ? '' : `<span class="wpic ${cls}">${WORD_PICS.includes(k) ? `<img src="img/words/${k}.webp" alt="">`
   : VOCAB[k].e2 ? `<span class="we stk"><span>${VOCAB[k].e}</span><span>${VOCAB[k].e2}</span></span>` : `<span class="we">${VOCAB[k].e}</span>`}</span>`;
