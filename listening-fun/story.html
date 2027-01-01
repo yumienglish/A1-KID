@@ -74,7 +74,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 24px}
 <script src="../zalo-guard.js?v=1"></script>
 <script src="/yumi-auth.js?v=1"></script>
 <script src="cfg.js?v=5"></script>
-<script>document.write('<script src="' + ((location.search.match(/[?&]n=(\d+)/) || [])[1] || 2) + '/data.js?v=6"><\/script>')</script>
+<script>document.write('<script src="' + ((location.search.match(/[?&]n=(\d+)/) || [])[1] || 2) + '/data.js?v=7"><\/script>')</script>
 </head>
 <body>
 <header><a href="../listening-trainer-a1/">🗺️ Map</a><h1>Listening Fun<span class="extra">Extra</span></h1><div class="dots" id="dots"></div></header>
@@ -97,7 +97,7 @@ A.onplay = A.onpause = () => label();
 function label(){ const b = $('#pp'); if (b){ const on = !A.paused && !A.ended; b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
 function play(i, k, end, from, to){ // k: p = khúc truyện, q = câu hỏi, k = câu nghe lại khi sai, e = cảnh vui sau khi trả lời
   MODE = k; SEG = L.scenes[i].t[k]; CUE = from ? 1e9 : 0; onEnd = end || null; STOP = to || 0;
-  A.src = L.dir + (i + 1) + k + '.mp3?v=5'; if (from) A.currentTime = from;
+  A.src = L.dir + (i + 1) + k + '.mp3?v=6'; if (from) A.currentTime = from;
   const st = ST, p = A.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError' && ST === st && $('#big') && (k === 'p' || k === 'e')) $('#big').hidden = false; }); requestAnimationFrame(loop);
 }
 function stop(){ onEnd = null; STOP = 0; A.pause(); A.removeAttribute('src'); MODE = ''; SEG = null; }
@@ -195,7 +195,7 @@ function classHw(){
   return {w:n.w, title:n.title, done, st:s.submitted ? 'Fix wrong answers' : s.startedAt ? 'In progress' : 'Not done yet'};
 }
 function dots(){ $('#dots').innerHTML = S && S.step < L.scenes.length ? L.scenes.map((q, i) => { const r = S.q[i]; return `<i class="${r.res ? (r.res === 1 ? 'ok' : 'no') : S.step === i ? 'on' : ''}"></i>`; }).join('') : ''; }
-const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => { n = (L.im || {})[n] || n; return (n.includes('/') ? '' : '2/') + n + '.webp?v=4'; };
+const box = b => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`, pic = n => { n = (L.im || {})[n] || n; return (n.includes('/') ? '' : '2/') + n + '.webp?v=5'; };
 function stageHtml(q){
   return `<div class="stage" data-i="${L.scenes.indexOf(q)}"><div class="world" style="background-image:url(${pic(q.bg)})">
     ${q.kind === 'pics' ? Object.keys(q.opts).map(k => `<img class="girl" hidden data-g="${k}" src="${pic(k)}" alt="" style="${box(q.opts[k])}">`).join('') : ''}
