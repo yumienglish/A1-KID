@@ -316,6 +316,7 @@ function overview(){
 }
 function boot(){
   if (window.IN_ZALO) return;
+  if (L && /[?&]xem=1/.test(location.search)){ ME = {user:'xem', name:'Teacher'}; TEST = true; return overview(); } // link xem trước của cô: không đăng nhập, không lưu, không gửi (cô 1/1/2027)
   if (YA && !YA.me()){ YA.require(OPTS).then(boot); return; }
   ME = YA && YA.me();
   if (!L || !F.allowed(ME) || !F.ready(ME, L.id)){ location.replace(HOME); return; }
