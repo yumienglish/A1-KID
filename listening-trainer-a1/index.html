@@ -3256,7 +3256,7 @@ function petGet(){
   return p;
 }
 const petLv = food => food < HATCH ? 0 : Math.min(MAX_LV, 1 + Math.floor((food - HATCH) / LV_FOOD)); // 0 = còn là trứng
-const PET_TOP = {p1:6, p2:3, p3:3}; // hình lớn nhất đã vẽ của mỗi con; vẽ thêm thì tăng số này
+const PET_TOP = {p1:6, p2:6, p3:6}; // hình lớn nhất đã vẽ của mỗi con; vẽ thêm thì tăng số này
 const petLook = (egg, lv) => Math.min(PET_TOP[egg] || 3, 2 + Math.floor((lv - 1) / 2));
 const petStage = p => p.food >= HATCH ? petLook(p.egg, petLv(p.food)) : p.food >= CRACK ? 1 : 0;
 const petKind = p => PETS[p.egg] || PETS.p1;
