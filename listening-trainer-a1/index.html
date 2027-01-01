@@ -707,6 +707,10 @@ img.deco{position:absolute;top:18px;transform:translateX(-50%);width:clamp(96px,
 .petpic .want::after{width:7px;height:7px;left:-11px;bottom:-11px}
 @keyframes petsad{50%{transform:scaleY(.965)}}
 @keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+/* rồng càng lớn hình càng to */
+.petpic.k2{width:150px;height:150px} .petpic.k3{width:168px;height:168px} .petpic.k4{width:190px;height:190px} .petpic.k5{width:212px;height:212px} .petpic.k6{width:240px;height:240px}
+.petlv{display:inline-block;background:linear-gradient(180deg,#ffd75e,#ffb020);color:#5b3200;border-radius:99px;padding:2px 14px;font-size:19px;vertical-align:middle;box-shadow:0 2px 0 #d98e0b}
+.petup{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:21px;color:#5a3fd6;margin:4px 0 8px}
 .petinfo{flex:1;min-width:230px}
 .petinfo h2{margin:0;color:#5a3fd6;font-size:25px;line-height:1.25}
 .petsay{position:relative;display:inline-block;background:#fff;border-radius:16px;padding:7px 14px;font-weight:800;margin:8px 0 6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -3238,10 +3242,11 @@ window.addEventListener('resize', drawMap);
 const today = () => new Date().toLocaleDateString('en-CA');
 /* ============ THÚ CƯNG: trứng → nở → lớn ============ */
 // Thức ăn 🍎 = sao kiếm được ở các trò ôn bài (ngoài bài cô giao). Mỗi ngày cho ăn tối đa FOOD_DAY.
-// Đủ CRACK: trứng nứt. Đủ HATCH: trứng nở → gửi mail báo cô. Đủ GROW: thú lớn.
+// Đủ CRACK: trứng nứt. Đủ HATCH: trứng nở = Level 1 → gửi mail báo cô. Sau đó cứ LV_FOOD 🍎 lên 1 level, tối đa MAX_LV.
+// Cứ 2 level đổi diện mạo: hình p?-2 (Lv 1–2), -3 (3–4), -4 (5–6), -5 (7–8), -6 (9–10); thêm chữ s = bản đói.
 // HATCH 35 / 5 mỗi ngày = chơi đều khoảng 1 tuần thì nở.
 const HUNGRY_DAYS = 2; // từ 2 ngày không cho ăn: đói + buồn. Không mất 🍎 đã có, cho ăn 1 🍎 là vui lại
-const PET_KEY = 'a1kid-pet', FOOD_DAY = 5, CRACK = 18, HATCH = 35, GROW = 80;
+const PET_KEY = 'a1kid-pet', FOOD_DAY = 5, CRACK = 18, HATCH = 35, LV_FOOD = 15, MAX_LV = 10;
 const PETS = {p1:{name:'Dragon', emo:'🐲'}, p2:{name:'Unicorn', emo:'🦄'}, p3:{name:'Dino', emo:'🦖'}};
 const PET_IMG = true;  // true khi đã có hình img/pet/<p1|p2|p3>-<0..3>.webp (0 trứng, 1 trứng nứt, 2 thú con, 3 thú lớn)
 function petGet(){
@@ -3250,7 +3255,10 @@ function petGet(){
   if (p.day !== today()){ p.day = today(); p.today = 0; }
   return p;
 }
-const petStage = p => p.food >= GROW ? 3 : p.food >= HATCH ? 2 : p.food >= CRACK ? 1 : 0;
+const petLv = food => food < HATCH ? 0 : Math.min(MAX_LV, 1 + Math.floor((food - HATCH) / LV_FOOD)); // 0 = còn là trứng
+const PET_TOP = {p1:6, p2:3, p3:3}; // hình lớn nhất đã vẽ của mỗi con; vẽ thêm thì tăng số này
+const petLook = (egg, lv) => Math.min(PET_TOP[egg] || 3, 2 + Math.floor((lv - 1) / 2));
+const petStage = p => p.food >= HATCH ? petLook(p.egg, petLv(p.food)) : p.food >= CRACK ? 1 : 0;
 const petKind = p => PETS[p.egg] || PETS.p1;
 const petLabel = p => p.name || (petStage(p) >= 2 ? 'your ' + petKind(p).name.toLowerCase() : 'your egg');
 const petPic = (egg, st, sad) => PET_IMG ? `<img src="img/pet/${egg || 'p1'}-${st}${sad && st >= 2 ? 's' : ''}.webp" alt="">`
@@ -3265,10 +3273,10 @@ function feedPet(gid, score, total){
   p.plays[gid] = (p.plays[gid] || 0) + 1;
   if (!p.startedAt) p.startedAt = new Date().toISOString();
   if (gain){ if (p.lastFed !== t){ p.fedDays++; p.lastFed = t; } p.today += gain; p.food += gain; }
-  const hatched = !!p.egg && before < HATCH && p.food >= HATCH, grew = !!p.egg && before < GROW && p.food >= GROW;
+  const hatched = !!p.egg && before < HATCH && p.food >= HATCH, lvUp = !!p.egg && !hatched && petLv(p.food) > petLv(before) ? petLv(p.food) : 0;
   if (hatched){ p.hatchedAt = new Date().toISOString(); p.sent = false; }
   lsSet(PET_KEY, p);
-  return {st, gain, full:st > gain, hatched, grew, p};
+  return {st, gain, full:st > gain, hatched, lvUp, newLook:lvUp > 1 && petLook(p.egg, lvUp) > petLook(p.egg, lvUp - 1), p};
 }
 function petHtml(d){
   const p = d.pet;
@@ -3277,19 +3285,21 @@ function petHtml(d){
       <div class="petsay">Play games to feed it 🍎<span class="vn">Chọn 1 quả trứng, chơi trò ôn bài để ấp trứng nha.</span></div>
       <div class="eggs">${Object.keys(PETS).map(id => `<button class="egg" type="button" data-egg="${id}">${petPic(id, 0)}<span>${PETS[id].name} egg</span></button>`).join('')}</div>
     </div></section>`;
-  const st = petStage(p), hungry = petHungry(p);
+  const st = petStage(p), hungry = petHungry(p), lv = petLv(p.food), inLv = (p.food - HATCH) % LV_FOOD,
+    nextNew = lv > 0 && lv < MAX_LV && petLook(p.egg, lv + 1) > petLook(p.egg, lv); // lên level kế là có diện mạo mới
   const line = hungry ? (st < 2 ? ['Your egg is cold and hungry 🥺 Play a game to feed it.', 'Lâu rồi em chưa cho trứng ăn đó, chơi 1 trò nha!']
       : ['I’m hungry and sad 😢 Please play a game to feed me!', 'Lâu rồi em chưa cho tớ ăn, tớ đói và buồn lắm. Chơi 1 trò nha!'])
     : p.today >= FOOD_DAY ? ['Yummy! I’m full today 😋 See you tomorrow!', 'Hôm nay ăn no rồi, mai quay lại cho ăn tiếp nha!']
     : st === 0 ? (p.food ? ['The egg is getting warm… 🔥', 'Trứng đang ấm dần lên, cho ăn tiếp nha!'] : ['Play a game to feed your egg! 🍎', 'Chơi trò ôn bài bên dưới để ấp trứng nha!'])
     : st === 1 ? ['Crack… crack! Something is moving inside! 👀', 'Trứng sắp nở rồi! Cho ăn tiếp nha!']
-    : st === 2 ? ['Thank you for feeding me! I want to grow big! 💪', 'Cho tớ ăn tiếp để tớ lớn nha!']
-    : ['I’m big and strong thanks to you! 🏆', 'Tớ lớn rồi nè, nhờ em chăm chỉ đó!'];
-  const title = st < 2 ? `🥚 Your ${petKind(p).name} egg` : `${petKind(p).emo} ${esc(p.name || petKind(p).name)}`;
-  const goal = st < 2 ? HATCH : GROW, bar = st >= 3 ? 100 : Math.round(p.food / goal * 100);
-  const num = st < 2 ? `🍎 ${p.food}/${HATCH} to hatch` : st < 3 ? `🍎 ${p.food}/${GROW} to grow big` : `🍎 ${p.food} food eaten`;
+    : lv >= MAX_LV ? ['I’m the greatest, thanks to you! 👑', 'Tớ đạt level cao nhất rồi, nhờ em chăm chỉ đó!']
+    : !nextNew ? ['Thank you for feeding me! I want to grow big! 💪', 'Cho tớ ăn tiếp để tớ lớn nha!']
+    : ['I’m changing soon! Feed me and see! ✨', 'Lên 1 level nữa là tớ có diện mạo mới đó!'];
+  const title = st < 2 ? `🥚 Your ${petKind(p).name} egg` : `${petKind(p).emo} ${esc(p.name || petKind(p).name)} <span class="petlv">Level ${lv}</span>`;
+  const bar = !lv ? Math.round(p.food / HATCH * 100) : lv >= MAX_LV ? 100 : Math.round(inLv / LV_FOOD * 100);
+  const num = !lv ? `🍎 ${p.food}/${HATCH} to hatch` : lv >= MAX_LV ? `👑 Max level · 🍎 ${p.food} food eaten` : `🍎 ${inLv}/${LV_FOOD} to Level ${lv + 1}${nextNew ? ' · New look! ✨' : ''}`;
   return `<section class="card pet" id="petCard">
-      <div class="petpic${hungry ? ' hungry' + (st < 2 ? ' egg0' : '') : ''}">${petPic(p.egg, st, hungry)}${hungry ? '<span class="want" aria-hidden="true">🍎</span>' : ''}</div>
+      <div class="petpic k${st}${hungry ? ' hungry' + (st < 2 ? ' egg0' : '') : ''}">${petPic(p.egg, st, hungry)}${hungry ? '<span class="want" aria-hidden="true">🍎</span>' : ''}</div>
       <div class="petinfo"><h2>${title}</h2>
         <div class="petsay">${line[0]}<span class="vn">${line[1]}</span></div>
         <div class="fbar"><i style="width:${bar}%"></i></div><div class="fnum">${num}</div>
@@ -3390,10 +3400,10 @@ function gameEnd(G, gid, total, again){
     <div class="gst">${[1, 2, 3].map(i => `<span class="${i <= r.st ? '' : 'off'}">⭐</span>`).join('')}</div>
     <p>${score === total ? 'Amazing! All correct! 🏆' : pct >= .7 ? 'Great job! Keep it up! 💪' : 'Good try! Play again to remember more. 🌱'}</p>
     <p>${food}</p>
-    ${r.hatched ? '<p style="font-weight:900;font-size:20px;color:#d0631a">🥚💥 Something is happening to your egg…!</p>' : r.grew ? '<p style="font-weight:900;color:#2c7a3f">🎉 Your pet grew big and strong!</p>' : ''}
+    ${r.hatched ? '<p style="font-weight:900;font-size:20px;color:#d0631a">🥚💥 Something is happening to your egg…!</p>' : r.lvUp ? `<div class="petup"><div class="petpic k${petStage(r.p)}">${petPic(r.p.egg, petStage(r.p))}</div><b>🎉 Level ${r.lvUp}!${r.newLook ? ' A new look! ✨' : ''}</b></div>` : ''}
     <div class="gbtns">${r.hatched ? '<button class="btn orange" type="button" id="gSee">See my egg! 🥚</button>'
       : '<button class="btn" type="button" id="gAgain">Play again 🔁</button><button class="btn lite" type="button" id="gClose">Close</button>'}</div></div>`;
-  if (r.st === 3 || r.hatched){ confetti(); sfx('win'); } else sfx('ok');
+  if (r.st === 3 || r.hatched || r.lvUp){ confetti(); sfx('win'); } else sfx('ok');
   const a = $('#gAgain', G.body); if (a) a.onclick = () => { G.close(); again(); };
   const c = $('#gClose', G.body) || $('#gSee', G.body); c.onclick = () => G.close();
 }
