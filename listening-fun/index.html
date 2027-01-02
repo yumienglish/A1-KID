@@ -233,6 +233,7 @@ function overview(){
 }
 function boot(){
   if (window.IN_ZALO) return;
+  if (/[?&]xem=1/.test(location.search)){ ME = {user:'xem', name:'Teacher'}; TEST = true; return overview(); } // link xem trước của cô: không đăng nhập, không lưu, không gửi
   if (YA && !YA.me()){ YA.require(OPTS).then(boot); return; }
   ME = YA && YA.me();
   if (!F.allowed(ME)){ location.replace(HOME); return; } // không phải em được giao → về trang chủ
